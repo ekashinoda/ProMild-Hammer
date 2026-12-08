@@ -1,6 +1,6 @@
 # ProMild Hammer — BOM & Tabel Koneksi
 
-Sesuai program `ProMild_Hammer.ino` (versi dengan audio DFPlayer Mini).
+Sesuai program `ProMild_Hammer.ino` (versi dengan audio DFPlayer Mini; semua pengaturan lewat web, **tanpa tombol dan potensio**).
 
 ---
 
@@ -17,45 +17,42 @@ Sesuai program `ProMild_Hammer.ino` (versi dengan audio DFPlayer Mini).
 | 5 | DFPlayer Mini | MP3-TF-16P, dengan slot microSD | 1 | Pemutar suara |
 | 6 | microSD | 1–8 GB (maks. 32 GB), FAT32 | 1 | Penyimpan file MP3 |
 | 7 | Speaker | 4–8 Ω, 3 W | 1 | Keluaran suara |
-| 8 | Push button | Tactile 12 mm / tombol panel | 1 | Masuk mode setting |
-| 9 | Potensiometer | 10 kΩ linear (B10K) + knop | 1 | Atur skala penuh |
-| 10 | Power supply | 5 V DC, **minimal 4 A** (disarankan 5 A) | 1 | Daya seluruh sistem |
+| 8 | Power supply | 5 V DC, **minimal 4 A** (disarankan 5 A) | 1 | Daya seluruh sistem |
 
 ### B. Komponen pasif
 
 | No | Komponen | Nilai | Qty | Dipasang di |
 |---|---|---|---|---|
-| 11 | Resistor | 10 kΩ ¼ W | 1 | Pull-up tombol (D0 → 3V3) — **wajib** |
-| 12 | Resistor | 330 Ω ¼ W | 2 | Seri jalur data LED (D8 dan D3) |
-| 13 | Resistor | 1 kΩ ¼ W | 2 | Seri jalur Serial DFPlayer (D5 dan D6) |
-| 14 | Kapasitor elco | 1000 µF / 16 V | 2 | Input 5 V masing-masing strip LED |
-| 15 | Kapasitor elco | 470–1000 µF / 16 V | 1 | VCC DFPlayer |
-| 16 | Kapasitor keramik | 100 nF | 2 | VCC DFPlayer & VCC HX711 (anti-noise) |
-| 17 | Dioda Schottky | 1N5819 (1 A) | 1 | Rel +5 V → VIN NodeMCU (anoda di rel, katoda/garis ke VIN) |
+| 9 | Resistor | 330 Ω ¼ W | 2 | Seri jalur data LED (D8 dan D3) |
+| 10 | Resistor | 1 kΩ ¼ W | 2 | Seri jalur Serial DFPlayer (D5 dan D6) |
+| 11 | Kapasitor elco | 1000 µF / 16 V | 2 | Input 5 V masing-masing strip LED |
+| 12 | Kapasitor elco | 470–1000 µF / 16 V | 1 | VCC DFPlayer |
+| 13 | Kapasitor keramik | 100 nF | 2 | VCC DFPlayer & VCC HX711 (anti-noise) |
+| 14 | Dioda Schottky | 1N5819 (1 A) | 1 | Rel +5 V → VIN NodeMCU (anoda di rel, katoda/garis ke VIN) |
 
 ### C. Konektor & perakitan
 
 | No | Komponen | Spesifikasi | Qty | Keterangan |
 |---|---|---|---|---|
-| 18 | DC jack female | 5,5 × 2,1 mm | 1 | Input power supply |
-| 19 | Sekring + holder | 5 A | 1 | Pengaman jalur 5 V (disarankan) |
-| 20 | PCB lubang / perfboard | ± 9 × 12 cm | 1 | Papan rakitan (NodeMCU V3 lebar ± 31 mm) |
-| 21 | Header female | 1×15 pin | 2 | Soket NodeMCU V3 |
-| 22 | Header female | 1×8 pin | 2 | Soket DFPlayer Mini |
-| 23 | Terminal block (screw) | 2 pin, 5 mm | 3 | Input daya, LED strip 1, LED strip 2 |
-| 24 | Konektor JST SM 3 pin | Pasangan jantan-betina | 2 | Sambungan ke strip LED (bisa dilepas) |
-| 25 | Kabel daya | AWG 18–20 (merah/hitam) | ± 2 m | Jalur 5 V dan GND ke strip LED |
-| 26 | Kabel sinyal | AWG 24–26 | ± 3 m | Data, tombol, potensio, load cell |
-| 27 | Box / casing | Sesuai ukuran | 1 | Wadah elektronik |
+| 15 | DC jack female | 5,5 × 2,1 mm | 1 | Input power supply |
+| 16 | Sekring + holder | 5 A | 1 | Pengaman jalur 5 V (disarankan) |
+| 17 | PCB lubang / perfboard | ± 9 × 12 cm | 1 | Papan rakitan (NodeMCU V3 lebar ± 31 mm) |
+| 18 | Header female | 1×15 pin | 2 | Soket NodeMCU V3 |
+| 19 | Header female | 1×8 pin | 2 | Soket DFPlayer Mini |
+| 20 | Terminal block (screw) | 2 pin, 5 mm | 3 | Input daya, LED strip 1, LED strip 2 |
+| 21 | Konektor JST SM 3 pin | Pasangan jantan-betina | 2 | Sambungan ke strip LED (bisa dilepas) |
+| 22 | Kabel daya | AWG 18–20 (merah/hitam) | ± 2 m | Jalur 5 V dan GND ke strip LED |
+| 23 | Kabel sinyal | AWG 24–26 | ± 3 m | Data LED, HX711, DFPlayer |
+| 24 | Box / casing | Sesuai ukuran | 1 | Wadah elektronik |
 
 ### D. Opsional
 
 | No | Komponen | Spesifikasi | Qty | Kapan diperlukan |
 |---|---|---|---|---|
-| 28 | Level shifter | 74AHCT125 (DIP-14) | 1 | Jika LED berkedip acak (data 3,3 V kurang kuat untuk strip 5 V) |
-| 29 | Amplifier | PAM8610 (2×10 W) atau TPA3116 | 1 | Untuk tempat ramai / suara lebih keras (dari pin DAC DFPlayer) |
-| 30 | Speaker besar | 4–8 Ω, 10 W+ | 1–2 | Dipakai bersama amplifier |
-| 31 | Power supply amplifier | 12 V, 2 A | 1 | Jika memakai PAM8610 / TPA3116 |
+| 25 | Level shifter | 74AHCT125 (DIP-14) | 1 | Jika LED berkedip acak (data 3,3 V kurang kuat untuk strip 5 V) |
+| 26 | Amplifier | PAM8610 (2×10 W) atau TPA3116 | 1 | Untuk tempat ramai / suara lebih keras (dari pin DAC DFPlayer) |
+| 27 | Speaker besar | 4–8 Ω, 10 W+ | 1–2 | Dipakai bersama amplifier |
+| 28 | Power supply amplifier | 12 V, 2 A | 1 | Jika memakai PAM8610 / TPA3116 |
 
 ---
 
@@ -63,7 +60,7 @@ Sesuai program `ProMild_Hammer.ino` (versi dengan audio DFPlayer Mini).
 
 | Pin NodeMCU | GPIO | Dipakai untuk | Arah | Catatan |
 |---|---|---|---|---|
-| D0 | GPIO16 | Tombol setting | Input | Tidak punya pull-up internal → resistor 10 kΩ ke 3V3 |
+| D0 | GPIO16 | — (kosong) | — | Dulu tombol setting, sekarang tidak dipakai |
 | D1 | GPIO5 | HX711 DOUT | Input | |
 | D2 | GPIO4 | HX711 SCK | Output | |
 | D3 | GPIO0 | Data strip LED kedua | Output | Pin boot + tombol FLASH bawaan; aman untuk data LED, jangan diberi pull-down dan jangan tekan FLASH saat jalan |
@@ -72,13 +69,13 @@ Sesuai program `ProMild_Hammer.ino` (versi dengan audio DFPlayer Mini).
 | D6 | GPIO12 | DFPlayer TX | Input | |
 | D7 | GPIO13 | DFPlayer BUSY | Input | LOW = sedang memutar |
 | D8 | GPIO15 | Data strip LED utama | Output | Pin boot, aman untuk data LED; jangan diberi pull-up |
-| A0 | ADC | Potensiometer (wiper) | Input analog | Rentang 0–3,3 V |
-| RX / TX | GPIO3 / 1 | — (USB Serial Monitor) | — | Dipakai untuk upload & kalibrasi |
+| A0 | ADC | — (kosong) | — | Dulu potensiometer, sekarang tidak dipakai |
+| RX / TX | GPIO3 / 1 | — (USB Serial Monitor) | — | Dipakai untuk upload & Serial Monitor |
 | VIN | — | Input daya 5 V | — | Dari rel +5 V lewat dioda 1N5819 |
 | VU | — | **Jangan dipakai** | — | Keluaran 5 V dari USB (khusus LoLin V3) |
 | SD2, SD3, CMD, CLK, SD0, SD1 | GPIO9–11, 6–8 | **Jangan dipakai** | — | Terhubung ke chip flash |
 | RST / EN | — | — | — | Biarkan kosong |
-| 3V3 | — | Daya HX711, potensio, pull-up | — | Regulator AMS1117 bawaan, maks. ± 500 mA untuk beban luar |
+| 3V3 | — | Daya HX711 | — | Regulator AMS1117 bawaan, maks. ± 500 mA untuk beban luar |
 | G | — | GND bersama | — | |
 
 ### Denah pin fisik NodeMCU V3 (LoLin)
@@ -87,12 +84,12 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
 
 ```
                     ┌─────────────┐
-     Potensio ────► │ A0       D0 │ ◄── Tombol (+10kΩ ke 3V3)
+        (kosong)    │ A0       D0 │     (kosong)
                     │ G        D1 │ ◄── HX711 DOUT
   ✗ jangan dipakai  │ VU       D2 │ ──► HX711 SCK
   ✗ (flash)         │ S3       D3 │ ──► DIN strip kedua (330Ω)  [tombol FLASH]
   ✗ (flash)         │ S2       D4 │     kosong                  [LED biru]
-  ✗ (flash)         │ S1       3V │ ──► HX711 VCC, potensio, pull-up
+  ✗ (flash)         │ S1       3V │ ──► HX711 VCC
   ✗ (flash)         │ SC        G │ ──► GND bersama
   ✗ (flash)         │ S0       D5 │ ──► DFPlayer RX (1kΩ)
   ✗ (flash)         │ SK       D6 │ ◄── DFPlayer TX (1kΩ)
@@ -142,7 +139,7 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
 | A– | Putih | Sinyal – |
 | A+ | Hijau | Sinyal + |
 
-> Warna kabel bisa berbeda antar pabrikan, jadi cek datasheet load cell. Jika nilai pukulan terbaca negatif, tukar A+ dan A–, atau ubah tanda `calibration_factor`.
+> Warna kabel bisa berbeda antar pabrikan, jadi cek datasheet load cell. Program memakai nilai mutlak, jadi jika A+ dan A– tertukar, pukulan tetap terbaca.
 
 ### 3.4 NodeMCU V3 ↔ Strip LED utama (meteran)
 
@@ -185,21 +182,7 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
 | DAC_L (pin 5) | Input L | |
 | GND | Input GND | |
 
-### 3.8 NodeMCU V3 ↔ Tombol
-
-| NodeMCU V3 | Komponen | Catatan |
-|---|---|---|
-| D0 (GPIO16) | Kaki 1 tombol | |
-| G | Kaki 2 tombol | Ditekan = LOW |
-| D0 (GPIO16) | Resistor 10 kΩ → 3V3 | **Wajib.** Tanpa ini tombol "menekan sendiri" secara acak |
-
-### 3.9 NodeMCU V3 ↔ Potensiometer
-
-| NodeMCU V3 | Potensiometer 10 kΩ | Catatan |
-|---|---|---|
-| 3V3 | Kaki 1 (kiri) | |
-| A0 | Kaki 2 (tengah / wiper) | |
-| G | Kaki 3 (kanan) | Tukar kaki 1 dan 3 jika arah putar terbalik |
+> Tombol setting dan potensiometer **tidak dipakai lagi**. Batas bawah, batas atas, kecerahan, volume, dan musik idle diatur dari halaman web. Jika masih terpasang dari rakitan lama (termasuk resistor 10 kΩ di D0), boleh dilepas.
 
 ---
 
@@ -215,14 +198,14 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
    ▼          ▼          ▼              ▼              ▼
  Strip LED  Strip LED  NodeMCU V3      DFPlayer Mini   (GND bersama
  utama      kedua      (VIN, 1N5819)   (VCC)            semua modul)
-   ▲          ▲          │  │  │  │       ▲  ▲  │
-   │ DIN      │ DIN      │  │  │  │    RX │  │  │ BUSY
-   │ 330Ω     │ 330Ω     │  │  │  │   1kΩ │  │  │
-   └── D8     └── D3 ────┘  │  │  └── D5 ─┘  │  └──── D7
-                            │  │  └── D6 ────┘ TX (1kΩ)
-                            │  │
-           HX711 ◄── D1/D2 ─┘  └─ D0 ◄─ Tombol (+10kΩ ke 3V3)
-             │                    A0 ◄─ Potensio 10kΩ
+   ▲          ▲          │  │     │       ▲  ▲  │
+   │ DIN      │ DIN      │  │     │    RX │  │  │ BUSY
+   │ 330Ω     │ 330Ω     │  │     │   1kΩ │  │  │
+   └── D8     └── D3 ────┘  │     └── D5 ─┘  │  └──── D7
+                            │     └── D6 ────┘ TX (1kΩ)
+                            │
+           HX711 ◄── D1/D2 ─┘
+             │
           Load cell
                                    DFPlayer SPK_1/SPK_2 ─► Speaker
 ```
@@ -231,7 +214,6 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
 
 ## 5. Daftar periksa sebelum menyalakan
 
-- [ ] Resistor 10 kΩ dari D0 ke 3V3 sudah terpasang
 - [ ] Daya 5 V masuk ke pin **VIN** lewat dioda 1N5819 (bukan ke VU), garis dioda menghadap VIN
 - [ ] Tidak ada kabel di pin SD2/SD3/CMD/CLK/SD0/SD1
 - [ ] Driver CH340 terpasang di komputer, board terdeteksi sebagai port COM
@@ -240,8 +222,8 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
 - [ ] Kapasitor elco terpasang dengan polaritas benar (kaki pendek/garis putih = –)
 - [ ] Speaker tidak tersambung ke GND
 - [ ] D3 dan D8 tidak diberi resistor pull-up/pull-down tambahan
-- [ ] microSD format FAT32, berisi folder `01` dengan `001.mp3` s.d. `007.mp3`
-- [ ] Load cell tidak menerima beban saat alat dinyalakan (tare otomatis)
+- [ ] microSD format FAT32, berisi folder `01` dengan `001.mp3` s.d. `006.mp3`
+- [ ] Load cell tidak menerima beban saat alat dinyalakan (titik nol diambil otomatis)
 - [ ] Upload program saat strip LED belum diberi daya penuh (opsional, menghindari kedip acak)
 
 ---
@@ -329,10 +311,10 @@ Pukulan palu hanya berlangsung beberapa milidetik. Pada 10 sampel/detik (bawaan 
 
 1. Upload `firmware/Test_HX711/Test_HX711.ino`, buka Serial Monitor **9600**.
 2. Pastikan muncul `HX711 terdeteksi.`
-3. Tanpa beban: **Selisih** naik-turun kecil (puluhan–ratusan) di sekitar 0.
-4. Tekan landasan dengan tangan: **Selisih** harus berubah **ribuan atau lebih**.
-5. Kalibrasi: letakkan beban yang diketahui, ketik `k <berat>` (misalnya `k 5`).
-6. Pukul landasan: **Puncak** harus naik jelas.
+3. Tanpa beban: **Nilai** kecil (misalnya 0–15), **Selisih** naik-turun puluhan–ratusan di sekitar 0.
+4. Tekan landasan dengan tangan: **Selisih** harus berubah **ratusan–ribuan**, dan **Nilai** puluhan atau lebih.
+5. Pukul landasan: **Puncak** harus naik jelas.
+6. Catat **Nilai** saat diam dan **Puncak** pukulan terkuat. Angka ini sama dengan *Nilai sensor* di web program utama, jadi bisa langsung dipakai untuk **batas bawah** (sedikit di atas nilai diam) dan **batas atas** (puncak terkuat).
 7. Baru setelah itu upload program utama `ProMild_Hammer.ino`.
 
 ---
@@ -347,7 +329,6 @@ Pukulan palu hanya berlangsung beberapa milidetik. Pada 10 sampel/detik (bawaan 
 | Daya 5 V strip LED | Sependek mungkin | — | AWG 18. Lebih dari 1 m: beri daya dari kedua ujung strip |
 | NodeMCU → DFPlayer | ≤ 30 cm (satu papan) | ± 1 m | AWG 24–26 |
 | DFPlayer → speaker | Bebas | ± 3 m | AWG 20–22 |
-| Tombol, potensio | ≤ 1 m | ± 2 m | AWG 24. Potensio berkabel panjang: 100 nF dari wiper ke GND |
 
 **Letak HX711:** taruh HX711 **dekat load cell**, atau di dalam box elektronik **dengan kabel load cell asli yang tidak disambung**. Bagian paling sensitif adalah jalur load cell → HX711 (sinyal hanya beberapa milivolt).
 
@@ -365,5 +346,5 @@ Pukulan palu hanya berlangsung beberapa milidetik. Pada 10 sampel/detik (bawaan 
 | `MENTAH 0/-1` | Kabel DT lepas |
 | `SATURASI` | Kabel load cell (E+/E-/A+/A-) lepas atau salah pasang |
 | `MENTAH MEMBEKU` | Sinyal load cell tidak masuk (A+/A- lepas atau load cell rusak) |
-| Selisih melompat-lompat walau diam | Kabel load cell tanpa pelindung, dekat kabel daya LED, atau GND kurang baik |
-| Selisih hampir tidak berubah saat ditekan | Load cell terpasang salah (tengah batang menempel, arah panah terbalik) |
+| Nilai / Selisih melompat-lompat walau diam | Kabel load cell tanpa pelindung, dekat kabel daya LED, atau GND kurang baik |
+| Nilai / Selisih hampir tidak berubah saat ditekan | Load cell terpasang salah (tengah batang menempel, arah panah terbalik) |
