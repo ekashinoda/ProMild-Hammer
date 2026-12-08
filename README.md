@@ -61,6 +61,10 @@ Mentah: 8423190 | Nilai: 12.4 | Puncak: 250.1 | Faktor: -7050.0
 | `k 500` | kalibrasi otomatis dengan beban 500 (gram/satuan apa saja) yang diletakkan di load cell |
 | `j` | jeda / lanjutkan tampilan |
 
+**Nilai selalu 0?** Lihat kolom *Selisih* saat load cell ditekan:
+- Selisih berubah ribuan → sensor sehat, faktor kalibrasi terlalu besar. Kalibrasi dengan beban (`k <berat>` atau tombol *Kalibrasi* di web).
+- Muncul `SATURASI` / `MENTAH MEMBEKU` / `MENTAH MACET` → kabel load cell atau DT bermasalah.
+
 Jika muncul **"HX711 TIDAK TERDETEKSI"**, cek kabel DT, SCK, VCC, dan GND. Faktor hasil tes bisa dimasukkan ke program utama lewat web (*Faktor kalibrasi → Simpan*).
 
 ## Serial Monitor
@@ -68,7 +72,7 @@ Jika muncul **"HX711 TIDAK TERDETEKSI"**, cek kabel DT, SCK, VCC, dan GND. Fakto
 Buka Serial Monitor **9600**. Saat menunggu pukulan, setiap 0,5 detik tercetak satu baris:
 
 ```
-[Suara 1 Musik idle | bunyi] [Potensio 612 -> skala 319] [Batas atas 400] [Mentah 8423190] [Sensor 4 | puncak 312]
+[Suara 1 Musik idle | bunyi] [Potensio 612 -> skala 319] [Batas atas 400] [Mentah 8423190 | selisih 2150] [Sensor 4.3 | puncak 312.0]
 ```
 
 | Bagian | Arti |
@@ -76,7 +80,7 @@ Buka Serial Monitor **9600**. Saat menunggu pukulan, setiap 0,5 detik tercetak s
 | Suara | Nomor + nama file terakhir yang diputar, dan apakah masih berbunyi |
 | Potensio | Nilai mentah 0–1023 → skala yang dipakai jika mode setting dijalankan |
 | Batas atas | Skala penuh yang sedang dipakai |
-| Mentah | Angka asli HX711. Jika HX711 bermasalah tertulis `SENSOR ERROR` |
+| Mentah | Angka asli HX711 dan **selisih** terhadap tare. Selisih harus berubah ribuan saat load cell ditekan. Jika ada masalah, di akhir baris tertulis `SENSOR ERROR: ...` |
 | Sensor | Bacaan load cell sekarang dan bacaan tertinggi sejak baris sebelumnya (selalu positif, arah kabel A+/A- tidak berpengaruh) |
 
 Perintah (ketik lalu Enter): `s` = monitor hidup/mati, `+`/`a` = kalibrasi naik, `-`/`z` = kalibrasi turun.
@@ -103,6 +107,7 @@ Isi halaman:
 - **Hasil:** pukulan terakhir, persen terhadap skala penuh, bacaan sensor saat ini, rekor, jumlah pukulan, 10 pukulan terakhir. Diperbarui otomatis setiap 0,7 detik.
 - **Monitor:** suara yang sedang/terakhir diputar (nomor + nama, bunyi/diam), nilai potensio (0–1023 dan skala yang akan dipakai saat mode setting), batas atas sensor (skala penuh), nilai sensor saat ini, dan **grafik nilai sensor** ± 40 detik terakhir dengan garis batas atas dan ambang.
 - **Pengaturan:** sensitivitas (ambang pukulan), skala penuh, faktor kalibrasi, kecerahan LED, volume, musik idle. Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
+- **Kalibrasi dengan beban:** Tare, letakkan beban yang beratnya diketahui, isi beratnya, tekan *Kalibrasi*. Faktor kalibrasi dihitung dan disimpan otomatis.
 - Tombol **Tare** (nol-kan load cell), **Hapus rekor**, dan **Default** (kembali ke nilai awal Bagian 2).
 
 Tanpa WiFi: ubah `PAKAI_WIFI` menjadi `0`. Alat tetap jalan normal walau hotspot mati atau belum tersambung.

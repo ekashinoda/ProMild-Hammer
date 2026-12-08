@@ -16,8 +16,10 @@
  *    1. Upload, buka Serial Monitor 9600 (line ending: "Newline").
  *    2. Saat menyala, load cell di-tare otomatis. Jangan ada beban.
  *    3. Setiap 0,2 detik tercetak satu baris:
- *         Mentah: 8423190 | Nilai: 12.4 | Puncak: 250.1 | Faktor: -7050.0
+ *         Mentah: 8423190 | Selisih: 87420 | Nilai: 12.4 | Puncak: 250.1 | Faktor: -7050.0
  *       - Mentah : angka asli dari HX711 (tanpa tare & kalibrasi)
+ *       - Selisih: mentah - tare. HARUS berubah besar (ribuan) saat
+ *                  load cell ditekan. Jika tidak berubah -> masalah kabel.
  *       - Nilai  : (mentah - tare) / faktor  -> sama seperti program utama
  *       - Puncak : nilai tertinggi sejak puncak di-reset
  *       - Faktor : faktor kalibrasi yang dipakai sekarang
@@ -60,6 +62,9 @@ HX711 scale;
 float puncak = 0;
 bool  tampil = true;
 int   jumlahMacet = 0;   // bacaan mentah 0 / -1 berturut-turut
+int   jumlahSaturasi = 0;// bacaan mentah mentok 8388607 / -8388608
+int   jumlahBeku = 0;    // bacaan mentah persis sama berturut-turut
+long  mentahSebelum = 0;
 
 
 // Tunggu HX711 siap maksimal 'ms'. true jika siap.
@@ -172,6 +177,13 @@ void loop() {
     // DT lepas -> pin mengambang -> "siap" palsu, mentah selalu 0 atau -1
     if (mentah == 0 || mentah == -1) { if (jumlahMacet < 1000) jumlahMacet++; }
     else jumlahMacet = 0;
+    // Load cell lepas -> HX711 saturasi -> mentah mentok di batas 24-bit
+    if (mentah >= 8388607 || mentah <= -8388608) { if (jumlahSaturasi < 1000) jumlahSaturasi++; }
+    else jumlahSaturasi = 0;
+    // HX711 24-bit selalu sedikit bergoyang; angka yang persis sama terus = sinyal tidak masuk
+    if (mentah == mentahSebelum) { if (jumlahBeku < 1000) jumlahBeku++; }
+    else jumlahBeku = 0;
+    mentahSebelum = mentah;
     nilai  = (mentah - scale.get_offset()) / faktorKalibrasi;
     if (nilai > puncak) puncak = nilai;
     waktuSiapAkhir = millis();
@@ -188,6 +200,8 @@ void loop() {
 
   Serial.print("Mentah: ");
   Serial.print(mentah);
+  Serial.print(" | Selisih: ");
+  Serial.print(mentah - scale.get_offset());
   Serial.print(" | Nilai: ");
   Serial.print(nilai, 1);
   Serial.print(" | Puncak: ");
@@ -196,6 +210,10 @@ void loop() {
   Serial.print(faktorKalibrasi, 1);
   if (jumlahMacet >= 20) {
     Serial.print("  <-- MENTAH MACET 0/-1: kabel DT lepas atau HX711 rusak");
+  } else if (jumlahSaturasi >= 20) {
+    Serial.print("  <-- SATURASI: kabel load cell E+/E-/A+/A- lepas atau salah");
+  } else if (jumlahBeku >= 50) {
+    Serial.print("  <-- MENTAH MEMBEKU: sinyal load cell tidak masuk");
   } else if (nilai < -5) {
     Serial.print("  <-- NEGATIF: tukar kabel A+/A- atau balik tanda faktor");
   }
