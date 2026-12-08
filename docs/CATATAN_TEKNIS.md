@@ -59,13 +59,23 @@ microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file b
 - Pukulan berikutnya memotong musik idle.
 - Nomor file, folder, volume, batas persen, dan musik idle aktif/mati bisa diatur di Bagian 2.
 
+### Catatan WiFi & web
+1. ESP tersambung ke hotspot HP sebagai *station* (mode STA). Nama dan password hotspot diisi di Bagian 2 (`WIFI_SSID`, `WIFI_PASSWORD`). Hotspot harus **2,4 GHz**.
+2. Program **tidak menunggu** WiFi. Alat langsung bisa dipakai, dan WiFi tersambung sendiri di latar belakang (juga tersambung ulang otomatis jika terputus).
+3. Saat tersambung pertama kali, strip kedua berkedip hijau 3 kali dan IP dicetak di Serial Monitor.
+4. Selama animasi hasil dan mode setting, web tetap dilayani (memakai `tunggu()` sebagai pengganti `delay()`).
+5. Pengaturan web disimpan di flash (EEPROM emulasi). Jika isi `struct Pengaturan` diubah, ganti juga `KODE_PENGATURAN` agar data lama diabaikan.
+6. **Perubahan perilaku potensio:** skala penuh sekarang tersimpan di pengaturan. Potensio hanya dibaca saat **mode setting** (tekan tombol); hasilnya disimpan dan juga terlihat di web. Memutar potensio tanpa menekan tombol tidak mengubah skala.
+7. Halaman web tidak memakai password. Siapa pun yang tersambung ke hotspot yang sama bisa membukanya.
+
 ## Cara pakai (sama seperti asli)
 - Nyalakan alat tanpa beban di load cell; alat melakukan tare otomatis.
 - Saat menunggu, strip menampilkan animasi meteor.
 - Pukul: strip menyala penuh sesaat, lalu meteran naik sesuai kekuatan pukulan dan berkedip. Jika mencapai skala penuh, kedua strip berkedip lebih lama.
 - **Mode setting:** tekan tombol, putar potensio. Selama 10 detik, posisi skala ditampilkan sebagai 1 LED putih. Setelah itu nilainya disimpan.
 - **Suara:** musik idle saat menunggu → bunyi pukulan saat meteran naik → suara hasil (rendah/sedang/tinggi/penuh) saat berkedip.
-- **Kalibrasi:** buka Serial Monitor (9600). Ketik `+`/`a` atau `-`/`z` untuk mengubah `calibration_factor`.
+- **Kalibrasi:** lewat halaman web (Faktor kalibrasi → Simpan), atau Serial Monitor (9600) dengan `+`/`a` atau `-`/`z` lalu simpan lewat web.
+- **Web:** buka IP alat di browser HP untuk melihat hasil dan mengubah pengaturan.
 
 ## Daftar perbaikan
 
@@ -93,20 +103,21 @@ microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file b
 Program sekarang **satu file**: `ProMild_Hammer.ino` (simpan di folder bernama `ProMild_Hammer`).
 
 ## Struktur program (untuk programmer)
-File dibagi menjadi 11 bagian berurutan. Setiap fungsi ditulis sebelum dipakai, jadi file bisa dibaca dari atas ke bawah:
+File dibagi menjadi 12 bagian berurutan. Setiap fungsi ditulis sebelum dipakai, jadi file bisa dibaca dari atas ke bawah:
 
 | Bagian | Isi | Yang biasa diubah |
 |---|---|---|
 | 1 | Pin hardware | Jika wiring berubah |
-| 2 | Pengaturan | Jumlah LED, tipe LED, brightness, ambang pukulan, rentang skala, kecepatan animasi, jumlah kedip, **volume, nomor file suara, batas persen, musik idle** |
+| 2 | Pengaturan | **WiFi (SSID/password)**, nilai awal pengaturan, jumlah LED, tipe LED, brightness, ambang pukulan, rentang skala, kecepatan animasi, jumlah kedip, **volume, nomor file suara, batas persen, musik idle** |
 | 3 | Objek & variabel global | – |
 | 4 | Fungsi bantu LED (`isiStrip`, `matikanSemua`, `Wheel`) | – |
 | 5 | Audio: `mulaiAudio()`, `putarSuara()`, `audioSedangMain()`, `jagaMusikIdle()`, `suaraHasil()` | Aturan pemilihan suara hasil |
 | 6 | Animasi idle (`animasiMeteor`) dan efek cadangan (`efekPelangi`, `efekPelangiWipe`, `efekApi`) | Ganti animasi idle di `loop()` |
-| 7 | Potensio, `resetGame()`, mode setting, tombol | – |
+| 7 | Potensio, pengaturan tersimpan (`muatPengaturan`, `simpanPengaturan`, `terapkanPengaturan`), `resetGame()`, mode setting, tombol | – |
 | 8 | Load cell: `adaPukulan()`, `ambilNilaiPuncak()` | – |
 | 9 | Tampilan hasil: `kilatanPutih()`, `meteranNaik()`, `kedipHasil()`, `tampilkanHasil()` | Urutan tampilan dan suara hasil |
 | 10 | Kalibrasi lewat Serial Monitor | – |
-| 11 | `setup()` dan `loop()` | – |
+| 11 | WiFi & halaman web: `mulaiWifi()`, `cekWifi()`, handler `/`, `/data`, `/set`, `/tare`, `/reset`, `/default` | Tampilan halaman (`HALAMAN_WEB`) |
+| 12 | `setup()` dan `loop()` | – |
 
-`loop()` hanya berisi alur utama: cek tombol → jika ada pukulan, tampilkan hasil → jika tidak, animasi idle + jaga musik idle + cek kalibrasi.
+`loop()` hanya berisi alur utama: layani web → cek WiFi → cek tombol → jika ada pukulan, tampilkan hasil → jika tidak, animasi idle + jaga musik idle + cek kalibrasi.

@@ -14,6 +14,7 @@ Load cell (HX711) membaca pukulan, dua strip LED WS2812B menampilkan hasilnya se
 - **Mode setting:** tekan tombol, lalu putar potensio untuk mengatur skala penuh (posisinya terlihat di LED)
 - **Suara:** musik idle, bunyi pukulan, suara hasil rendah/sedang/tinggi/penuh, dan bip setting
 - Kalibrasi load cell lewat Serial Monitor
+- **Web lewat hotspot HP:** lihat hasil pukulan secara langsung dan atur sensitivitas, skala, kalibrasi, kecerahan, volume, dan musik idle dari browser HP
 
 ## Struktur repository
 
@@ -39,7 +40,31 @@ ProMild-Hammer/
    - Library: **HX711** (bogde), **Adafruit NeoPixel**, **DFRobotDFPlayerMini**
 3. **Upload** `firmware/ProMild_Hammer/ProMild_Hammer.ino`.
 4. **Isi microSD** sesuai [`sd-card/01/README.md`](sd-card/01/README.md).
-5. **Kalibrasi:** buka Serial Monitor 9600, ketik `+`/`a` atau `-`/`z` untuk mengubah `calibration_factor`, lalu salin nilainya ke Bagian 2 program.
+5. **Kalibrasi:** ubah *Faktor kalibrasi* di halaman web lalu Simpan. Bisa juga lewat Serial Monitor 9600 (`+`/`a` atau `-`/`z`), lalu simpan nilainya lewat web.
+
+## Web lewat hotspot HP
+
+![Tampilan web](docs/tampilan_web.png)
+
+1. Di **Bagian 2** program, isi nama dan password hotspot HP:
+   ```cpp
+   const char* WIFI_SSID     = "HotspotHP";
+   const char* WIFI_PASSWORD = "12345678";
+   ```
+2. Upload program, lalu nyalakan hotspot HP. **Pakai band 2,4 GHz** (ESP8266 tidak bisa 5 GHz).
+3. Saat tersambung, **strip kedua berkedip hijau 3 kali**.
+4. Cari IP alat:
+   - di setelan hotspot HP → *perangkat tersambung* (nama `promild`), atau
+   - di Serial Monitor 9600: `WiFi tersambung. Buka di browser HP: http://192.168.x.x`
+5. Buka alamat itu di browser HP (HP yang sama yang menyalakan hotspot).
+   `http://promild.local` juga bisa dicoba, tetapi tidak semua HP Android mendukungnya.
+
+Isi halaman:
+- **Hasil:** pukulan terakhir, persen terhadap skala penuh, bacaan sensor saat ini, rekor, jumlah pukulan, 10 pukulan terakhir. Diperbarui otomatis setiap 0,7 detik.
+- **Pengaturan:** sensitivitas (ambang pukulan), skala penuh, faktor kalibrasi, kecerahan LED, volume, musik idle. Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
+- Tombol **Tare** (nol-kan load cell), **Hapus rekor**, dan **Default** (kembali ke nilai awal Bagian 2).
+
+Tanpa WiFi: ubah `PAKAI_WIFI` menjadi `0`. Alat tetap jalan normal walau hotspot mati atau belum tersambung.
 
 ## Pemakaian pin
 
@@ -60,3 +85,6 @@ Semua angka yang biasa diubah ada di **Bagian 2** program, di antaranya:
 - kecepatan animasi, jumlah kedip,
 - volume, nomor file suara, batas persen hasil, musik idle aktif/mati,
 - `PAKAI_AUDIO` (`0` = tanpa DFPlayer).
+- `WIFI_SSID`, `WIFI_PASSWORD`, `PAKAI_WIFI` (`0` = tanpa web).
+
+Nilai kalibrasi, ambang, skala, brightness, volume, dan musik idle di Bagian 2 hanya **nilai awal**. Setelah diubah lewat web, nilai yang tersimpan di flash yang dipakai.
