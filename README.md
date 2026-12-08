@@ -21,6 +21,7 @@ Load cell (HX711) membaca pukulan, dua strip LED WS2812B menampilkan hasilnya se
 ```
 ProMild-Hammer/
 ├── firmware/ProMild_Hammer/ProMild_Hammer.ino   ← program utama (satu file)
+├── firmware/Test_HX711/Test_HX711.ino           ← sketch tes sensor HX711 + load cell
 ├── docs/
 │   ├── BOM_dan_Wiring.md     ← daftar komponen, tabel koneksi pin, diagram blok
 │   └── CATATAN_TEKNIS.md     ← catatan hardware, audio, daftar perbaikan, struktur program
@@ -41,6 +42,26 @@ ProMild-Hammer/
 3. **Upload** `firmware/ProMild_Hammer/ProMild_Hammer.ino`.
 4. **Isi microSD** sesuai [`sd-card/01/README.md`](sd-card/01/README.md).
 5. **Kalibrasi:** ubah *Faktor kalibrasi* di halaman web lalu Simpan. Bisa juga lewat Serial Monitor 9600 (`+`/`a` atau `-`/`z`), lalu simpan nilainya lewat web.
+
+## Tes sensor HX711 + load cell
+
+Sebelum memakai program utama, sensor bisa dites sendiri dengan [`firmware/Test_HX711/Test_HX711.ino`](firmware/Test_HX711/Test_HX711.ino) (hanya butuh library HX711, wiring sama: DT→D1, SCK→D2).
+
+Buka Serial Monitor **9600** (line ending *Newline*). Setiap 0,2 detik:
+
+```
+Mentah: 8423190 | Nilai: 12.4 | Puncak: 250.1 | Faktor: -7050.0
+```
+
+| Perintah | Fungsi |
+|---|---|
+| `t` | tare (nol-kan) ulang |
+| `p` | reset puncak |
+| `+` / `-` | faktor kalibrasi ±10 (`++` / `--` = ±100) |
+| `k 500` | kalibrasi otomatis dengan beban 500 (gram/satuan apa saja) yang diletakkan di load cell |
+| `j` | jeda / lanjutkan tampilan |
+
+Jika muncul **"HX711 TIDAK TERDETEKSI"**, cek kabel DT, SCK, VCC, dan GND. Faktor hasil tes bisa dimasukkan ke program utama lewat web (*Faktor kalibrasi → Simpan*).
 
 ## Serial Monitor
 
