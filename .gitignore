@@ -1,6 +1,8 @@
 build/
 *.bin
 *.elf
-.vscode/
+.pio/
+.vscode/*
+!.vscode/extensions.json
 .DS_Store
 Thumbs.db
