@@ -186,6 +186,10 @@ const int     JUMLAH_RIWAYAT = 10;
 int           nilaiSekarang  = 0;        // bacaan load cell terbaru
 int           puncakSejakBaca = 0;       // bacaan terbesar sejak web terakhir membaca
 int           puncakSerial   = 0;        // bacaan terbesar sejak baris monitor Serial terakhir
+long          nilaiMentah    = 0;        // angka asli HX711 (tanpa tare/kalibrasi)
+bool          sensorOk       = true;     // false jika HX711 tidak mengirim data
+unsigned long waktuSensorAkhir = 0;      // kapan HX711 terakhir mengirim data
+int           jumlahMentahMacet = 0;     // bacaan mentah 0 / -1 berturut-turut (kabel lepas)
 int           suaraTerakhir  = 0;        // nomor file suara terakhir diputar (0 = belum ada)
 int           hasilTerakhir  = 0;        // nilai pukulan terakhir
 int           persenTerakhir = 0;        // persen pukulan terakhir terhadap skala
@@ -475,6 +479,20 @@ void terapkanPengaturan() {
 #endif
 }
 
+// Tare (nol-kan) load cell, TANPA macet jika HX711 tidak tersambung.
+// scale.tare() bawaan library menunggu HX711 selamanya, sehingga
+// seluruh alat (LED, tombol, web) ikut berhenti jika sensor bermasalah.
+void tareAman() {
+  if (!scale.wait_ready_timeout(1000)) {
+    sensorOk = false;
+    Serial.println("HX711 TIDAK TERDETEKSI - tare dilewati. Cek kabel DT->D1, SCK->D2, VCC, GND.");
+    return;
+  }
+  scale.tare();
+  sensorOk = true;
+  waktuSensorAkhir = millis();
+}
+
 // Kembali ke kondisi siap: LED mati, tare ulang load cell.
 // Dipanggil setelah setiap pukulan dan setelah mode setting.
 void resetGame() {
@@ -484,7 +502,7 @@ void resetGame() {
   Serial.println(cfg.skala);
 
   scale.set_scale(cfg.kalibrasi);
-  scale.tare();            // nol-kan ulang (landasan harus diam)
+  tareAman();              // nol-kan ulang (landasan harus diam)
 
   nilaiPukulan = 0;
   statusAlat = "siap";
@@ -536,6 +554,35 @@ void catatSensor(int nilai) {
   if (nilai > puncakSerial)    puncakSerial    = nilai;
 }
 
+// Baca satu nilai dari HX711 (panggil hanya jika scale.is_ready()).
+// Nilai dibuat POSITIF (abs), jadi pukulan tetap terbaca walau kabel
+// A+/A- load cell terbalik atau tanda faktor kalibrasi salah.
+// Sebelumnya: jika arah terbalik, pukulan terbaca NEGATIF sehingga
+// tidak pernah melewati ambang dan alat terlihat "tidak berfungsi".
+int bacaSensor() {
+  nilaiMentah = scale.read();
+  waktuSensorAkhir = millis();
+
+  // DT tidak tersambung -> pin mengambang -> mentah selalu 0 atau -1
+  if (nilaiMentah == 0 || nilaiMentah == -1) {
+    if (jumlahMentahMacet < 1000) jumlahMentahMacet++;
+  } else {
+    jumlahMentahMacet = 0;
+  }
+  sensorOk = (jumlahMentahMacet < 20);
+
+  float nilai = (nilaiMentah - scale.get_offset()) / scale.get_scale();
+  return (int)fabs(nilai);
+}
+
+// Cek apakah HX711 masih mengirim data (dipanggil dari loop).
+void cekSensor() {
+  if (millis() - waktuSensorAkhir > 1000) {
+    if (sensorOk) Serial.println("HX711 TIDAK MENGIRIM DATA - cek kabel DT->D1, SCK->D2, VCC, GND.");
+    sensorOk = false;
+  }
+}
+
 // Pukulan hanya berlangsung sesaat, jadi bacaan pertama belum tentu
 // puncaknya. Ambil nilai terbesar selama JENDELA_PUNCAK_MS.
 int ambilNilaiPuncak(int nilaiAwal) {
@@ -543,7 +590,7 @@ int ambilNilaiPuncak(int nilaiAwal) {
   unsigned long mulai = millis();
   while (millis() - mulai < JENDELA_PUNCAK_MS) {
     if (scale.is_ready()) {
-      int nilai = scale.get_units();
+      int nilai = bacaSensor();
       catatSensor(nilai);
       Serial.print("\t");
       Serial.println(nilai);
@@ -559,8 +606,9 @@ int ambilNilaiPuncak(int nilaiAwal) {
 bool adaPukulan() {
   if (!scale.is_ready()) return false;   // jangan menunggu HX711
 
-  int nilai = scale.get_units();
+  int nilai = bacaSensor();
   catatSensor(nilai);
+  if (!sensorOk) return false;           // bacaan rusak, jangan dianggap pukulan
   if (nilai <= cfg.ambang) return false;
 
   Serial.print("\t");
@@ -664,7 +712,7 @@ void tampilkanHasil() {
 // =====================================================================
 
 // Cetak satu baris data setiap JEDA_MONITOR_MS, contoh:
-// [Suara 1 Musik idle | bunyi] [Potensio 612 -> skala 319] [Batas atas 400] [Sensor 4 | puncak 312]
+// [Suara 1 Musik idle | bunyi] [Potensio 612 -> skala 319] [Batas atas 400] [Mentah 8423190] [Sensor 4 | puncak 312]
 // "puncak" = bacaan terbesar sejak baris sebelumnya, jadi pukulan singkat tetap terlihat.
 void tampilMonitorSerial() {
   static unsigned long waktuAkhir = 0;
@@ -691,6 +739,9 @@ void tampilMonitorSerial() {
   Serial.print(bacaPotensio());
   Serial.print("] [Batas atas ");
   Serial.print(cfg.skala);
+  if (!sensorOk) Serial.print("] [SENSOR ERROR, mentah ");
+  else           Serial.print("] [Mentah ");
+  Serial.print(nilaiMentah);
   Serial.print("] [Sensor ");
   Serial.print(nilaiSekarang);
   Serial.print(" | puncak ");
@@ -898,7 +949,8 @@ void webData() {
   j += F(",\"audio\":");  j += PAKAI_AUDIO ? F("true") : F("false");
   j += F(",\"best\":");   j += rekor;
   j += F(",\"count\":");  j += jumlahPukulan;
-  j += F(",\"status\":\""); j += statusAlat; j += '"';
+  j += F(",\"status\":\""); j += sensorOk ? statusAlat : "SENSOR ERROR"; j += '"';
+  j += F(",\"mentah\":"); j += nilaiMentah;
   j += F(",\"hist\":[");
   for (int i = 0; i < isiRiwayat; i++) {
     if (i) j += ',';
@@ -930,7 +982,7 @@ void webSimpan() {
 
 // Nol-kan load cell (landasan harus diam).
 void webTare() {
-  scale.tare();
+  tareAman();
   server.send(200, "text/plain", "ok");
 }
 
@@ -1031,8 +1083,16 @@ void setup() {
   mulaiWifi();     // tidak menunggu; sambungan berjalan di latar belakang
 
   scale.begin(LOADCELL_DOUT_PIN, LOADCELL_SCK_PIN);
-  Serial.print("Zero factor: ");
-  Serial.println(scale.read_average());
+  // Dulu: scale.read_average() langsung dipanggil. Jika HX711 tidak
+  // menjawab, program MACET di sini selamanya (LED, tombol, web mati).
+  if (scale.wait_ready_timeout(2000)) {
+    Serial.print("Zero factor: ");
+    Serial.println(scale.read_average());
+    waktuSensorAkhir = millis();
+  } else {
+    sensorOk = false;
+    Serial.println("HX711 TIDAK TERDETEKSI! Cek kabel DT->D1, SCK->D2, VCC->3V3, GND.");
+  }
 
   mulaiAudio();
   resetGame();
@@ -1042,6 +1102,7 @@ void loop() {
   layaniWeb();
   cekWifi();
   cekTombol();
+  cekSensor();
 
   if (adaPukulan()) {
     tampilkanHasil();

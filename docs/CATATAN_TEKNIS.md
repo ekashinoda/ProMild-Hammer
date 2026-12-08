@@ -93,6 +93,9 @@ microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file b
 | 9 | Meteor menulis ke indeks negatif atau melebihi jumlah LED, dan hanya kebetulan tidak error | Memakai `% PIXEL_COUNT` |
 | 10 | `set_scale()` dipanggil di setiap loop. Kalibrasi lewat Serial tidak menampilkan nilai | `set_scale` dipanggil saat reset dan saat nilai diubah, dan nilai barunya dicetak |
 | 11 | Variabel yang tidak dipakai (`containData[100]`, `mode`, `i`, `Dold`, `hi`, `ijo`, `cont`, `colors2`, `Status`, `Stop`) dan fungsi kembar (`blinking1/2/11/22`) | Dihapus atau digabung. Efek api dan pelangi tetap disimpan sebagai cadangan |
+| 12 | Jika HX711 tidak menjawab (kabel lepas/salah), `scale.read_average()` di `setup()` dan `scale.tare()` menunggu **selamanya**: LED, tombol, dan web ikut mati, alat terlihat "hang" | `wait_ready_timeout()` dulu; jika gagal, tare dilewati dan muncul pesan `HX711 TIDAK TERDETEKSI` / status web `SENSOR ERROR`, alat tetap jalan |
+| 13 | Pukulan hanya terdeteksi jika nilai **positif**. Jika kabel A+/A- terbalik atau tanda faktor kalibrasi salah, pukulan terbaca negatif, tidak pernah melewati ambang, dan alat terlihat tidak bereaksi | Nilai sensor memakai nilai mutlak (`bacaSensor()`), jadi arah kabel tidak berpengaruh |
+| 14 | Kabel DT lepas membuat pin mengambang; bacaan rusak (0 / -1) bisa dianggap pukulan atau tidak terdeteksi sebagai error | Bacaan mentah 0 / -1 berturut-turut ditandai `SENSOR ERROR` dan tidak dianggap pukulan; angka mentah ditampilkan di Serial Monitor dan web |
 
 ## Library yang dibutuhkan (Arduino IDE)
 - Board: **esp8266** → *NodeMCU 1.0 (ESP-12E Module)*

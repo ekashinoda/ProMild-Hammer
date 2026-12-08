@@ -22,4 +22,5 @@ jobs:
             - name: DFRobotDFPlayerMini
           sketch-paths: |
             - firmware/ProMild_Hammer
+            - firmware/Test_HX711
           enable-warnings-report: true
