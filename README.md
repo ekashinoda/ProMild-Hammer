@@ -73,7 +73,7 @@ Jika muncul **"HX711 TIDAK TERDETEKSI"**, cek kabel DT, SCK, VCC, dan GND. Fakto
 Buka Serial Monitor **9600**. Saat menunggu pukulan, setiap 0,5 detik tercetak satu baris:
 
 ```
-[Suara 1 Musik idle | bunyi] [Potensio 612 -> skala 319] [Batas atas 400] [Mentah 8423190 | selisih 2150] [Sensor 4.3 | puncak 312.0]
+[Suara 1 Musik idle | bunyi] [Potensio 612 -> skala 319] [Batas atas 400] [Mentah -6081 | selisih 97] [Sensor 9.7 | ambang 30.0 | puncak 12.0]
 ```
 
 | Bagian | Arti |
@@ -82,10 +82,19 @@ Buka Serial Monitor **9600**. Saat menunggu pukulan, setiap 0,5 detik tercetak s
 | Potensio | Nilai mentah 0–1023 → skala yang dipakai jika mode setting dijalankan |
 | Batas atas | Skala penuh yang sedang dipakai |
 | Mentah | Angka asli HX711 dan **selisih** terhadap tare. Selisih harus berubah ribuan saat load cell ditekan. Jika ada masalah, di akhir baris tertulis `SENSOR ERROR: ...` |
-| Sensor | Bacaan load cell sekarang dan bacaan tertinggi sejak baris sebelumnya (selalu positif, arah kabel A+/A- tidak berpengaruh) |
+| Sensor | Perubahan dari titik nol (selisih ÷ faktor kalibrasi), **ambang** pemicu yang sedang dipakai, dan nilai tertinggi sejak baris sebelumnya. Lampu menyala jika Sensor > ambang |
 
 Perintah (ketik lalu Enter): `s` = monitor hidup/mati, `+`/`a` = kalibrasi naik, `-`/`z` = kalibrasi turun.
 Jeda baris diatur di `JEDA_MONITOR_MS` (Bagian 2).
+
+### Cara alat mendeteksi pukulan
+
+1. **Nilai sensor = |mentah − garis dasar| ÷ faktor kalibrasi.** Garis dasar adalah angka mentah saat landasan diam, dan mengikuti drift pelan-pelan.
+2. Pukulan terdeteksi jika nilai **melebihi ambang**. Ambang = yang terbesar dari *Sensitivitas* (pengaturan) dan 4 × goyangan normal saat diam.
+3. Setelah terdeteksi, nilai tertinggi selama 250 ms diambil sebagai hasil pukulan.
+4. Pukulan berikutnya baru bisa memicu setelah sensor tenang lagi.
+
+Nilai awal: faktor kalibrasi **10** (perubahan mentah 900 → nilai 90), sensitivitas **30**, skala penuh **300**. Lampu kurang peka → turunkan *Sensitivitas* atau *Faktor kalibrasi*. Meteran cepat penuh → naikkan *Skala penuh*.
 
 ## Web lewat hotspot HP
 

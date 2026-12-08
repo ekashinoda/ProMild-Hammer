@@ -98,6 +98,8 @@ microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file b
 | 14 | Kabel DT lepas membuat pin mengambang; bacaan rusak (0 / -1) bisa dianggap pukulan atau tidak terdeteksi sebagai error | Bacaan mentah 0 / -1 berturut-turut ditandai `SENSOR ERROR` dan tidak dianggap pukulan; angka mentah ditampilkan di Serial Monitor dan web |
 | 15 | Nilai sensor **selalu tampil 0**: hasil dibulatkan ke bawah (`int`), sedangkan dengan faktor -7050 tekanan biasa sering < 1 | Nilai sensor memakai desimal; ada **kalibrasi dengan beban** di web (faktor dihitung otomatis), dan selisih mentah ditampilkan agar terlihat sensor bereaksi atau tidak |
 | 16 | Load cell lepas membuat HX711 **saturasi** (mentah mentok 8388607/-8388608); tare menyamakannya sehingga nilai selalu 0 tanpa pesan apa pun | Saturasi dan bacaan membeku dideteksi → `SENSOR ERROR` dengan penjelasan di web dan Serial Monitor |
+| 17 | **Lampu tidak pernah terpicu** walau sensor bereaksi: perubahan mentah ± 900 ÷ faktor -7050 = 0,1, jauh di bawah ambang 15 | Faktor awal 10 (900 → 90), ambang awal 30. Pengaturan tersimpan di-reset sekali ke nilai awal baru (`KODE_PENGATURAN` diganti) |
+| 18 | Tare setelah setiap pukulan: jika landasan masih bergetar/ditekan, titik nol jadi salah | Tidak tare setelah pukulan. Deteksi berdasarkan **perubahan dari garis dasar** yang mengikuti drift saat diam; ambang otomatis minimal 4 × derau; satu pukulan baru bisa memicu lagi setelah sensor tenang |
 
 ## Library yang dibutuhkan (Arduino IDE)
 - Board: **esp8266** → *NodeMCU 1.0 (ESP-12E Module)*
