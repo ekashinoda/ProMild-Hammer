@@ -312,10 +312,10 @@ Pukulan palu hanya berlangsung beberapa milidetik. Pada 10 sampel/detik (bawaan 
 1. Upload `firmware/Test_HX711/Test_HX711.ino`, buka Serial Monitor **9600**.
 2. Pastikan muncul `HX711 terdeteksi.`
 3. Tanpa beban: **Nilai** kecil (misalnya 0–15), **Selisih** naik-turun puluhan–ratusan di sekitar 0.
-4. Tekan landasan dengan tangan: **Selisih** harus berubah **ratusan–ribuan**, dan **Nilai** puluhan atau lebih.
+4. Tekan landasan dengan tangan: **Selisih** harus berubah **ribuan atau lebih**, dan **Nilai** ratusan atau lebih. Jika Nilai hanya naik sedikit di atas nilai diam (misalnya dari 10–20 menjadi 32), cek lagi pemasangan (6.1) dan kabel (6.2) sebelum lanjut.
 5. Pukul landasan: **Puncak** harus naik jelas.
-6. Catat **Nilai** saat diam dan **Puncak** pukulan terkuat. Angka ini sama dengan *Nilai sensor* di web program utama, jadi bisa langsung dipakai untuk **batas bawah** (sedikit di atas nilai diam) dan **batas atas** (puncak terkuat).
-7. Baru setelah itu upload program utama `ProMild_Hammer.ino`.
+6. Catat **Nilai** saat diam dan **Puncak** pukulan terkuat. Angka ini sama dengan *nilai asli* di web program utama, jadi bisa dipakai untuk kalibrasi manual: **potong derau** sedikit di atas nilai diam, **pengali** = batas atas ÷ (puncak − potong derau). Lihat *Kalibrasi nilai sensor* di README.
+7. Baru setelah itu upload program utama `ProMild_Hammer.ino`, lalu tekan **Kalibrasi otomatis** di web.
 
 ---
 
@@ -348,3 +348,4 @@ Pukulan palu hanya berlangsung beberapa milidetik. Pada 10 sampel/detik (bawaan 
 | `MENTAH MEMBEKU` | Sinyal load cell tidak masuk (A+/A- lepas atau load cell rusak) |
 | Nilai / Selisih melompat-lompat walau diam | Kabel load cell tanpa pelindung, dekat kabel daya LED, atau GND kurang baik |
 | Nilai / Selisih hampir tidak berubah saat ditekan | Load cell terpasang salah (tengah batang menempel, arah panah terbalik) |
+| Nilai asli hanya naik sedikit saat ditekan (misalnya diam 10–20, ditekan 32), kalibrasi otomatis memberi *SINYAL LEMAH* atau *GAGAL* | Gaya tekan tidak lewat load cell (landasan ditopang benda lain, tengah batang tidak bebas melentur) atau kabel load cell bermasalah. Normalnya nilai asli naik ratusan atau lebih saat ditekan tangan. Kalibrasi hanya memperbesar angka, derau ikut membesar |
