@@ -66,7 +66,8 @@ microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file b
 4. Selama animasi hasil dan mode setting, web tetap dilayani (memakai `tunggu()` sebagai pengganti `delay()`).
 5. Pengaturan web disimpan di flash (EEPROM emulasi). Jika isi `struct Pengaturan` diubah, ganti juga `KODE_PENGATURAN` agar data lama diabaikan.
 6. **Perubahan perilaku potensio:** skala penuh sekarang tersimpan di pengaturan. Potensio hanya dibaca saat **mode setting** (tekan tombol); hasilnya disimpan dan juga terlihat di web. Memutar potensio tanpa menekan tombol tidak mengubah skala.
-7. Halaman web tidak memakai password. Siapa pun yang tersambung ke hotspot yang sama bisa membukanya.
+7. **Grafik sensor:** setiap kali web membaca `/data` (0,7 detik), ESP mengirim bacaan **terbesar** sejak pembacaan sebelumnya (`puncak`), jadi pukulan singkat tetap terlihat di grafik. Halaman menyimpan 60 titik terakhir.
+8. Halaman web tidak memakai password. Siapa pun yang tersambung ke hotspot yang sama bisa membukanya.
 
 ## Cara pakai (sama seperti asli)
 - Nyalakan alat tanpa beban di load cell; alat melakukan tare otomatis.

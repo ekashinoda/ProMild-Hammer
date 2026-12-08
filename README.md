@@ -61,6 +61,7 @@ ProMild-Hammer/
 
 Isi halaman:
 - **Hasil:** pukulan terakhir, persen terhadap skala penuh, bacaan sensor saat ini, rekor, jumlah pukulan, 10 pukulan terakhir. Diperbarui otomatis setiap 0,7 detik.
+- **Monitor:** suara yang sedang/terakhir diputar (nomor + nama, bunyi/diam), nilai potensio (0–1023 dan skala yang akan dipakai saat mode setting), batas atas sensor (skala penuh), nilai sensor saat ini, dan **grafik nilai sensor** ± 40 detik terakhir dengan garis batas atas dan ambang.
 - **Pengaturan:** sensitivitas (ambang pukulan), skala penuh, faktor kalibrasi, kecerahan LED, volume, musik idle. Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
 - Tombol **Tare** (nol-kan load cell), **Hapus rekor**, dan **Default** (kembali ke nilai awal Bagian 2).
 

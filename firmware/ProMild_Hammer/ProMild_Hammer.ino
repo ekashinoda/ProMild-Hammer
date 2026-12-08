@@ -178,6 +178,8 @@ bool tombolLama   = HIGH;   // status tombol sebelumnya (untuk deteksi tekan)
 // Data untuk halaman web
 const int     JUMLAH_RIWAYAT = 10;
 int           nilaiSekarang  = 0;        // bacaan load cell terbaru
+int           puncakSejakBaca = 0;       // bacaan terbesar sejak web terakhir membaca
+int           suaraTerakhir  = 0;        // nomor file suara terakhir diputar (0 = belum ada)
 int           hasilTerakhir  = 0;        // nilai pukulan terakhir
 int           persenTerakhir = 0;        // persen pukulan terakhir terhadap skala
 int           rekor          = 0;        // pukulan tertinggi sejak dinyalakan
@@ -267,6 +269,7 @@ void mulaiAudio() {
 
 // Putar satu file dari folder suara. File baru menghentikan file lama.
 void putarSuara(int nomorFile) {
+  suaraTerakhir = nomorFile;           // untuk ditampilkan di web
 #if PAKAI_AUDIO
   dfPlayer.playFolder(FOLDER_SUARA, nomorFile);
   waktuPerintahAudio = millis();
@@ -293,6 +296,18 @@ void jagaMusikIdle() {
   if (cfg.musikIdle && !audioSedangMain()) {
     putarSuara(SUARA_IDLE);
   }
+}
+
+// Nama suara untuk ditampilkan di web.
+const char* namaSuara(int nomor) {
+  if (nomor == SUARA_IDLE)    return "Musik idle";
+  if (nomor == SUARA_PUKULAN) return "Bunyi pukulan";
+  if (nomor == SUARA_RENDAH)  return "Hasil rendah";
+  if (nomor == SUARA_SEDANG)  return "Hasil sedang";
+  if (nomor == SUARA_TINGGI)  return "Hasil tinggi";
+  if (nomor == SUARA_PENUH)   return "Nilai penuh";
+  if (nomor == SUARA_SETTING) return "Bip setting";
+  return "-";
 }
 
 // Pilih suara hasil berdasarkan persentase pukulan terhadap skala.
@@ -507,6 +522,12 @@ void cekTombol() {
 //  BAGIAN 8 : LOAD CELL (DETEKSI PUKULAN)
 // =====================================================================
 
+// Simpan bacaan terbaru dan puncaknya (untuk grafik di web).
+void catatSensor(int nilai) {
+  nilaiSekarang = nilai;
+  if (nilai > puncakSejakBaca) puncakSejakBaca = nilai;
+}
+
 // Pukulan hanya berlangsung sesaat, jadi bacaan pertama belum tentu
 // puncaknya. Ambil nilai terbesar selama JENDELA_PUNCAK_MS.
 int ambilNilaiPuncak(int nilaiAwal) {
@@ -515,7 +536,7 @@ int ambilNilaiPuncak(int nilaiAwal) {
   while (millis() - mulai < JENDELA_PUNCAK_MS) {
     if (scale.is_ready()) {
       int nilai = scale.get_units();
-      nilaiSekarang = nilai;
+      catatSensor(nilai);
       Serial.print("\t");
       Serial.println(nilai);
       if (nilai > puncak) puncak = nilai;
@@ -531,7 +552,7 @@ bool adaPukulan() {
   if (!scale.is_ready()) return false;   // jangan menunggu HX711
 
   int nilai = scale.get_units();
-  nilaiSekarang = nilai;
+  catatSensor(nilai);
   if (nilai <= cfg.ambang) return false;
 
   Serial.print("\t");
@@ -683,6 +704,7 @@ h1{font-size:20px;margin:4px 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid div{background:#2a2a2a;border-radius:8px;padding:8px;text-align:center;font-size:13px;color:#aaa}
 .grid b{display:block;font-size:24px;color:#eee}
+.grid span{font-size:12px;color:#888}
 label{display:block;margin:12px 0 4px;font-size:14px}
 small{color:#888}
 input[type=number]{width:100%;padding:8px;font-size:16px;box-sizing:border-box;background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:6px}
@@ -705,6 +727,19 @@ button.abu{background:#444;color:#eee}
  <div>Rekor<b id="best">-</b></div>
  <div>Jumlah pukulan<b id="cnt">-</b></div>
  <div>Status<b id="st">-</b></div>
+</div>
+
+<div class="kartu">
+ <b>Monitor</b>
+ <div class="grid" style="margin-top:8px">
+  <div>Suara diputar<b id="snd" style="font-size:18px">-</b><span id="sndSt">-</span></div>
+  <div>Potensio<b id="pot">-</b><span id="potSk">-</span></div>
+  <div>Batas atas sensor<b id="batas">-</b><span>skala penuh</span></div>
+  <div>Nilai sensor<b id="sens">-</b><span id="sensPct">-</span></div>
+ </div>
+ <div class="ket" style="margin-top:10px">Grafik nilai sensor (± 40 detik terakhir)</div>
+ <canvas id="graf" height="160" style="width:100%;background:#2a2a2a;border-radius:8px;margin-top:6px"></canvas>
+ <div class="ket"><span style="color:#f80">━ sensor</span> &nbsp; <span style="color:#f44">┅ batas atas</span> &nbsp; <span style="color:#4af">┅ ambang</span></div>
 </div>
 
 <div class="kartu">
@@ -735,9 +770,29 @@ button.abu{background:#444;color:#eee}
 <script>
 const $=id=>document.getElementById(id);
 let isiForm=true;
+const data=[];           // array nilai sensor untuk grafik
+const MAKS_DATA=60;
+function gambar(batas,ambang){
+ const c=$('graf'),w=c.width=c.clientWidth*devicePixelRatio,h=c.height=160*devicePixelRatio,g=c.getContext('2d');
+ const atas=Math.max(batas*1.2,...data,1),bawah=Math.min(0,...data);
+ const y=v=>h-(v-bawah)/(atas-bawah)*(h-8)-4;
+ const garis=(v,warna)=>{g.strokeStyle=warna;g.setLineDash([6,5]);g.lineWidth=devicePixelRatio;
+  g.beginPath();g.moveTo(0,y(v));g.lineTo(w,y(v));g.stroke();g.setLineDash([]);};
+ garis(batas,'#f44');garis(ambang,'#4af');
+ g.strokeStyle='#f80';g.lineWidth=2*devicePixelRatio;g.beginPath();
+ data.forEach((v,i)=>{const x=i*w/(MAKS_DATA-1);i?g.lineTo(x,y(v)):g.moveTo(x,y(v));});
+ g.stroke();
+}
 $('br').oninput=()=>$('vbr').textContent=$('br').value;
 $('vol').oninput=()=>$('vvol').textContent=$('vol').value;
 function tampil(d){
+ data.push(d.puncak); if(data.length>MAKS_DATA)data.shift();
+ $('snd').textContent=d.audio?(d.snd?d.snd+'. '+d.sndNama:'-'):'audio mati';
+ $('sndSt').textContent=d.audio?(d.main?'sedang bunyi':'diam'):'';
+ $('pot').textContent=d.pot; $('potSk').textContent='= skala '+d.potSkala;
+ $('batas').textContent=d.skala;
+ $('sens').textContent=d.now; $('sensPct').textContent=Math.round(d.now*100/d.skala)+'% batas';
+ gambar(d.skala,d.ambang);
  $('hit').textContent=d.hit; $('pct').textContent=d.pct;
  $('bar').style.width=Math.min(d.pct,100)+'%';
  $('sk').textContent=d.skala; $('now').textContent=d.now; $('best').textContent=d.best;
@@ -777,10 +832,18 @@ void webHalaman() {
 // Data hasil + pengaturan dalam format JSON.
 void webData() {
   String j;
-  j.reserve(400);
+  j.reserve(600);
   j += F("{\"hit\":");    j += hasilTerakhir;
   j += F(",\"pct\":");    j += persenTerakhir;
   j += F(",\"now\":");    j += nilaiSekarang;
+  j += F(",\"puncak\":"); j += puncakSejakBaca;
+  puncakSejakBaca = nilaiSekarang;      // mulai hitung puncak baru
+  j += F(",\"pot\":");    j += analogRead(POT_PIN);
+  j += F(",\"potSkala\":"); j += bacaPotensio();
+  j += F(",\"snd\":");    j += suaraTerakhir;
+  j += F(",\"sndNama\":\""); j += namaSuara(suaraTerakhir); j += '"';
+  j += F(",\"main\":");   j += audioSedangMain() ? F("true") : F("false");
+  j += F(",\"audio\":");  j += PAKAI_AUDIO ? F("true") : F("false");
   j += F(",\"best\":");   j += rekor;
   j += F(",\"count\":");  j += jumlahPukulan;
   j += F(",\"status\":\""); j += statusAlat; j += '"';
