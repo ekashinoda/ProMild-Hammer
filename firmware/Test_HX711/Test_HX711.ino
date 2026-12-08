@@ -11,6 +11,8 @@
  *               HX711 DT/DOUT -> D1
  *               HX711 SCK     -> D2
  *               HX711 VCC     -> 3V3,  GND -> G
+ *             Load cell -> HX711: Merah E+, Hitam E-, Putih A-, Hijau A+
+ *             (cara pasang lengkap: docs/BOM_dan_Wiring.md bagian 6 & 7)
  *
  *  CARA PAKAI
  *    1. Upload, buka Serial Monitor 9600 (line ending: "Newline").

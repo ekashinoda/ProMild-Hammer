@@ -23,7 +23,7 @@ ProMild-Hammer/
 ├── firmware/ProMild_Hammer/ProMild_Hammer.ino   ← program utama (satu file)
 ├── firmware/Test_HX711/Test_HX711.ino           ← sketch tes sensor HX711 + load cell
 ├── docs/
-│   ├── BOM_dan_Wiring.md     ← daftar komponen, tabel koneksi pin, diagram blok
+│   ├── BOM_dan_Wiring.md     ← daftar komponen, koneksi pin, cara pasang sensor, panjang kabel
 │   └── CATATAN_TEKNIS.md     ← catatan hardware, audio, daftar perbaikan, struktur program
 ├── sd-card/01/README.md      ← daftar file MP3 untuk microSD
 ├── arsip/program_asli/       ← program awal sebelum diperbaiki (referensi)
@@ -33,6 +33,7 @@ ProMild-Hammer/
 ## Mulai cepat
 
 1. **Rakit hardware** sesuai [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md).
+   Cara pasang load cell + HX711, koneksi kabel, dan rekomendasi panjang kabel ada di bagian 6 dan 7.
    Wajib: resistor 10 kΩ dari D0 ke 3V3, kabel BUSY DFPlayer ke D7, dan daya 5 V masuk ke pin **VIN** (bukan VU).
 2. **Siapkan Arduino IDE:**
    - Board manager URL: `https://arduino.esp8266.com/stable/package_esp8266com_index.json`

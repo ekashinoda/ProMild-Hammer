@@ -243,3 +243,127 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
 - [ ] microSD format FAT32, berisi folder `01` dengan `001.mp3` s.d. `007.mp3`
 - [ ] Load cell tidak menerima beban saat alat dinyalakan (tare otomatis)
 - [ ] Upload program saat strip LED belum diberi daya penuh (opsional, menghindari kedip acak)
+
+---
+
+## 6. Cara pasang sensor (load cell + HX711) langkah demi langkah
+
+### 6.1 Pemasangan mekanik load cell
+
+**Load cell tipe bar (batang aluminium):**
+
+```
+          beban / landasan pukul
+                  │
+                  ▼
+     ┌────────────────────────────┐
+     │  ●  ●   [ lubang ]   ●  ●  │  ← batang load cell (panah di badan
+     └────────────────────────────┘     menunjuk ARAH GAYA, ke bawah)
+      ▲▲▲▲▲▲▲▲▲                ▲
+      sisi DIKUNCI               sisi BEBAS (menerima beban)
+      ke rangka/dasar            dipasang ke landasan pukul
+     ═════════════         (beri celah ± 2 mm di bawahnya)
+```
+
+1. **Satu ujung dibaut mati ke rangka**, ujung lain dibaut ke landasan pukul. Tengah batang (bagian berlubang / strain gauge) harus **bebas melentur**, tidak boleh menempel ke apa pun.
+2. **Panah di badan load cell menunjuk searah gaya pukulan** (ke bawah).
+3. Pakai **spacer/ring** di bawah baut kedua ujung, sehingga hanya bidang baut yang menempel dan tengah batang punya celah.
+4. Beri **pembatas (stopper)** di bawah landasan ± 2 mm. Pukulan keras tidak boleh melenturkan load cell melebihi kapasitasnya, karena load cell bisa rusak permanen.
+5. Pasang **karet/peredam tipis** di atas landasan pukul agar puncak pukulan tidak terlalu tajam dan lebih mudah terbaca.
+
+**Load cell tipe S:** baut atas ke landasan pukul, baut bawah ke dasar. Gaya harus lurus segaris dengan sumbu S (tekan/tarik), tidak menyamping.
+
+### 6.2 Koneksi kabel load cell ↔ HX711
+
+```
+  LOAD CELL (4 kabel)              MODUL HX711
+  ┌──────────────┐               ┌───────────────┐
+  │  Merah   ────┼───────────────┤ E+            │
+  │  Hitam   ────┼───────────────┤ E-            │
+  │  Putih   ────┼───────────────┤ A-            │
+  │  Hijau   ────┼───────────────┤ A+            │
+  │  (Shield)────┼──────┐        │ B- (kosong)   │
+  └──────────────┘      │        │ B+ (kosong)   │
+                        └────────┤ GND           │
+                                 └───────────────┘
+```
+
+- Warna di atas adalah yang paling umum. **Cek label atau datasheet load cell**, karena beberapa pabrikan memakai warna lain.
+- Kalau ragu, ukur dengan multimeter (load cell tidak tersambung ke apa pun):
+  - Ukur hambatan semua pasangan kabel (6 pasangan).
+  - Pasangan dengan hambatan **paling besar** adalah **E+ / E-** (eksitasi), misalnya ± 400 Ω atau ± 1100 Ω.
+  - Pasangan berikutnya yang hambatannya sedikit lebih kecil (misalnya ± 350 Ω atau ± 1000 Ω) adalah **A+ / A-** (sinyal).
+  - Pasangan campuran (E ke A) biasanya sekitar ¾ dari nilai itu.
+- Kalau nilai terbaca negatif saat ditekan, **tukar A+ dan A-**. Program utama sudah memakai nilai mutlak, jadi ini tidak wajib.
+- Kabel load cell sebaiknya **disolder langsung** ke HX711 atau lewat terminal sekrup, bukan kabel jumper Dupont.
+
+### 6.3 Koneksi kabel HX711 ↔ NodeMCU V3
+
+```
+  MODUL HX711                       NODEMCU V3
+  ┌───────────┐                    ┌──────────────┐
+  │ VCC   ────┼────────────────────┤ 3V            │
+  │ GND   ────┼────────────────────┤ G             │
+  │ DT    ────┼────────────────────┤ D1 (GPIO5)    │
+  │ SCK   ────┼────────────────────┤ D2 (GPIO4)    │
+  └───────────┘                    └──────────────┘
+     100 nF dari VCC ke GND, sedekat mungkin dengan HX711
+```
+
+| HX711 | NodeMCU V3 | Catatan |
+|---|---|---|
+| VCC | 3V | **Bukan 5 V.** Logika ESP8266 3,3 V |
+| VDD (jika ada pin ini) | 3V | Beberapa modul punya VCC dan VDD terpisah, keduanya ke 3V |
+| GND | G | |
+| DT / DOUT | D1 | |
+| SCK / CLK / PD_SCK | D2 | |
+
+### 6.4 (Disarankan) Ubah HX711 ke 80 sampel/detik
+
+Pukulan palu hanya berlangsung beberapa milidetik. Pada 10 sampel/detik (bawaan modul hijau), puncak pukulan sering tidak tertangkap.
+
+- **Modul dengan pin RATE:** sambungkan RATE ke VCC.
+- **Modul hijau biasa:** pin 15 (RATE) chip HX711 tersambung ke GND lewat jalur di PCB. Putus jalur itu dengan cutter, lalu sambungkan pin 15 ke VCC (pin 16) dengan kabel kecil.
+
+### 6.5 Urutan tes setelah dipasang
+
+1. Upload `firmware/Test_HX711/Test_HX711.ino`, buka Serial Monitor **9600**.
+2. Pastikan muncul `HX711 terdeteksi.`
+3. Tanpa beban: **Selisih** naik-turun kecil (puluhan–ratusan) di sekitar 0.
+4. Tekan landasan dengan tangan: **Selisih** harus berubah **ribuan atau lebih**.
+5. Kalibrasi: letakkan beban yang diketahui, ketik `k <berat>` (misalnya `k 5`).
+6. Pukul landasan: **Puncak** harus naik jelas.
+7. Baru setelah itu upload program utama `ProMild_Hammer.ino`.
+
+---
+
+## 7. Rekomendasi panjang dan jenis kabel
+
+| Jalur | Disarankan | Maksimal (perkiraan) | Jenis kabel |
+|---|---|---|---|
+| Load cell → HX711 | Kabel bawaan load cell, **tanpa sambungan** | ± 3 m | 4 inti berpelindung (shielded) |
+| HX711 → NodeMCU (DT, SCK, VCC, GND) | **≤ 30 cm** | ± 1 m | Kabel sinyal AWG 24–26, DT dan SCK masing-masing dipilin dengan GND |
+| NodeMCU → DIN strip LED | ≤ 50 cm | ± 1 m (lebih dari itu pakai 74AHCT125) | AWG 24, resistor 330 Ω di dekat strip |
+| Daya 5 V strip LED | Sependek mungkin | — | AWG 18. Lebih dari 1 m: beri daya dari kedua ujung strip |
+| NodeMCU → DFPlayer | ≤ 30 cm (satu papan) | ± 1 m | AWG 24–26 |
+| DFPlayer → speaker | Bebas | ± 3 m | AWG 20–22 |
+| Tombol, potensio | ≤ 1 m | ± 2 m | AWG 24. Potensio berkabel panjang: 100 nF dari wiper ke GND |
+
+**Letak HX711:** taruh HX711 **dekat load cell**, atau di dalam box elektronik **dengan kabel load cell asli yang tidak disambung**. Bagian paling sensitif adalah jalur load cell → HX711 (sinyal hanya beberapa milivolt).
+
+**Aturan penempatan kabel:**
+- Pisahkan kabel sensor dari kabel **daya LED** dan kabel **speaker**. Kalau harus bersilangan, buat tegak lurus.
+- Pelindung (shield) kabel load cell disambung ke **GND di sisi HX711 saja**.
+- Semua sambungan **disolder + heatshrink**, jangan hanya dililit.
+- Semua GND bertemu di **satu titik** (lihat 3.1).
+
+**Tanda kabel bermasalah** (terlihat di `Test_HX711` atau Serial Monitor program utama):
+
+| Gejala | Kemungkinan penyebab |
+|---|---|
+| `HX711 TIDAK TERDETEKSI` / `TIDAK MENGIRIM DATA` | VCC/GND/DT/SCK lepas, atau kabel HX711 → NodeMCU terlalu panjang |
+| `MENTAH 0/-1` | Kabel DT lepas |
+| `SATURASI` | Kabel load cell (E+/E-/A+/A-) lepas atau salah pasang |
+| `MENTAH MEMBEKU` | Sinyal load cell tidak masuk (A+/A- lepas atau load cell rusak) |
+| Selisih melompat-lompat walau diam | Kabel load cell tanpa pelindung, dekat kabel daya LED, atau GND kurang baik |
+| Selisih hampir tidak berubah saat ditekan | Load cell terpasang salah (tengah batang menempel, arah panah terbalik) |
