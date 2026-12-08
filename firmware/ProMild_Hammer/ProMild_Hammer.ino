@@ -183,11 +183,15 @@ bool tombolLama   = HIGH;   // status tombol sebelumnya (untuk deteksi tekan)
 
 // Data untuk halaman web
 const int     JUMLAH_RIWAYAT = 10;
-int           nilaiSekarang  = 0;        // bacaan load cell terbaru
-int           puncakSejakBaca = 0;       // bacaan terbesar sejak web terakhir membaca
-int           puncakSerial   = 0;        // bacaan terbesar sejak baris monitor Serial terakhir
+float         nilaiSekarang  = 0;        // bacaan load cell terbaru (dengan desimal)
+float         puncakSejakBaca = 0;       // bacaan terbesar sejak web terakhir membaca
+float         puncakSerial   = 0;        // bacaan terbesar sejak baris monitor Serial terakhir
 long          nilaiMentah    = 0;        // angka asli HX711 (tanpa tare/kalibrasi)
+long          selisihMentah  = 0;        // mentah - tare: berubah saat load cell ditekan
+long          mentahSebelum  = 0;        // untuk deteksi bacaan membeku
+int           jumlahSamaBeku = 0;        // bacaan mentah persis sama berturut-turut
 bool          sensorOk       = true;     // false jika HX711 tidak mengirim data
+const char*   pesanSensor    = "";       // penjelasan jika sensor error
 unsigned long waktuSensorAkhir = 0;      // kapan HX711 terakhir mengirim data
 int           jumlahMentahMacet = 0;     // bacaan mentah 0 / -1 berturut-turut (kabel lepas)
 int           suaraTerakhir  = 0;        // nomor file suara terakhir diputar (0 = belum ada)
@@ -548,7 +552,7 @@ void cekTombol() {
 // =====================================================================
 
 // Simpan bacaan terbaru dan puncaknya (untuk grafik di web).
-void catatSensor(int nilai) {
+void catatSensor(float nilai) {
   nilaiSekarang = nilai;
   if (nilai > puncakSejakBaca) puncakSejakBaca = nilai;
   if (nilai > puncakSerial)    puncakSerial    = nilai;
@@ -559,20 +563,42 @@ void catatSensor(int nilai) {
 // A+/A- load cell terbalik atau tanda faktor kalibrasi salah.
 // Sebelumnya: jika arah terbalik, pukulan terbaca NEGATIF sehingga
 // tidak pernah melewati ambang dan alat terlihat "tidak berfungsi".
-int bacaSensor() {
-  nilaiMentah = scale.read();
+//
+// Mengembalikan nilai DENGAN DESIMAL. Sebelumnya hasilnya dibulatkan ke
+// bawah (int), jadi semua nilai di bawah 1 terbaca 0. Dengan faktor
+// kalibrasi -7050 tekanan tangan sering < 1, sehingga selalu tampil 0.
+float bacaSensor() {
+  nilaiMentah   = scale.read();
+  selisihMentah = nilaiMentah - scale.get_offset();
   waktuSensorAkhir = millis();
 
-  // DT tidak tersambung -> pin mengambang -> mentah selalu 0 atau -1
-  if (nilaiMentah == 0 || nilaiMentah == -1) {
-    if (jumlahMentahMacet < 1000) jumlahMentahMacet++;
-  } else {
-    jumlahMentahMacet = 0;
-  }
-  sensorOk = (jumlahMentahMacet < 20);
+  // Bacaan rusak yang dulu tidak terdeteksi dan membuat nilai SELALU 0:
+  //  - DT lepas: pin mengambang -> mentah selalu 0 atau -1
+  //  - Load cell lepas (E+/E-/A+/A-): HX711 SATURASI -> mentah mentok
+  //    di 8388607 atau -8388608. Tare menyamakannya -> nilai selalu 0.
+  //  - Mentah persis sama terus: HX711 24-bit selalu sedikit bergoyang,
+  //    jadi angka yang membeku berarti sinyal tidak masuk.
+  bool macet    = (nilaiMentah == 0 || nilaiMentah == -1);
+  bool saturasi = (nilaiMentah >= 8388607 || nilaiMentah <= -8388608);
+  if (macet || saturasi) { if (jumlahMentahMacet < 1000) jumlahMentahMacet++; }
+  else                   jumlahMentahMacet = 0;
+  if (nilaiMentah == mentahSebelum) { if (jumlahSamaBeku < 1000) jumlahSamaBeku++; }
+  else                              jumlahSamaBeku = 0;
+  mentahSebelum = nilaiMentah;
 
-  float nilai = (nilaiMentah - scale.get_offset()) / scale.get_scale();
-  return (int)fabs(nilai);
+  if (jumlahMentahMacet >= 20) {
+    sensorOk = false;
+    pesanSensor = saturasi ? "SATURASI: kabel load cell E+/E-/A+/A- lepas"
+                           : "MENTAH 0/-1: kabel DT lepas";
+  } else if (jumlahSamaBeku >= 50) {
+    sensorOk = false;
+    pesanSensor = "MENTAH MEMBEKU: cek load cell & kabel A+/A-";
+  } else {
+    sensorOk = true;
+    pesanSensor = "";
+  }
+
+  return fabs(selisihMentah / scale.get_scale());
 }
 
 // Cek apakah HX711 masih mengirim data (dipanggil dari loop).
@@ -580,17 +606,18 @@ void cekSensor() {
   if (millis() - waktuSensorAkhir > 1000) {
     if (sensorOk) Serial.println("HX711 TIDAK MENGIRIM DATA - cek kabel DT->D1, SCK->D2, VCC, GND.");
     sensorOk = false;
+    pesanSensor = "HX711 TIDAK MENGIRIM DATA";
   }
 }
 
 // Pukulan hanya berlangsung sesaat, jadi bacaan pertama belum tentu
 // puncaknya. Ambil nilai terbesar selama JENDELA_PUNCAK_MS.
-int ambilNilaiPuncak(int nilaiAwal) {
-  int puncak = nilaiAwal;
+int ambilNilaiPuncak(float nilaiAwal) {
+  float puncak = nilaiAwal;
   unsigned long mulai = millis();
   while (millis() - mulai < JENDELA_PUNCAK_MS) {
     if (scale.is_ready()) {
-      int nilai = bacaSensor();
+      float nilai = bacaSensor();
       catatSensor(nilai);
       Serial.print("\t");
       Serial.println(nilai);
@@ -598,7 +625,7 @@ int ambilNilaiPuncak(int nilaiAwal) {
     }
     yield();
   }
-  return puncak;
+  return (int)lroundf(puncak);
 }
 
 // Cek apakah ada pukulan. Mengembalikan true jika ada,
@@ -606,7 +633,7 @@ int ambilNilaiPuncak(int nilaiAwal) {
 bool adaPukulan() {
   if (!scale.is_ready()) return false;   // jangan menunggu HX711
 
-  int nilai = bacaSensor();
+  float nilai = bacaSensor();
   catatSensor(nilai);
   if (!sensorOk) return false;           // bacaan rusak, jangan dianggap pukulan
   if (nilai <= cfg.ambang) return false;
@@ -712,7 +739,7 @@ void tampilkanHasil() {
 // =====================================================================
 
 // Cetak satu baris data setiap JEDA_MONITOR_MS, contoh:
-// [Suara 1 Musik idle | bunyi] [Potensio 612 -> skala 319] [Batas atas 400] [Mentah 8423190] [Sensor 4 | puncak 312]
+// [Suara 1 Musik idle | bunyi] [Potensio 612 -> skala 319] [Batas atas 400] [Mentah 8423190 | selisih 2150] [Sensor 4.3 | puncak 312.0]
 // "puncak" = bacaan terbesar sejak baris sebelumnya, jadi pukulan singkat tetap terlihat.
 void tampilMonitorSerial() {
   static unsigned long waktuAkhir = 0;
@@ -739,14 +766,20 @@ void tampilMonitorSerial() {
   Serial.print(bacaPotensio());
   Serial.print("] [Batas atas ");
   Serial.print(cfg.skala);
-  if (!sensorOk) Serial.print("] [SENSOR ERROR, mentah ");
-  else           Serial.print("] [Mentah ");
+  Serial.print("] [Mentah ");
   Serial.print(nilaiMentah);
+  Serial.print(" | selisih ");
+  Serial.print(selisihMentah);
   Serial.print("] [Sensor ");
-  Serial.print(nilaiSekarang);
+  Serial.print(nilaiSekarang, 1);
   Serial.print(" | puncak ");
-  Serial.print(puncakSerial);
-  Serial.println("]");
+  Serial.print(puncakSerial, 1);
+  Serial.print("]");
+  if (!sensorOk) {
+    Serial.print(" SENSOR ERROR: ");
+    Serial.print(pesanSensor);
+  }
+  Serial.println();
 
   puncakSerial = nilaiSekarang;          // mulai hitung puncak baru
 }
@@ -789,6 +822,7 @@ void cekKalibrasiSerial() {
 //    /tare    nol-kan load cell (POST)
 //    /reset   hapus rekor & riwayat (POST)
 //    /default kembalikan pengaturan awal (POST)
+//    /kalibrasi  kalibrasi dengan beban diketahui (POST, beban=...)
 
 #if PAKAI_WIFI
 
@@ -839,7 +873,10 @@ button.abu{background:#444;color:#eee}
   <div>Potensio<b id="pot">-</b><span id="potSk">-</span></div>
   <div>Batas atas sensor<b id="batas">-</b><span>skala penuh</span></div>
   <div>Nilai sensor<b id="sens">-</b><span id="sensPct">-</span></div>
+  <div>Mentah HX711<b id="mentah" style="font-size:18px">-</b><span id="selisih">-</span></div>
+  <div>Faktor kalibrasi<b id="fak" style="font-size:18px">-</b><span>nilai = selisih / faktor</span></div>
  </div>
+ <div id="err" style="color:#f55;font-weight:bold;text-align:center;margin-top:8px"></div>
  <div class="ket" style="margin-top:10px">Grafik nilai sensor (± 40 detik terakhir)</div>
  <canvas id="graf" height="160" style="width:100%;background:#2a2a2a;border-radius:8px;margin-top:6px"></canvas>
  <div class="ket"><span style="color:#f80">━ sensor</span> &nbsp; <span style="color:#f44">┅ batas atas</span> &nbsp; <span style="color:#4af">┅ ambang</span></div>
@@ -848,6 +885,18 @@ button.abu{background:#444;color:#eee}
 <div class="kartu">
  <div class="ket">10 pukulan terakhir (terbaru di kiri)</div>
  <div class="ket" id="hist" style="color:#eee;font-size:16px;margin-top:6px">-</div>
+</div>
+
+<div class="kartu">
+ <b>Kalibrasi dengan beban</b>
+ <div class="ket" style="text-align:left;margin-top:6px">1. Kosongkan load cell, tekan <b>Tare</b>.<br>
+ 2. Letakkan beban yang beratnya diketahui (mis. 5 kg, atau badan Anda sendiri).<br>
+ 3. Isi beratnya, tekan <b>Kalibrasi</b>. Nilai sensor akan terbaca sama dengan berat itu.</div>
+ <label>Berat beban <small>satuan bebas (kg, gram, ...)</small></label>
+ <input type="number" id="beban" step="any" placeholder="contoh: 5">
+ <button class="abu" onclick="perintah('/tare','Load cell di-nol-kan')">Tare</button>
+ <button onclick="kalibrasi()">Kalibrasi</button>
+ <div id="pesanKal" style="color:#8f8;font-size:14px;margin-top:8px"></div>
 </div>
 
 <div class="kartu">
@@ -895,6 +944,8 @@ function tampil(d){
  $('pot').textContent=d.pot; $('potSk').textContent='= skala '+d.potSkala;
  $('batas').textContent=d.skala;
  $('sens').textContent=d.now; $('sensPct').textContent=Math.round(d.now*100/d.skala)+'% batas';
+ $('mentah').textContent=d.mentah; $('selisih').textContent='selisih tare: '+d.selisih;
+ $('fak').textContent=d.kal; $('err').textContent=d.pesan?('SENSOR ERROR: '+d.pesan):'';
  gambar(d.skala,d.ambang);
  $('hit').textContent=d.hit; $('pct').textContent=d.pct;
  $('bar').style.width=Math.min(d.pct,100)+'%';
@@ -920,6 +971,14 @@ function simpan(){
   .then(r=>{pesan(r.ok?'Tersimpan':'Gagal menyimpan');isiForm=true;})
   .catch(()=>pesan('Gagal menyimpan'));
 }
+function kalibrasi(){
+ const b=$('beban').value;
+ if(!(b>0)){$('pesanKal').textContent='Isi berat beban dulu';return;}
+ $('pesanKal').textContent='Mengukur... tahan beban tetap diam';
+ fetch('/kalibrasi',{method:'POST',body:new URLSearchParams({beban:b})})
+  .then(r=>r.text()).then(t=>{$('pesanKal').textContent=t;isiForm=true;})
+  .catch(()=>$('pesanKal').textContent='Gagal');
+}
 function perintah(url,ok){
  fetch(url,{method:'POST'}).then(()=>{pesan(ok);isiForm=true;}).catch(()=>pesan('Gagal'));
 }
@@ -938,8 +997,8 @@ void webData() {
   j.reserve(600);
   j += F("{\"hit\":");    j += hasilTerakhir;
   j += F(",\"pct\":");    j += persenTerakhir;
-  j += F(",\"now\":");    j += nilaiSekarang;
-  j += F(",\"puncak\":"); j += puncakSejakBaca;
+  j += F(",\"now\":");    j += String(nilaiSekarang, 1);
+  j += F(",\"puncak\":"); j += String(puncakSejakBaca, 1);
   puncakSejakBaca = nilaiSekarang;      // mulai hitung puncak baru
   j += F(",\"pot\":");    j += analogRead(POT_PIN);
   j += F(",\"potSkala\":"); j += bacaPotensio();
@@ -950,7 +1009,9 @@ void webData() {
   j += F(",\"best\":");   j += rekor;
   j += F(",\"count\":");  j += jumlahPukulan;
   j += F(",\"status\":\""); j += sensorOk ? statusAlat : "SENSOR ERROR"; j += '"';
+  j += F(",\"pesan\":\""); j += pesanSensor; j += '"';
   j += F(",\"mentah\":"); j += nilaiMentah;
+  j += F(",\"selisih\":"); j += selisihMentah;
   j += F(",\"hist\":[");
   for (int i = 0; i < isiRiwayat; i++) {
     if (i) j += ',';
@@ -996,6 +1057,34 @@ void webResetRekor() {
   server.send(200, "text/plain", "ok");
 }
 
+// Kalibrasi dengan beban yang diketahui:
+// faktor = (mentah - tare) / berat, lalu disimpan.
+void webKalibrasi() {
+  float beban = server.arg("beban").toFloat();
+  if (beban <= 0) {
+    server.send(400, "text/plain", "Isi berat beban (lebih dari 0)");
+    return;
+  }
+  if (!scale.wait_ready_timeout(1000)) {
+    server.send(500, "text/plain", "Gagal: HX711 tidak terdeteksi");
+    return;
+  }
+  double selisih = scale.get_value(10);  // rata-rata 10 bacaan (mentah - tare)
+  if (fabs(selisih) < 200) {
+    server.send(400, "text/plain",
+                "Gagal: bacaan hampir tidak berubah. Sudah Tare dulu, lalu beban diletakkan? "
+                "Jika tetap gagal, cek kabel load cell.");
+    return;
+  }
+  cfg.kalibrasi = selisih / beban;
+  rapikanPengaturan();
+  terapkanPengaturan();
+  simpanPengaturan();
+  String t = "Berhasil. Faktor kalibrasi baru: ";
+  t += String(cfg.kalibrasi, 1);
+  server.send(200, "text/plain", t);
+}
+
 // Kembalikan pengaturan awal dari Bagian 2.
 void webDefault() {
   pengaturanDefault();
@@ -1024,6 +1113,7 @@ void mulaiWifi() {
   server.on("/tare",    HTTP_POST, webTare);
   server.on("/reset",   HTTP_POST, webResetRekor);
   server.on("/default", HTTP_POST, webDefault);
+  server.on("/kalibrasi", HTTP_POST, webKalibrasi);
   server.onNotFound([]() { server.send(404, "text/plain", "Tidak ada"); });
   server.begin();
 #endif

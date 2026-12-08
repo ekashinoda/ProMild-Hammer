@@ -96,6 +96,8 @@ microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file b
 | 12 | Jika HX711 tidak menjawab (kabel lepas/salah), `scale.read_average()` di `setup()` dan `scale.tare()` menunggu **selamanya**: LED, tombol, dan web ikut mati, alat terlihat "hang" | `wait_ready_timeout()` dulu; jika gagal, tare dilewati dan muncul pesan `HX711 TIDAK TERDETEKSI` / status web `SENSOR ERROR`, alat tetap jalan |
 | 13 | Pukulan hanya terdeteksi jika nilai **positif**. Jika kabel A+/A- terbalik atau tanda faktor kalibrasi salah, pukulan terbaca negatif, tidak pernah melewati ambang, dan alat terlihat tidak bereaksi | Nilai sensor memakai nilai mutlak (`bacaSensor()`), jadi arah kabel tidak berpengaruh |
 | 14 | Kabel DT lepas membuat pin mengambang; bacaan rusak (0 / -1) bisa dianggap pukulan atau tidak terdeteksi sebagai error | Bacaan mentah 0 / -1 berturut-turut ditandai `SENSOR ERROR` dan tidak dianggap pukulan; angka mentah ditampilkan di Serial Monitor dan web |
+| 15 | Nilai sensor **selalu tampil 0**: hasil dibulatkan ke bawah (`int`), sedangkan dengan faktor -7050 tekanan biasa sering < 1 | Nilai sensor memakai desimal; ada **kalibrasi dengan beban** di web (faktor dihitung otomatis), dan selisih mentah ditampilkan agar terlihat sensor bereaksi atau tidak |
+| 16 | Load cell lepas membuat HX711 **saturasi** (mentah mentok 8388607/-8388608); tare menyamakannya sehingga nilai selalu 0 tanpa pesan apa pun | Saturasi dan bacaan membeku dideteksi → `SENSOR ERROR` dengan penjelasan di web dan Serial Monitor |
 
 ## Library yang dibutuhkan (Arduino IDE)
 - Board: **esp8266** → *NodeMCU 1.0 (ESP-12E Module)*
