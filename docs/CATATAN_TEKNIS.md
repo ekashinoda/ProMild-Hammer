@@ -66,7 +66,8 @@ microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file b
 4. Selama animasi hasil dan mode setting, web tetap dilayani (memakai `tunggu()` sebagai pengganti `delay()`).
 5. Pengaturan web disimpan di flash (EEPROM emulasi). Jika isi `struct Pengaturan` diubah, ganti juga `KODE_PENGATURAN` agar data lama diabaikan.
 6. **Perubahan perilaku potensio:** skala penuh sekarang tersimpan di pengaturan. Potensio hanya dibaca saat **mode setting** (tekan tombol); hasilnya disimpan dan juga terlihat di web. Memutar potensio tanpa menekan tombol tidak mengubah skala.
-7. Halaman web tidak memakai password. Siapa pun yang tersambung ke hotspot yang sama bisa membukanya.
+7. **Grafik sensor:** setiap kali web membaca `/data` (0,7 detik), ESP mengirim bacaan **terbesar** sejak pembacaan sebelumnya (`puncak`), jadi pukulan singkat tetap terlihat di grafik. Halaman menyimpan 60 titik terakhir.
+8. Halaman web tidak memakai password. Siapa pun yang tersambung ke hotspot yang sama bisa membukanya.
 
 ## Cara pakai (sama seperti asli)
 - Nyalakan alat tanpa beban di load cell; alat melakukan tare otomatis.
@@ -116,7 +117,7 @@ File dibagi menjadi 12 bagian berurutan. Setiap fungsi ditulis sebelum dipakai, 
 | 7 | Potensio, pengaturan tersimpan (`muatPengaturan`, `simpanPengaturan`, `terapkanPengaturan`), `resetGame()`, mode setting, tombol | – |
 | 8 | Load cell: `adaPukulan()`, `ambilNilaiPuncak()` | – |
 | 9 | Tampilan hasil: `kilatanPutih()`, `meteranNaik()`, `kedipHasil()`, `tampilkanHasil()` | Urutan tampilan dan suara hasil |
-| 10 | Kalibrasi lewat Serial Monitor | – |
+| 10 | Serial Monitor: `tampilMonitorSerial()` (baris data tiap 0,5 detik), perintah `s` / `+` / `-` | Format baris monitor |
 | 11 | WiFi & halaman web: `mulaiWifi()`, `cekWifi()`, handler `/`, `/data`, `/set`, `/tare`, `/reset`, `/default` | Tampilan halaman (`HALAMAN_WEB`) |
 | 12 | `setup()` dan `loop()` | – |
 
