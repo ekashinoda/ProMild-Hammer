@@ -11,7 +11,8 @@
  *  Library  : - HX711 (oleh Bogdan Necula / bogde)
  *             - Adafruit NeoPixel
  *             - DFRobotDFPlayerMini (oleh DFRobot)
- *             (SoftwareSerial sudah termasuk di core ESP8266)
+ *             (SoftwareSerial, WiFi, WebServer, mDNS, EEPROM sudah
+ *              termasuk di core ESP8266)
  *
  *  CARA KERJA
  *    1. Saat menyala, load cell di-tare (nol-kan). Jangan ada beban.
@@ -24,6 +25,11 @@
  *    5. Kalibrasi via Serial Monitor (9600): '+'/'a' naik, '-'/'z' turun.
  *    6. Suara dari DFPlayer Mini (microSD): musik idle, bunyi pukulan,
  *       bunyi hasil (rendah/sedang/tinggi/penuh), bunyi mode setting.
+ *    7. WEB: ESP tersambung ke hotspot HP (isi WIFI_SSID/WIFI_PASSWORD
+ *       di Bagian 2). Buka http://<IP ESP> di browser HP untuk melihat
+ *       hasil pukulan dan mengatur sensitivitas, skala, kalibrasi,
+ *       kecerahan, volume, dan musik idle. Pengaturan disimpan di
+ *       memori flash (tetap ada setelah alat dimatikan).
  *
  *  ISI SD CARD (FAT32, maks 32 GB) -> folder "01":
  *    01/001.mp3  musik idle (diulang)       01/005.mp3  hasil tinggi
@@ -38,11 +44,12 @@
  *    BAGIAN 4  : Fungsi bantu LED
  *    BAGIAN 5  : Audio (DFPlayer Mini)
  *    BAGIAN 6  : Animasi idle & efek cadangan
- *    BAGIAN 7  : Potensio, reset & mode setting
+ *    BAGIAN 7  : Potensio, pengaturan tersimpan, reset & mode setting
  *    BAGIAN 8  : Load cell (deteksi pukulan)
  *    BAGIAN 9  : Tampilan hasil pukulan
  *    BAGIAN 10 : Kalibrasi lewat Serial Monitor
- *    BAGIAN 11 : setup() dan loop()
+ *    BAGIAN 11 : WiFi & halaman web
+ *    BAGIAN 12 : setup() dan loop()
  *
  *  Setiap fungsi ditulis SEBELUM dipakai, jadi urutan file ini juga
  *  urutan membacanya.
@@ -53,6 +60,10 @@
 #include <Adafruit_NeoPixel.h>
 #include <SoftwareSerial.h>
 #include <DFRobotDFPlayerMini.h>
+#include <EEPROM.h>
+#include <ESP8266WiFi.h>
+#include <ESP8266WebServer.h>
+#include <ESP8266mDNS.h>
 
 
 // =====================================================================
@@ -81,17 +92,30 @@
 //  BAGIAN 2 : PENGATURAN (silakan ubah di sini)
 // =====================================================================
 
+// --- WiFi (hotspot HP) ---
+#define PAKAI_WIFI   1                         // 1 = pakai web, 0 = tanpa WiFi
+const char* WIFI_SSID      = "HotspotHP";      // nama hotspot HP (huruf besar/kecil harus sama)
+const char* WIFI_PASSWORD  = "12345678";       // password hotspot HP
+const char* NAMA_PERANGKAT = "promild";        // alamat http://promild.local (jika HP mendukung)
+
+// --- Nilai AWAL pengaturan ---
+// Dipakai saat pertama kali menyala atau setelah "Kembalikan default" di web.
+// Setelah diubah lewat web, nilai yang tersimpan di flash yang dipakai.
+const float KALIBRASI_AWAL   = -7050;  // faktor kalibrasi HX711
+const int   AMBANG_AWAL      = 15;     // bacaan > nilai ini dianggap pukulan (sensitivitas)
+const int   SKALA_AWAL       = 200;    // nilai pukulan yang dianggap "penuh"
+const int   BRIGHTNESS_AWAL  = 255;    // 0-255. Turunkan jika power supply kurang kuat
+const int   VOLUME_AWAL      = 25;     // 0-30
+const bool  MUSIK_IDLE_AWAL  = true;   // putar musik idle berulang saat menunggu
+
 // --- LED ---
 #define JUMLAH_LED   26            // jumlah LED per strip
 #define TIPE_LED     NEO_RGB       // ganti NEO_GRB jika warna merah/hijau tertukar
-#define BRIGHTNESS   255           // 0-255. Turunkan jika power supply kurang kuat
 
 // --- Load cell ---
-float      calibration_factor = -7050;      // faktor kalibrasi HX711
-const int  AMBANG_PUKULAN     = 15;         // bacaan > nilai ini dianggap pukulan
 const unsigned long JENDELA_PUNCAK_MS = 250; // lama mencari nilai puncak pukulan
 
-// --- Skala (diatur dengan potensio) ---
+// --- Skala lewat potensio (mode setting dengan tombol) ---
 const int  SKALA_MIN = 50;         // nilai skala penuh paling kecil
 const int  SKALA_MAX = 500;        // nilai skala penuh paling besar
 
@@ -105,8 +129,6 @@ const int  JUMLAH_KEDIP_MAX    = 30;  // jumlah kedip saat skala penuh
 
 // --- Audio (DFPlayer Mini) ---
 #define PAKAI_AUDIO        1       // 1 = pakai DFPlayer, 0 = tanpa suara
-const int  VOLUME_AUDIO      = 25;  // 0-30
-const bool MUSIK_IDLE_AKTIF  = true;// putar musik idle berulang saat menunggu
 const int  FOLDER_SUARA      = 1;   // folder "01" di SD card
 const int  SUARA_IDLE        = 1;   // 01/001.mp3
 const int  SUARA_PUKULAN     = 2;   // 01/002.mp3
@@ -137,9 +159,36 @@ DFRobotDFPlayerMini dfPlayer;
 #endif
 unsigned long waktuPerintahAudio = 0;  // kapan perintah putar terakhir dikirim
 
-int  nilaiSkala   = 0;      // nilai pukulan yang dianggap "penuh" (dari potensio)
-int  nilaiPukulan = 0;      // nilai puncak pukulan terakhir
+// Pengaturan yang bisa diubah lewat web, disimpan di flash (EEPROM).
+struct Pengaturan {
+  uint32_t kode;        // penanda data valid
+  float    kalibrasi;   // faktor kalibrasi HX711
+  int      ambang;      // sensitivitas: bacaan > ambang = pukulan
+  int      skala;       // nilai pukulan yang dianggap "penuh"
+  int      brightness;  // kecerahan LED 0-255
+  int      volume;      // volume DFPlayer 0-30
+  bool     musikIdle;   // musik idle aktif / mati
+};
+const uint32_t KODE_PENGATURAN = 0x504D4801;   // ganti jika isi struct diubah
+Pengaturan cfg;
+
+int  nilaiPukulan = 0;      // nilai puncak pukulan yang sedang diproses
 bool tombolLama   = HIGH;   // status tombol sebelumnya (untuk deteksi tekan)
+
+// Data untuk halaman web
+const int     JUMLAH_RIWAYAT = 10;
+int           nilaiSekarang  = 0;        // bacaan load cell terbaru
+int           hasilTerakhir  = 0;        // nilai pukulan terakhir
+int           persenTerakhir = 0;        // persen pukulan terakhir terhadap skala
+int           rekor          = 0;        // pukulan tertinggi sejak dinyalakan
+unsigned long jumlahPukulan  = 0;
+int           riwayat[JUMLAH_RIWAYAT];   // pukulan terakhir, [0] = terbaru
+int           isiRiwayat     = 0;
+const char*   statusAlat     = "siap";
+
+#if PAKAI_WIFI
+ESP8266WebServer server(80);
+#endif
 
 // posisi animasi meteor
 int           posisiMeteor     = 0;
@@ -164,6 +213,24 @@ void matikanSemua() {
   stripUtama.show();
   stripKedua.clear();
   stripKedua.show();
+}
+
+// Layani browser (halaman web). Dipanggil terus dari loop() dan saat
+// menunggu animasi, supaya web tetap responsif.
+void layaniWeb() {
+#if PAKAI_WIFI
+  server.handleClient();
+  MDNS.update();
+#endif
+}
+
+// Pengganti delay() yang tetap melayani web selama menunggu.
+void tunggu(unsigned long ms) {
+  unsigned long mulai = millis();
+  do {
+    layaniWeb();
+    yield();
+  } while (millis() - mulai < ms);
 }
 
 // Roda warna 0-255 (dipakai efek pelangi).
@@ -192,7 +259,7 @@ void mulaiAudio() {
   // isACK = false: tetap jalan walau DFPlayer tiruan tidak membalas
   dfPlayer.begin(dfSerial, false, true);
   delay(200);
-  dfPlayer.volume(VOLUME_AUDIO);
+  dfPlayer.volume(cfg.volume);
   delay(100);
   Serial.println("DFPlayer siap");
 #endif
@@ -223,7 +290,7 @@ bool audioSedangMain() {
 // Saat menunggu pukulan: jika tidak ada suara, putar (ulang) musik idle.
 // Suara hasil yang masih berbunyi dibiarkan selesai dulu.
 void jagaMusikIdle() {
-  if (MUSIK_IDLE_AKTIF && !audioSedangMain()) {
+  if (cfg.musikIdle && !audioSedangMain()) {
     putarSuara(SUARA_IDLE);
   }
 }
@@ -327,7 +394,7 @@ void efekApi(int pendinginan, int percikan, int jeda) {
 
 
 // =====================================================================
-//  BAGIAN 7 : POTENSIO, RESET & MODE SETTING
+//  BAGIAN 7 : POTENSIO, PENGATURAN TERSIMPAN, RESET & MODE SETTING
 // =====================================================================
 
 // Baca potensio -> nilai skala penuh (SKALA_MIN..SKALA_MAX).
@@ -336,37 +403,89 @@ int bacaPotensio() {
   return constrain(nilai, SKALA_MIN, SKALA_MAX);
 }
 
-// Kembali ke kondisi siap: LED mati, baca skala, tare ulang load cell.
+// Isi pengaturan dengan nilai awal dari Bagian 2.
+void pengaturanDefault() {
+  cfg.kode       = KODE_PENGATURAN;
+  cfg.kalibrasi  = KALIBRASI_AWAL;
+  cfg.ambang     = AMBANG_AWAL;
+  cfg.skala      = SKALA_AWAL;
+  cfg.brightness = BRIGHTNESS_AWAL;
+  cfg.volume     = VOLUME_AWAL;
+  cfg.musikIdle  = MUSIK_IDLE_AWAL;
+}
+
+// Jaga agar semua nilai masuk akal (mencegah pembagian nol, dll).
+void rapikanPengaturan() {
+  if (cfg.kalibrasi == 0 || isnan(cfg.kalibrasi)) cfg.kalibrasi = KALIBRASI_AWAL;
+  cfg.ambang     = constrain(cfg.ambang, 1, 100000);
+  cfg.skala      = constrain(cfg.skala, 1, 100000);
+  cfg.brightness = constrain(cfg.brightness, 5, 255);
+  cfg.volume     = constrain(cfg.volume, 0, 30);
+}
+
+// Baca pengaturan dari flash. Jika belum pernah disimpan, pakai nilai awal.
+void muatPengaturan() {
+  EEPROM.begin(sizeof(Pengaturan));
+  EEPROM.get(0, cfg);
+  if (cfg.kode != KODE_PENGATURAN) {
+    Serial.println("Pengaturan: pakai nilai awal");
+    pengaturanDefault();
+  }
+  rapikanPengaturan();
+}
+
+// Simpan pengaturan ke flash.
+void simpanPengaturan() {
+  cfg.kode = KODE_PENGATURAN;
+  EEPROM.put(0, cfg);
+  EEPROM.commit();
+  Serial.println("Pengaturan disimpan");
+}
+
+// Terapkan pengaturan ke LED, load cell, dan DFPlayer.
+void terapkanPengaturan() {
+  stripUtama.setBrightness(cfg.brightness);
+  stripKedua.setBrightness(cfg.brightness);
+  scale.set_scale(cfg.kalibrasi);
+#if PAKAI_AUDIO
+  dfPlayer.volume(cfg.volume);
+  if (!cfg.musikIdle) dfPlayer.stop();
+#endif
+}
+
+// Kembali ke kondisi siap: LED mati, tare ulang load cell.
 // Dipanggil setelah setiap pukulan dan setelah mode setting.
 void resetGame() {
   matikanSemua();
 
-  nilaiSkala = bacaPotensio();
   Serial.print("Skala penuh: ");
-  Serial.println(nilaiSkala);
+  Serial.println(cfg.skala);
 
-  scale.set_scale(calibration_factor);
+  scale.set_scale(cfg.kalibrasi);
   scale.tare();            // nol-kan ulang (landasan harus diam)
 
   nilaiPukulan = 0;
+  statusAlat = "siap";
 }
 
 // Mode setting: posisi potensio ditampilkan sebagai 1 LED putih
-// selama LAMA_MODE_SETTING_MS, lalu nilai disimpan.
+// selama LAMA_MODE_SETTING_MS, lalu nilai disimpan (juga terlihat di web).
 void modeSetting() {
   Serial.println("Mode setting...");
+  statusAlat = "setting";
   putarSuara(SUARA_SETTING);
   matikanSemua();
 
   unsigned long mulai = millis();
   while (millis() - mulai < LAMA_MODE_SETTING_MS) {
-    nilaiSkala = bacaPotensio();
-    int led = map(nilaiSkala, SKALA_MIN, SKALA_MAX, 0, JUMLAH_LED - 1);
+    cfg.skala = bacaPotensio();
+    int led = map(cfg.skala, SKALA_MIN, SKALA_MAX, 0, JUMLAH_LED - 1);
     stripUtama.clear();
     stripUtama.setPixelColor(led, PUTIH);
     stripUtama.show();
-    delay(50);
+    tunggu(50);
   }
+  simpanPengaturan();
   resetGame();
 }
 
@@ -396,6 +515,7 @@ int ambilNilaiPuncak(int nilaiAwal) {
   while (millis() - mulai < JENDELA_PUNCAK_MS) {
     if (scale.is_ready()) {
       int nilai = scale.get_units();
+      nilaiSekarang = nilai;
       Serial.print("\t");
       Serial.println(nilai);
       if (nilai > puncak) puncak = nilai;
@@ -411,7 +531,8 @@ bool adaPukulan() {
   if (!scale.is_ready()) return false;   // jangan menunggu HX711
 
   int nilai = scale.get_units();
-  if (nilai <= AMBANG_PUKULAN) return false;
+  nilaiSekarang = nilai;
+  if (nilai <= cfg.ambang) return false;
 
   Serial.print("\t");
   Serial.println(nilai);
@@ -445,12 +566,12 @@ void meteranNaik(int jumlahLed) {
     stripUtama.show();
 
     // jeda bertambah sesuai tinggi hasil (nilai sama seperti program asli)
-    if (jumlahLed <= 10) delay(j * 5);
-    if (jumlahLed > 10)  delay(j * 7);
-    if (jumlahLed > 20)  delay(j * 10);
-    if (jumlahLed > 30)  delay(j * 12);
-    if (jumlahLed > 40)  delay(j * 15);
-    if (jumlahLed > 50)  delay(j * 17);
+    if (jumlahLed <= 10) tunggu(j * 5);
+    if (jumlahLed > 10)  tunggu(j * 7);
+    if (jumlahLed > 20)  tunggu(j * 10);
+    if (jumlahLed > 30)  tunggu(j * 12);
+    if (jumlahLed > 40)  tunggu(j * 15);
+    if (jumlahLed > 50)  tunggu(j * 17);
   }
 }
 
@@ -464,24 +585,34 @@ void kedipHasil(int jumlahLed, bool skalaPenuh) {
     if (skalaPenuh) isiStrip(stripKedua, PUTIH, JUMLAH_LED);
     stripUtama.show();
     stripKedua.show();
-    delay(JEDA_KEDIP_MS);
+    tunggu(JEDA_KEDIP_MS);
 
     // mati
     isiStrip(stripUtama, MATI, jumlahLed);
     if (skalaPenuh) isiStrip(stripKedua, MATI, JUMLAH_LED);
     stripUtama.show();
     stripKedua.show();
-    delay(JEDA_KEDIP_MS);
+    tunggu(JEDA_KEDIP_MS);
   }
 }
 
 // Ubah nilai pukulan menjadi jumlah LED, lalu tampilkan.
 void tampilkanHasil() {
-  int jumlahLed = map(nilaiPukulan, 0, nilaiSkala, 0, JUMLAH_LED);
+  int jumlahLed = map(nilaiPukulan, 0, cfg.skala, 0, JUMLAH_LED);
   bool skalaPenuh = (jumlahLed >= JUMLAH_LED);
   jumlahLed = constrain(jumlahLed, 0, JUMLAH_LED);
 
-  int persen = (long)nilaiPukulan * 100 / nilaiSkala;
+  int persen = (long)nilaiPukulan * 100 / cfg.skala;
+
+  // catat untuk halaman web
+  statusAlat     = "memukul";
+  hasilTerakhir  = nilaiPukulan;
+  persenTerakhir = persen;
+  if (nilaiPukulan > rekor) rekor = nilaiPukulan;
+  jumlahPukulan++;
+  for (int i = JUMLAH_RIWAYAT - 1; i > 0; i--) riwayat[i] = riwayat[i - 1];
+  riwayat[0] = nilaiPukulan;
+  if (isiRiwayat < JUMLAH_RIWAYAT) isiRiwayat++;
 
   Serial.print("LED: ");
   Serial.print(jumlahLed);
@@ -508,33 +639,281 @@ void cekKalibrasiSerial() {
   if (!Serial.available()) return;
 
   char huruf = Serial.read();
-  if (huruf == '+' || huruf == 'a')      calibration_factor += 10;
-  else if (huruf == '-' || huruf == 'z') calibration_factor -= 10;
+  if (huruf == '+' || huruf == 'a')      cfg.kalibrasi += 10;
+  else if (huruf == '-' || huruf == 'z') cfg.kalibrasi -= 10;
   else return;
+  if (cfg.kalibrasi == 0) cfg.kalibrasi = (huruf == '+' || huruf == 'a') ? 10 : -10;
 
-  scale.set_scale(calibration_factor);
+  scale.set_scale(cfg.kalibrasi);
   Serial.print("calibration_factor: ");
-  Serial.println(calibration_factor);
+  Serial.println(cfg.kalibrasi);
+  Serial.println("(belum disimpan; simpan lewat halaman web)");
 }
 
 
 // =====================================================================
-//  BAGIAN 11 : SETUP & LOOP
+//  BAGIAN 11 : WIFI & HALAMAN WEB
+// =====================================================================
+//  ESP tersambung ke hotspot HP. Alamat IP dicetak di Serial Monitor
+//  dan terlihat di daftar "perangkat tersambung" pada setelan hotspot HP.
+//  Saat pertama kali tersambung, strip kedua berkedip hijau 3 kali.
+//
+//  Alamat web:
+//    /        halaman utama (hasil + pengaturan)
+//    /data    data JSON (dibaca halaman setiap 0,7 detik)
+//    /set     simpan pengaturan (POST)
+//    /tare    nol-kan load cell (POST)
+//    /reset   hapus rekor & riwayat (POST)
+//    /default kembalikan pengaturan awal (POST)
+
+#if PAKAI_WIFI
+
+const char HALAMAN_WEB[] PROGMEM = R"rawliteral(<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProMild Hammer</title>
+<style>
+body{font-family:sans-serif;background:#111;color:#eee;max-width:480px;margin:auto;padding:12px}
+h1{font-size:20px;margin:4px 0 12px}
+.kartu{background:#1e1e1e;border-radius:10px;padding:12px;margin-bottom:12px}
+.besar{font-size:64px;font-weight:bold;text-align:center;line-height:1.1}
+.ket{color:#aaa;font-size:13px;text-align:center}
+.bar{height:20px;background:#333;border-radius:10px;overflow:hidden;margin:10px 0 6px}
+.isi{height:100%;width:0;background:#f80;transition:width .3s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid div{background:#2a2a2a;border-radius:8px;padding:8px;text-align:center;font-size:13px;color:#aaa}
+.grid b{display:block;font-size:24px;color:#eee}
+label{display:block;margin:12px 0 4px;font-size:14px}
+small{color:#888}
+input[type=number]{width:100%;padding:8px;font-size:16px;box-sizing:border-box;background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:6px}
+input[type=range]{width:100%}
+button{padding:10px 14px;font-size:15px;border:0;border-radius:6px;margin:10px 6px 0 0;background:#f80;color:#000;font-weight:bold}
+button.abu{background:#444;color:#eee}
+#pesan{color:#8f8;font-size:14px;min-height:18px;margin-top:8px}
+</style></head><body>
+<h1>ProMild Hammer</h1>
+
+<div class="kartu">
+ <div class="ket">Pukulan terakhir</div>
+ <div class="besar" id="hit">-</div>
+ <div class="bar"><div class="isi" id="bar"></div></div>
+ <div class="ket"><span id="pct">0</span>% dari skala penuh (<span id="sk">-</span>)</div>
+</div>
+
+<div class="kartu grid">
+ <div>Sensor sekarang<b id="now">-</b></div>
+ <div>Rekor<b id="best">-</b></div>
+ <div>Jumlah pukulan<b id="cnt">-</b></div>
+ <div>Status<b id="st">-</b></div>
+</div>
+
+<div class="kartu">
+ <div class="ket">10 pukulan terakhir (terbaru di kiri)</div>
+ <div class="ket" id="hist" style="color:#eee;font-size:16px;margin-top:6px">-</div>
+</div>
+
+<div class="kartu">
+ <b>Pengaturan</b>
+ <label>Sensitivitas (ambang pukulan) <small>makin kecil = makin sensitif</small></label>
+ <input type="number" id="ambang" min="1">
+ <label>Skala penuh <small>nilai pukulan agar semua LED menyala</small></label>
+ <input type="number" id="skala" min="1">
+ <label>Faktor kalibrasi load cell <small>ubah jika angka sensor tidak sesuai</small></label>
+ <input type="number" id="kal" step="10">
+ <label>Kecerahan LED: <span id="vbr"></span></label>
+ <input type="range" id="br" min="5" max="255">
+ <label>Volume suara: <span id="vvol"></span></label>
+ <input type="range" id="vol" min="0" max="30">
+ <label><input type="checkbox" id="musik"> Musik idle saat menunggu</label>
+ <button onclick="simpan()">Simpan</button>
+ <button class="abu" onclick="perintah('/tare','Load cell di-nol-kan')">Tare (nol-kan)</button>
+ <button class="abu" onclick="perintah('/reset','Rekor &amp; riwayat dihapus')">Hapus rekor</button>
+ <button class="abu" onclick="if(confirm('Kembalikan semua pengaturan awal?'))perintah('/default','Pengaturan awal dipakai')">Default</button>
+ <div id="pesan"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let isiForm=true;
+$('br').oninput=()=>$('vbr').textContent=$('br').value;
+$('vol').oninput=()=>$('vvol').textContent=$('vol').value;
+function tampil(d){
+ $('hit').textContent=d.hit; $('pct').textContent=d.pct;
+ $('bar').style.width=Math.min(d.pct,100)+'%';
+ $('sk').textContent=d.skala; $('now').textContent=d.now; $('best').textContent=d.best;
+ $('cnt').textContent=d.count; $('st').textContent=d.status;
+ $('hist').textContent=d.hist.length?d.hist.join('  ·  '):'-';
+ if(isiForm){
+  $('ambang').value=d.ambang; $('skala').value=d.skala; $('kal').value=d.kal;
+  $('br').value=d.br; $('vbr').textContent=d.br; $('vol').value=d.vol; $('vvol').textContent=d.vol;
+  $('musik').checked=d.musik; isiForm=false;
+ }
+}
+function ambil(){
+ fetch('/data').then(r=>r.json()).then(tampil)
+  .catch(()=>{$('st').textContent='terputus'})
+  .finally(()=>setTimeout(ambil,700));
+}
+function pesan(t){$('pesan').textContent=t;setTimeout(()=>$('pesan').textContent='',3000);}
+function simpan(){
+ const p=new URLSearchParams({ambang:$('ambang').value,skala:$('skala').value,kal:$('kal').value,
+  br:$('br').value,vol:$('vol').value,musik:$('musik').checked?1:0});
+ fetch('/set',{method:'POST',body:p})
+  .then(r=>{pesan(r.ok?'Tersimpan':'Gagal menyimpan');isiForm=true;})
+  .catch(()=>pesan('Gagal menyimpan'));
+}
+function perintah(url,ok){
+ fetch(url,{method:'POST'}).then(()=>{pesan(ok);isiForm=true;}).catch(()=>pesan('Gagal'));
+}
+ambil();
+</script>
+</body></html>)rawliteral";
+
+// Halaman utama.
+void webHalaman() {
+  server.send_P(200, "text/html", HALAMAN_WEB);
+}
+
+// Data hasil + pengaturan dalam format JSON.
+void webData() {
+  String j;
+  j.reserve(400);
+  j += F("{\"hit\":");    j += hasilTerakhir;
+  j += F(",\"pct\":");    j += persenTerakhir;
+  j += F(",\"now\":");    j += nilaiSekarang;
+  j += F(",\"best\":");   j += rekor;
+  j += F(",\"count\":");  j += jumlahPukulan;
+  j += F(",\"status\":\""); j += statusAlat; j += '"';
+  j += F(",\"hist\":[");
+  for (int i = 0; i < isiRiwayat; i++) {
+    if (i) j += ',';
+    j += riwayat[i];
+  }
+  j += F("],\"ambang\":"); j += cfg.ambang;
+  j += F(",\"skala\":");  j += cfg.skala;
+  j += F(",\"kal\":");    j += String(cfg.kalibrasi, 1);
+  j += F(",\"br\":");     j += cfg.brightness;
+  j += F(",\"vol\":");    j += cfg.volume;
+  j += F(",\"musik\":");  j += cfg.musikIdle ? F("true") : F("false");
+  j += '}';
+  server.send(200, "application/json", j);
+}
+
+// Simpan pengaturan yang dikirim dari halaman web.
+void webSimpan() {
+  if (server.hasArg("ambang")) cfg.ambang     = server.arg("ambang").toInt();
+  if (server.hasArg("skala"))  cfg.skala      = server.arg("skala").toInt();
+  if (server.hasArg("kal"))    cfg.kalibrasi  = server.arg("kal").toFloat();
+  if (server.hasArg("br"))     cfg.brightness = server.arg("br").toInt();
+  if (server.hasArg("vol"))    cfg.volume     = server.arg("vol").toInt();
+  if (server.hasArg("musik"))  cfg.musikIdle  = server.arg("musik") == "1";
+  rapikanPengaturan();
+  terapkanPengaturan();
+  simpanPengaturan();
+  server.send(200, "text/plain", "ok");
+}
+
+// Nol-kan load cell (landasan harus diam).
+void webTare() {
+  scale.tare();
+  server.send(200, "text/plain", "ok");
+}
+
+// Hapus rekor dan riwayat pukulan.
+void webResetRekor() {
+  rekor = 0;
+  jumlahPukulan = 0;
+  hasilTerakhir = 0;
+  persenTerakhir = 0;
+  isiRiwayat = 0;
+  server.send(200, "text/plain", "ok");
+}
+
+// Kembalikan pengaturan awal dari Bagian 2.
+void webDefault() {
+  pengaturanDefault();
+  terapkanPengaturan();
+  simpanPengaturan();
+  server.send(200, "text/plain", "ok");
+}
+
+#endif  // PAKAI_WIFI
+
+// Mulai sambungan ke hotspot HP. Tidak menunggu tersambung,
+// jadi alat langsung bisa dipakai walau hotspot belum menyala.
+void mulaiWifi() {
+#if PAKAI_WIFI
+  WiFi.persistent(false);
+  WiFi.mode(WIFI_STA);
+  WiFi.hostname(NAMA_PERANGKAT);
+  WiFi.setAutoReconnect(true);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  Serial.print("Menyambung ke hotspot: ");
+  Serial.println(WIFI_SSID);
+
+  server.on("/",        HTTP_GET,  webHalaman);
+  server.on("/data",    HTTP_GET,  webData);
+  server.on("/set",     HTTP_POST, webSimpan);
+  server.on("/tare",    HTTP_POST, webTare);
+  server.on("/reset",   HTTP_POST, webResetRekor);
+  server.on("/default", HTTP_POST, webDefault);
+  server.onNotFound([]() { server.send(404, "text/plain", "Tidak ada"); });
+  server.begin();
+#endif
+}
+
+// Cek status WiFi. Saat baru tersambung: cetak IP dan kedipkan
+// strip kedua hijau 3 kali sebagai tanda.
+void cekWifi() {
+#if PAKAI_WIFI
+  static bool tadiTersambung = false;
+  static bool mdnsJalan = false;
+  bool tersambung = (WiFi.status() == WL_CONNECTED);
+
+  if (tersambung && !tadiTersambung) {
+    Serial.print("WiFi tersambung. Buka di browser HP: http://");
+    Serial.println(WiFi.localIP());
+    if (!mdnsJalan && MDNS.begin(NAMA_PERANGKAT)) {
+      MDNS.addService("http", "tcp", 80);
+      mdnsJalan = true;
+    }
+    for (int n = 0; n < 3; n++) {
+      isiStrip(stripKedua, stripKedua.Color(0, 255, 0), JUMLAH_LED);
+      stripKedua.show();
+      tunggu(150);
+      stripKedua.clear();
+      stripKedua.show();
+      tunggu(150);
+    }
+  } else if (!tersambung && tadiTersambung) {
+    Serial.println("WiFi terputus, mencoba lagi...");
+  }
+  tadiTersambung = tersambung;
+#endif
+}
+
+
+// =====================================================================
+//  BAGIAN 12 : SETUP & LOOP
 // =====================================================================
 
 void setup() {
   pinMode(BUTTON_PIN, INPUT_PULLUP);   // di D0 tetap butuh resistor 10k ke 3V3
   pinMode(POT_PIN, INPUT);
 
-  stripUtama.begin();
-  stripKedua.begin();
-  stripUtama.setBrightness(BRIGHTNESS);
-  stripKedua.setBrightness(BRIGHTNESS);
-
   Serial.begin(9600);
   Serial.println();
   Serial.println("ProMild Hammer");
   Serial.println("Remove all weight from scale");
+
+  muatPengaturan();
+
+  stripUtama.begin();
+  stripKedua.begin();
+  stripUtama.setBrightness(cfg.brightness);
+  stripKedua.setBrightness(cfg.brightness);
+
+  mulaiWifi();     // tidak menunggu; sambungan berjalan di latar belakang
 
   scale.begin(LOADCELL_DOUT_PIN, LOADCELL_SCK_PIN);
   Serial.print("Zero factor: ");
@@ -545,6 +924,8 @@ void setup() {
 }
 
 void loop() {
+  layaniWeb();
+  cekWifi();
   cekTombol();
 
   if (adaPukulan()) {
