@@ -19,12 +19,14 @@
  *    2. Saat menyala, titik nol diambil otomatis. Jangan ada beban.
  *    3. Setiap 0,2 detik tercetak satu baris:
  *         Nilai: 9 | Puncak: 95 | Mentah: -6081 | Selisih: 92
- *       - Nilai  : NILAI SENSOR, sama persis dengan "Nilai sensor" di web
- *                  program utama = |mentah - titik nol| / 10
+ *       - Nilai  : sama persis dengan "nilai asli" di web program utama
+ *                  = |mentah - titik nol| / 10 (= "Nilai sensor" selama
+ *                  kalibrasi masih nilai awal: potong derau 0, pengali 1)
  *       - Puncak : nilai tertinggi sejak puncak di-reset
  *       - Mentah : angka asli dari HX711
- *       - Selisih: mentah - titik nol. HARUS berubah besar (ratusan-
- *                  ribuan) saat load cell ditekan. Jika tidak -> kabel.
+ *       - Selisih: mentah - titik nol. HARUS berubah besar (ribuan
+ *                  atau lebih) saat load cell ditekan tangan. Jika hanya
+ *                  sedikit -> cek pemasangan load cell & kabel.
  *
  *  PERINTAH (ketik lalu Enter)
  *    t   nol-kan ulang (landasan harus diam tanpa beban)
@@ -32,8 +34,12 @@
  *    j   jeda / lanjutkan tampilan baris
  *
  *  ANGKA UNTUK PENGATURAN DI WEB PROGRAM UTAMA
- *    - Batas bawah : sedikit di atas Nilai saat diam (mis. diam 0-15 -> 30)
- *    - Batas atas  : Puncak dari pukulan terkuat
+ *    Paling mudah: tombol "Kalibrasi otomatis" di web. Jika diatur sendiri:
+ *    - Potong derau: sedikit di atas Nilai saat diam (mis. diam 10-20 -> 22)
+ *    - Pengali     : batas atas / (Puncak terkuat - potong derau)
+ *                    (mis. 300 / (32 - 22) = 30)
+ *    - Tanpa kalibrasi (potong derau 0, pengali 1): batas bawah sedikit di
+ *      atas Nilai saat diam, batas atas = Puncak pukulan terkuat.
  *
  *  CEK MASALAH
  *    - "HX711 TIDAK TERDETEKSI" : cek kabel DT->D1, SCK->D2, VCC, GND.

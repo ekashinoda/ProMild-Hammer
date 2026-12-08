@@ -7,13 +7,14 @@ Load cell (HX711) membaca pukulan, dua strip LED WS2812B menampilkan hasilnya se
 
 ## Fitur
 
-- **Satu nilai sensor** yang mudah dibaca: diam ≈ 0, ditekan/dipukul = besar. Tampil langsung di web dan Serial Monitor
+- **Satu nilai sensor** yang mudah dibaca: diam = 0, ditekan/dipukul = besar. Tampil langsung di web dan Serial Monitor
+- **Kalibrasi nilai sensor** di web: *potong derau*, *pengali*, dan *penghalus*. Ada tombol **Kalibrasi otomatis**, jadi sensor yang sinyalnya kecil (misalnya diam 10–20, ditekan hanya 32) tetap bisa memicu lampu dan mencapai batas atas
 - Pukulan terdeteksi jika nilai sensor **≥ batas bawah**, lalu **nilai puncak** diambil selama 250 ms
 - Meteran LED naik sesuai kekuatan pukulan dibanding **batas atas**, lalu berkedip
 - **Nilai penuh:** kedua strip berkedip lebih lama
 - Animasi meteor saat menunggu pukulan
 - **Suara:** musik idle, bunyi pukulan, suara hasil rendah/sedang/tinggi/penuh
-- **Semua pengaturan lewat web (hotspot HP):** batas bawah, batas atas, kecerahan, volume, musik idle. Tanpa potensio dan tanpa tombol
+- **Semua pengaturan lewat web (hotspot HP):** batas bawah, batas atas, kalibrasi, kecerahan, volume, musik idle. Tanpa potensio dan tanpa tombol
 
 ## Struktur repository
 
@@ -41,25 +42,79 @@ ProMild-Hammer/
    - Library: **HX711** (bogde), **Adafruit NeoPixel**, **DFRobotDFPlayerMini**
 3. **Isi nama & password hotspot HP** di Bagian 2 program (`WIFI_SSID`, `WIFI_PASSWORD`), lalu **upload** `firmware/ProMild_Hammer/ProMild_Hammer.ino`.
 4. **Isi microSD** sesuai [`sd-card/01/README.md`](sd-card/01/README.md).
-5. **Buka web alat** di browser HP, lalu **atur batas bawah & batas atas** (lihat [Mengatur batas bawah & batas atas](#mengatur-batas-bawah--batas-atas)).
+5. **Buka web alat** di browser HP, lalu tekan **Kalibrasi otomatis** (lihat [Kalibrasi nilai sensor](#kalibrasi-nilai-sensor)). Jika perlu, atur lagi batas bawah & batas atas (lihat [Mengatur batas bawah & batas atas](#mengatur-batas-bawah--batas-atas)).
+
+## Kalibrasi nilai sensor
+
+Jika sinyal load cell kecil, lampu sulit terpicu. Contoh: saat diam nilai 10–20, ditekan paling tinggi hanya 32, sehingga batas bawah 30 sulit dicapai dan batas atas 300 tidak pernah tercapai.
+Kalibrasi mengubah **nilai asli** dari load cell menjadi **nilai sensor** yang dipakai alat:
+
+```
+nilai asli   = |bacaan HX711 − titik nol| ÷ 10          ← angka sebelum kalibrasi
+nilai sensor = (nilai asli − potong derau) × pengali     ← minimal 0
+```
+
+| Pengaturan | Fungsi | Awal |
+|---|---|---|
+| **Potong derau** | Nilai asli sampai angka ini dianggap 0, jadi saat diam nilai sensor = 0 dan lampu tidak terpicu sendiri | 0 |
+| **Pengali** | Memperbesar nilai sensor, sehingga tekanan kecil pun bisa mencapai batas bawah dan batas atas | 1 |
+| **Penghalus** | Rata-rata beberapa bacaan terakhir (1 = mati). Nilai saat diam jadi lebih tenang, tetapi pukulan yang sangat singkat terbaca sedikit lebih kecil | 1 |
+
+Web menampilkan keduanya: **Nilai sensor** (angka besar) dan **nilai asli** (di bawahnya). Dengan nilai awal (potong derau 0, pengali 1), nilai sensor = nilai asli, sama seperti sebelum ada kalibrasi.
+Setelah upload versi ini, pengaturan lama (batas bawah, batas atas, kecerahan, volume, musik idle) tetap dipakai; kalibrasi mulai dari nilai awal.
+
+### Kalibrasi otomatis (disarankan)
+
+1. Buka web alat, tekan **Kalibrasi otomatis** (atau ketik `k` di Serial Monitor).
+2. **Strip utama biru (3 detik): jangan sentuh landasan.** Alat mengambil titik nol baru dan mengukur derau saat diam.
+3. **Strip utama hijau (5 detik): tekan / pukul sekuat-kuatnya**, dengan cara yang sama seperti saat alat dipakai (jika alat untuk palu, pukul dengan palu).
+   Strip makin pendek = sisa waktu. Web juga menampilkan tahap dan hitungan mundurnya.
+4. Hasil langsung **tersimpan** dan tampil di web:
+   - **Strip kedua berkedip hijau = berhasil.** Potong derau, pengali, penghalus, dan batas bawah (10% batas atas) sudah terisi. Pukulan sekuat saat kalibrasi = semua LED menyala.
+   - **Berkedip merah = gagal**: tekanan tidak lebih besar dari derau. Pengaturan lama tidak berubah. Ulangi dan tekan lebih kuat; jika tetap gagal, cek pemasangan load cell (lihat di bawah).
+   - Ada tulisan **SINYAL LEMAH**: berhasil, tetapi tekanan hanya sedikit di atas derau. Lampu bisa sulit terpicu atau terpicu sendiri, jadi sebaiknya cek pemasangan load cell.
+
+Lampu masih terpicu sendiri setelah kalibrasi → naikkan **Batas bawah** sedikit. Pukulan biasa terasa terlalu kecil → turunkan **Batas atas** atau naikkan **Pengali**.
+
+### Atur sendiri (manual)
+
+1. Lihat **nilai asli** saat landasan diam. Contoh: naik-turun **10–20**.
+2. Isi **Potong derau** sedikit di atas angka tertinggi itu, contoh **22**. Nilai sensor saat diam menjadi 0.
+3. Tekan / pukul sekuat-kuatnya dan catat nilai asli tertinggi. Contoh: **32**.
+4. **Pengali = batas atas ÷ (nilai asli tertinggi − potong derau)**. Contoh: 300 ÷ (32 − 22) = **30**.
+5. **Batas bawah** misalnya 10% batas atas: **30**. Artinya nilai asli 23 (sedikit di atas derau) sudah memicu lampu.
+6. Tekan **Simpan**, lalu coba pukul. Lampu terpicu sendiri → naikkan potong derau atau batas bawah. Sulit terpicu → turunkan batas bawah atau naikkan pengali.
+
+Jika nilai saat diam tetap melompat-lompat, isi **Penghalus** 2–4 lalu ulangi langkah di atas (atau pakai kalibrasi otomatis, yang memilih penghalus sendiri).
+
+### Sinyal terlalu kecil? Cek pemasangan load cell
+
+Kalibrasi hanya memperbesar angka. **Derau ikut membesar**, jadi sinyal yang terlalu kecil tetap sulit dibedakan dari derau. Load cell yang terpasang benar biasanya memberi **nilai asli ratusan atau lebih** saat landasan ditekan tangan. Jika nilai asli hanya naik sedikit (misalnya dari 10–20 menjadi 32):
+- Pastikan satu ujung load cell dibaut ke rangka, ujung lain ke landasan, dan **tengah batang bebas melentur** (tidak menempel ke apa pun).
+- Pastikan **gaya pukulan lewat load cell**: landasan tidak boleh ditopang benda lain.
+- Pastikan panah di badan load cell **searah gaya pukulan**.
+- Tes cepat: pegang load cell, lalu tekan ujung bebasnya dengan tangan. Nilai asli harus melonjak ratusan atau lebih. Jika tetap kecil, cek kabel E+/E-/A+/A- atau load cell rusak.
+
+Detail pemasangan ada di bagian 6 [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md).
 
 ## Mengatur batas bawah & batas atas
 
 Nilai sensor, batas bawah, dan batas atas memakai **angka yang sama**, jadi angka yang terlihat di web bisa langsung dipakai:
 
-1. Buka web alat. Saat landasan **diam**, lihat **Nilai sensor** (contoh: naik-turun 0–15).
+1. Buka web alat. Saat landasan **diam**, lihat **Nilai sensor**. Setelah kalibrasi angkanya 0; tanpa kalibrasi misalnya naik-turun 0–15.
 2. Isi **Batas bawah** sedikit di atas angka itu (contoh **30**).
    - Lampu tidak terpicu saat dipukul → **turunkan** batas bawah.
    - Lampu terpicu sendiri tanpa dipukul → **naikkan** batas bawah.
 3. Pukul sekuat-kuatnya, lihat **Pukulan terakhir**. Isi **Batas atas** dengan angka itu, supaya pukulan terkuat menyalakan semua LED.
 4. Tekan **Simpan**. Pengaturan tersimpan di flash dan tetap ada setelah alat dimatikan.
 
-Nilai awal: batas bawah **30**, batas atas **300**. Jika nilai sensor saat diam tidak mendekati 0, tekan **Nol-kan sensor** (landasan harus diam).
+Nilai awal: batas bawah **30**, batas atas **300**. Jika nilai asli saat diam terus naik, tekan **Nol-kan sensor** (landasan harus diam).
+Kalibrasi otomatis mengisi batas bawah sendiri (10% batas atas). Batas atas tidak diubah; yang disesuaikan adalah pengali.
 
 ### Cara alat mendeteksi pukulan
 
-1. **Nilai sensor = |bacaan HX711 − titik nol| ÷ 10.** Titik nol diambil saat alat menyala (atau tombol *Nol-kan sensor*), lalu mengikuti drift pelan-pelan saat landasan diam. Nilai selalu positif, jadi arah kabel A+/A- tidak berpengaruh.
-2. Nilai sensor **≥ batas bawah** → pukulan. Nilai tertinggi selama 250 ms diambil sebagai hasil.
+1. **Nilai asli = |bacaan HX711 − titik nol| ÷ 10**, lalu **nilai sensor = (nilai asli − potong derau) × pengali** (lihat [Kalibrasi nilai sensor](#kalibrasi-nilai-sensor)). Titik nol diambil saat alat menyala (atau tombol *Nol-kan sensor*), lalu mengikuti drift pelan-pelan saat landasan diam. Nilai selalu positif, jadi arah kabel A+/A- tidak berpengaruh.
+2. Nilai sensor **≥ batas bawah** → pukulan. Nilai tertinggi selama 250 ms diambil sebagai hasil (ditambah 100 ms untuk setiap angka penghalus di atas 1, karena nilai yang dirata-rata naik lebih lambat).
 3. Jumlah LED = hasil ÷ batas atas × 26. Hasil ≥ batas atas → nilai penuh.
 4. Pukulan berikutnya bisa memicu setelah nilai sensor turun di bawah setengah batas bawah. Jika tidak turun dalam 3 detik (ada beban tertahan atau titik nol bergeser), titik nol diambil ulang otomatis. Saat beban itu diangkat, alat mengenalinya sebagai beban diangkat, bukan pukulan.
 5. Bacaan rusak (kabel lepas) tidak pernah dihitung sebagai pukulan; yang muncul adalah `SENSOR ERROR` beserta penjelasannya.
@@ -76,7 +131,7 @@ Buka Serial Monitor **9600** (line ending *Newline*). Setiap 0,2 detik:
 Nilai: 9 | Puncak: 95 | Mentah: -6081 | Selisih: 92
 ```
 
-**Nilai** sama persis dengan *Nilai sensor* di web program utama, jadi angka dari tes ini bisa langsung dipakai untuk batas bawah dan batas atas.
+**Nilai** sama persis dengan *nilai asli* di web program utama (penghalus 1). Tanpa kalibrasi (potong derau 0, pengali 1) angkanya juga sama dengan *Nilai sensor*, jadi angka dari tes ini bisa langsung dipakai untuk kalibrasi manual atau untuk batas bawah dan batas atas.
 
 | Perintah | Fungsi |
 |---|---|
@@ -84,9 +139,9 @@ Nilai: 9 | Puncak: 95 | Mentah: -6081 | Selisih: 92
 | `p` | reset puncak |
 | `j` | jeda / lanjutkan tampilan |
 
-**Nilai tidak berubah saat ditekan?** Lihat kolom *Selisih*:
-- Selisih berubah ratusan–ribuan → sensor sehat.
-- Selisih hampir tidak berubah → load cell terpasang salah (lihat bagian 6 di [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md)).
+**Nilai kecil atau tidak berubah saat ditekan?** Lihat kolom *Selisih*:
+- Selisih berubah ribuan atau lebih (Nilai ratusan atau lebih) → sensor sehat.
+- Selisih hanya berubah sedikit (Nilai hanya puluhan) atau hampir tidak berubah → load cell terpasang salah atau gaya tekan tidak lewat load cell (lihat bagian 6 di [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md)). Kalibrasi bisa memperbesar angkanya, tetapi derau ikut membesar.
 - Muncul `SATURASI` / `MENTAH MEMBEKU` / `MENTAH MACET` → kabel load cell atau DT bermasalah.
 
 Jika muncul **"HX711 TIDAK TERDETEKSI"**, cek kabel DT, SCK, VCC, dan GND, lalu ketik `t` untuk nol-kan ulang.
@@ -96,19 +151,22 @@ Jika muncul **"HX711 TIDAK TERDETEKSI"**, cek kabel DT, SCK, VCC, dan GND, lalu 
 Buka Serial Monitor **9600**. Setiap 0,5 detik tercetak satu baris:
 
 ```
-[Sensor 12] [Batas bawah 30 | Batas atas 300] [siap] [Suara 1 Musik idle | bunyi]
+[Sensor 0 | asli 14] [Batas bawah 30 | Batas atas 300] [siap] [Suara 1 Musik idle | bunyi]
 ```
 
 | Bagian | Arti |
 |---|---|
-| Sensor | **Nilai sensor**: yang terbesar sejak baris sebelumnya, jadi pukulan singkat tetap terlihat |
+| Sensor | **Nilai sensor** (sesudah kalibrasi): yang terbesar sejak baris sebelumnya, jadi pukulan singkat tetap terlihat |
+| asli | **Nilai asli** (sebelum kalibrasi): yang terbesar sejak baris sebelumnya |
 | Batas bawah / Batas atas | Pengaturan dari web |
-| Status | `siap`, `memukul` (animasi hasil), `tunggu tenang` (setelah pukulan), atau `SENSOR ERROR` diikuti penjelasannya |
+| Status | `siap`, `memukul` (animasi hasil), `tunggu tenang` (setelah pukulan), `kalibrasi: jangan sentuh` / `kalibrasi: TEKAN`, atau `SENSOR ERROR` diikuti penjelasannya |
 | Suara | Nomor + nama file terakhir yang diputar, dan apakah masih berbunyi |
 
 Saat ada pukulan tercetak, misalnya, `PUKULAN! nilai sensor 54 >= batas bawah 30` lalu `Hasil: 100 -> 8 LED (33% batas atas)`.
 
-Perintah (ketik lalu Enter): `s` = monitor hidup/mati, `t` = nol-kan sensor.
+Perintah (ketik lalu Enter): `s` = monitor hidup/mati, `t` = nol-kan sensor, `k` = kalibrasi otomatis.
+Saat alat menyala dan setiap kali pengaturan disimpan, isi pengaturan dicetak, misalnya:
+`Pengaturan disimpan: batas bawah 30 | batas atas 300 | potong derau 12.00 | pengali 17.647 | penghalus 2`.
 Jeda baris diatur di `JEDA_MONITOR_MS` (Bagian 2).
 
 ## Web lewat hotspot HP
@@ -130,12 +188,12 @@ Jeda baris diatur di `JEDA_MONITOR_MS` (Bagian 2).
 
 Isi halaman (diperbarui otomatis setiap 0,7 detik):
 - **Pukulan terakhir:** nilai pukulan dan bar persen terhadap batas atas.
-- **Nilai sensor:** satu angka langsung (merah jika ≥ batas bawah, artinya memicu pukulan) dan **grafik** ± 40 detik terakhir dengan garis batas bawah (biru) dan batas atas (merah). Jika sensor bermasalah, muncul `SENSOR ERROR` beserta penjelasannya.
+- **Nilai sensor:** satu angka langsung (merah jika ≥ batas bawah, artinya memicu pukulan), **nilai asli** (sebelum kalibrasi), dan **grafik** ± 40 detik terakhir dengan garis batas bawah (biru) dan batas atas (merah). Jika sensor bermasalah, muncul `SENSOR ERROR` beserta penjelasannya.
 - **Rekor, jumlah pukulan, status, suara yang diputar**, dan 10 pukulan terakhir.
-- **Pengaturan:** batas bawah, batas atas, kecerahan LED, volume, musik idle. Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
+- **Pengaturan:** batas bawah, batas atas, **kalibrasi** (tombol *Kalibrasi otomatis*, potong derau, pengali, penghalus), kecerahan LED, volume, musik idle. Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
 - Tombol **Nol-kan sensor**, **Hapus rekor**, dan **Default** (kembali ke nilai awal Bagian 2).
 
-Alat tetap jalan normal walau hotspot mati atau belum tersambung. Tanpa WiFi sama sekali: ubah `PAKAI_WIFI` menjadi `0`; pengaturan lalu hanya bisa diubah lewat nilai awal di Bagian 2 (ganti juga `KODE_PENGATURAN` agar nilai lama di flash diabaikan).
+Alat tetap jalan normal walau hotspot mati atau belum tersambung. Tanpa WiFi sama sekali: ubah `PAKAI_WIFI` menjadi `0`; pengaturan lalu hanya bisa diubah lewat nilai awal di Bagian 2 (ganti juga `KODE_PENGATURAN` agar nilai lama di flash diabaikan). Kalibrasi otomatis tetap bisa lewat `k` di Serial Monitor.
 
 ## Pemakaian pin
 
@@ -150,9 +208,10 @@ Alat tetap jalan normal walau hotspot mati atau belum tersambung. Tanpa WiFi sam
 
 ## Pengaturan
 
-Pengaturan sehari-hari (batas bawah, batas atas, kecerahan, volume, musik idle) diubah **lewat web**. Angka lain ada di **Bagian 2** program, di antaranya:
+Pengaturan sehari-hari (batas bawah, batas atas, kalibrasi, kecerahan, volume, musik idle) diubah **lewat web**. Angka lain ada di **Bagian 2** program, di antaranya:
 - `WIFI_SSID`, `WIFI_PASSWORD`, `PAKAI_WIFI` (`0` = tanpa web),
 - nilai awal pengaturan web (dipakai saat pertama kali menyala atau setelah *Default*),
-- `PEMBAGI_SENSOR`: satuan nilai sensor (bawaan 10, artinya perubahan bacaan 900 → nilai 90),
+- `PEMBAGI_SENSOR`: satuan nilai asli (bawaan 10, artinya perubahan bacaan 900 → nilai 90),
+- lama tahap kalibrasi otomatis (`KALIBRASI_DIAM_MS`, `KALIBRASI_TEKAN_MS`) dan penghalus terbesar (`MAKS_PENGHALUS`, `MAKS_PENGHALUS_OTOMATIS`),
 - jumlah dan tipe LED, kecepatan animasi, jumlah kedip,
 - nomor file suara, batas persen hasil, `PAKAI_AUDIO` (`0` = tanpa DFPlayer).

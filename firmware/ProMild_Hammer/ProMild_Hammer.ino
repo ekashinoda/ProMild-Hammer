@@ -17,9 +17,13 @@
  *  CARA KERJA
  *    1. Saat menyala, titik nol sensor diambil. Jangan ada beban.
  *    2. Saat menunggu, strip utama menampilkan animasi meteor.
- *    3. Hanya ada SATU nilai sensor: seberapa jauh bacaan load cell
- *       berubah dari titik nol. Diam = kecil (mis. 0-15), ditekan atau
- *       dipukul = besar.
+ *    3. Nilai sensor = seberapa jauh bacaan load cell berubah dari titik
+ *       nol, lalu dikalibrasi:
+ *          nilai asli   = |bacaan - titik nol| / 10
+ *          nilai sensor = (nilai asli - potong derau) x pengali
+ *       Diam = 0 / kecil, ditekan atau dipukul = besar. Potong derau,
+ *       pengali, dan penghalus diatur di web, atau otomatis lewat tombol
+ *       "Kalibrasi otomatis" (atau ketik 'k' di Serial Monitor).
  *    4. Nilai sensor >= BATAS BAWAH -> pukulan. Nilai puncaknya diambil,
  *       strip naik sesuai pukulan dibanding BATAS ATAS, lalu berkedip.
  *       Jika mencapai batas atas, kedua strip berkedip lebih lama.
@@ -27,11 +31,12 @@
  *       ESP tersambung ke hotspot HP (isi WIFI_SSID/WIFI_PASSWORD di
  *       Bagian 2). Buka http://<IP ESP> di browser HP: nilai sensor
  *       langsung + grafik, hasil pukulan, dan pengaturan batas bawah,
- *       batas atas, kecerahan, volume, musik idle. Pengaturan disimpan
- *       di memori flash (tetap ada setelah alat dimatikan).
+ *       batas atas, kalibrasi, kecerahan, volume, musik idle. Pengaturan
+ *       disimpan di memori flash (tetap ada setelah alat dimatikan).
  *    6. Serial Monitor (9600): satu baris setiap 0,5 detik berisi nilai
- *       sensor, batas bawah, batas atas, status, dan suara. Ketik 's'
- *       untuk hidup/mati monitor, 't' untuk nol-kan sensor.
+ *       sensor, nilai asli, batas bawah, batas atas, status, dan suara.
+ *       Ketik 's' untuk hidup/mati monitor, 't' untuk nol-kan sensor,
+ *       'k' untuk kalibrasi otomatis.
  *    7. Suara dari DFPlayer Mini (microSD): musik idle, bunyi pukulan,
  *       bunyi hasil (rendah/sedang/tinggi/penuh).
  *
@@ -48,7 +53,7 @@
  *    BAGIAN 5  : Audio (DFPlayer Mini)
  *    BAGIAN 6  : Animasi idle & efek cadangan
  *    BAGIAN 7  : Pengaturan tersimpan & reset
- *    BAGIAN 8  : Sensor load cell (nilai sensor & deteksi pukulan)
+ *    BAGIAN 8  : Sensor load cell (nilai sensor, kalibrasi & pukulan)
  *    BAGIAN 9  : Tampilan hasil pukulan
  *    BAGIAN 10 : Serial Monitor
  *    BAGIAN 11 : WiFi & halaman web
@@ -99,10 +104,11 @@ const char* WIFI_PASSWORD  = "12345678";       // password hotspot HP
 const char* NAMA_PERANGKAT = "promild";        // alamat http://promild.local (jika HP mendukung)
 
 // --- Nilai sensor ---
-// Nilai sensor = |bacaan HX711 - titik nol| / PEMBAGI_SENSOR
-// Contoh: bacaan berubah 900 -> nilai sensor 90.
-// Angka inilah yang tampil di web & Serial Monitor, dan yang dibandingkan
-// dengan batas bawah / batas atas.
+// nilai asli   = |bacaan HX711 - titik nol| / PEMBAGI_SENSOR
+// nilai sensor = (nilai asli - potong derau) x pengali   (KALIBRASI, minimal 0)
+// Contoh tanpa kalibrasi (potong derau 0, pengali 1): bacaan berubah 900
+// -> nilai sensor 90. Nilai sensor inilah yang dibandingkan dengan batas
+// bawah / batas atas. Potong derau, pengali & penghalus diatur di web.
 const int PEMBAGI_SENSOR = 10;
 
 // --- Nilai AWAL pengaturan ---
@@ -113,6 +119,15 @@ const int   BATAS_ATAS_AWAL  = 300;    // nilai pukulan agar semua LED menyala (
 const int   BRIGHTNESS_AWAL  = 255;    // 0-255. Turunkan jika power supply kurang kuat
 const int   VOLUME_AWAL      = 25;     // 0-30
 const bool  MUSIK_IDLE_AWAL  = true;   // putar musik idle berulang saat menunggu
+const float POTONG_DERAU_AWAL = 0;     // kalibrasi: nilai asli sampai angka ini dianggap 0
+const float PENGALI_AWAL      = 1;     // kalibrasi: pembesar nilai sensor (1 = tidak diubah)
+const int   PENGHALUS_AWAL    = 1;     // kalibrasi: rata-rata N bacaan terakhir (1 = mati)
+
+// --- Kalibrasi otomatis (tombol di web / ketik 'k') ---
+const unsigned long KALIBRASI_DIAM_MS  = 3000; // tahap 1: landasan jangan disentuh (ukur derau)
+const unsigned long KALIBRASI_TEKAN_MS = 5000; // tahap 2: tekan / pukul sekuat-kuatnya
+const int MAKS_PENGHALUS          = 10;        // penghalus terbesar yang boleh diisi di web
+const int MAKS_PENGHALUS_OTOMATIS = 5;         // penghalus terbesar yang dipilih kalibrasi otomatis
 
 // --- LED ---
 #define JUMLAH_LED   26            // jumlah LED per strip
@@ -173,18 +188,31 @@ struct Pengaturan {
   int      brightness;  // kecerahan LED 0-255
   int      volume;      // volume DFPlayer 0-30
   bool     musikIdle;   // musik idle aktif / mati
+  // Kalibrasi. Ditambahkan di AKHIR struct, supaya pengaturan yang
+  // disimpan versi sebelumnya (tanpa kalibrasi) tetap terbaca.
+  float    potongDerau; // nilai asli sampai angka ini dianggap 0
+  float    pengali;     // nilai sensor = (nilai asli - potongDerau) x pengali
+  int      penghalus;   // rata-rata N bacaan terakhir (1 = mati)
 };
-const uint32_t KODE_PENGATURAN = 0x504D4803;   // ganti jika isi struct / nilai awal diubah
+const uint32_t KODE_PENGATURAN      = 0x504D4804;   // ganti jika isi struct / nilai awal diubah
+const uint32_t KODE_PENGATURAN_LAMA = 0x504D4803;   // versi tanpa kalibrasi (batas dll. tetap dipakai)
 Pengaturan cfg;
 
 // Sensor
 long          bacaanMentah   = 0;        // angka asli HX711 terbaru
+float         bacaanHalus    = 0;        // rata-rata 'penghalus' bacaan terakhir (dipakai logika)
+long          bufHalus[MAKS_PENGHALUS];  // bacaan terakhir untuk penghalus
+int           isiHalus       = 0;        // jumlah bacaan di bufHalus
+int           posHalus       = 0;        // posisi tulis berikutnya di bufHalus
 float         titikNol       = 0;        // bacaan HX711 saat landasan diam (mengikuti drift)
 float         titikNolLama   = 0;        // titik nol sebelum diambil ulang karena beban tertahan
 bool          adaNolLama     = false;    // true jika titikNolLama berlaku (beban belum diangkat)
-int           nilaiSensor    = 0;        // SATU-SATUNYA nilai sensor (lihat Bagian 8)
+float         nilaiAsli      = 0;        // nilai sensor SEBELUM potong derau & pengali
+int           nilaiSensor    = 0;        // nilai sensor setelah kalibrasi (lihat Bagian 8)
 int           puncakWeb      = 0;        // nilai sensor terbesar sejak web terakhir membaca
 int           puncakSerial   = 0;        // nilai sensor terbesar sejak baris Serial terakhir
+int           asliWeb        = 0;        // nilai asli terbesar sejak web terakhir membaca
+int           asliSerial     = 0;        // nilai asli terbesar sejak baris Serial terakhir
 bool          siapPukul      = true;     // false sampai sensor tenang lagi setelah pukulan
 unsigned long waktuTidakTenang = 0;      // sejak kapan sensor belum tenang
 unsigned long waktuSensorAkhir = 0;      // kapan HX711 terakhir mengirim data
@@ -193,6 +221,21 @@ int           jumlahMacet    = 0;        // bacaan 0 / -1 / saturasi berturut-tu
 int           jumlahBeku     = 0;        // bacaan persis sama berturut-turut
 bool          sensorOk       = true;     // false jika HX711 / kabel bermasalah
 const char*   pesanSensor    = "";       // penjelasan jika sensor error
+
+// Kalibrasi otomatis (lihat akhir Bagian 8)
+int           tahapKalibrasi = 0;        // 0 = tidak, 1 = ukur diam, 2 = ukur tekanan
+unsigned long waktuTahap     = 0;        // kapan tahap kalibrasi dimulai
+struct UkurKalibrasi {                    // pengukuran untuk satu nilai penghalus
+  float jumlah, kuadrat;                 // jumlah & jumlah kuadrat selisih saat diam
+  float terkecil, terbesar;              // selisih terkecil & terbesar saat diam (bertanda)
+  int   sampel;                          // jumlah bacaan saat diam
+  float derau;                           // simpangan terbesar dari rata-rata saat diam
+  float potong;                          // potong derau usulan
+  float tekan;                           // nilai asli terbesar saat ditekan
+};
+UkurKalibrasi ukur[MAKS_PENGHALUS_OTOMATIS + 1];   // [1..5] = penghalus 1..5
+bool          kalibrasiBerhasil = false; // hasil kalibrasi terakhir
+String        pesanKalibrasi = "";       // penjelasan hasil kalibrasi terakhir (web & Serial)
 
 // Hasil pukulan (juga untuk halaman web)
 const int     JUMLAH_RIWAYAT = 10;
@@ -443,6 +486,9 @@ void pengaturanDefault() {
   cfg.brightness = BRIGHTNESS_AWAL;
   cfg.volume     = VOLUME_AWAL;
   cfg.musikIdle  = MUSIK_IDLE_AWAL;
+  cfg.potongDerau = POTONG_DERAU_AWAL;
+  cfg.pengali     = PENGALI_AWAL;
+  cfg.penghalus   = PENGHALUS_AWAL;
 }
 
 // Jaga agar semua nilai masuk akal. Batas atas selalu di atas batas
@@ -452,17 +498,44 @@ void rapikanPengaturan() {
   cfg.batasAtas  = constrain(cfg.batasAtas, cfg.batasBawah + 1, 1000000);
   cfg.brightness = constrain(cfg.brightness, 5, 255);
   cfg.volume     = constrain(cfg.volume, 0, 30);
+  if (isnan(cfg.potongDerau)) cfg.potongDerau = POTONG_DERAU_AWAL;
+  if (isnan(cfg.pengali))     cfg.pengali     = PENGALI_AWAL;
+  cfg.potongDerau = constrain(cfg.potongDerau, 0.0f, 100000.0f);
+  cfg.pengali     = constrain(cfg.pengali, 0.001f, 1000.0f);
+  cfg.penghalus   = constrain(cfg.penghalus, 1, MAKS_PENGHALUS);
 }
 
 // Baca pengaturan dari flash. Jika belum pernah disimpan, pakai nilai awal.
 void muatPengaturan() {
   EEPROM.begin(sizeof(Pengaturan));
   EEPROM.get(0, cfg);
-  if (cfg.kode != KODE_PENGATURAN) {
+  if (cfg.kode == KODE_PENGATURAN_LAMA) {
+    // Disimpan versi sebelum ada kalibrasi: batas, kecerahan, volume, dan
+    // musik tetap dipakai, kalibrasi diisi nilai awal.
+    Serial.println("Pengaturan lama dipakai, kalibrasi = nilai awal");
+    cfg.kode        = KODE_PENGATURAN;
+    cfg.potongDerau = POTONG_DERAU_AWAL;
+    cfg.pengali     = PENGALI_AWAL;
+    cfg.penghalus   = PENGHALUS_AWAL;
+  } else if (cfg.kode != KODE_PENGATURAN) {
     Serial.println("Pengaturan: pakai nilai awal");
     pengaturanDefault();
   }
   rapikanPengaturan();
+}
+
+// Cetak pengaturan sensor ke Serial Monitor (satu baris).
+void cetakPengaturan() {
+  Serial.print("batas bawah ");
+  Serial.print(cfg.batasBawah);
+  Serial.print(" | batas atas ");
+  Serial.print(cfg.batasAtas);
+  Serial.print(" | potong derau ");
+  Serial.print(cfg.potongDerau, 2);
+  Serial.print(" | pengali ");
+  Serial.print(cfg.pengali, 3);
+  Serial.print(" | penghalus ");
+  Serial.println(cfg.penghalus);
 }
 
 // Simpan pengaturan ke flash.
@@ -470,11 +543,12 @@ void simpanPengaturan() {
   cfg.kode = KODE_PENGATURAN;
   EEPROM.put(0, cfg);
   EEPROM.commit();
-  Serial.println("Pengaturan disimpan");
+  Serial.print("Pengaturan disimpan: ");
+  cetakPengaturan();
 }
 
 // Terapkan pengaturan ke LED dan DFPlayer.
-// (Batas bawah & batas atas langsung terpakai, tidak perlu diterapkan.)
+// (Batas & kalibrasi langsung terpakai, tidak perlu diterapkan.)
 void terapkanPengaturan() {
   stripUtama.setBrightness(cfg.brightness);
   stripKedua.setBrightness(cfg.brightness);
@@ -500,11 +574,19 @@ void resetGame() {
 // =====================================================================
 //  BAGIAN 8 : SENSOR LOAD CELL (NILAI SENSOR & DETEKSI PUKULAN)
 // =====================================================================
-//  Hanya ada SATU nilai sensor:
-//      nilai sensor = |bacaan HX711 - titik nol| / PEMBAGI_SENSOR
+//  Nilai sensor dihitung dalam dua langkah:
+//      nilai asli   = |bacaan HX711 - titik nol| / PEMBAGI_SENSOR
+//      nilai sensor = (nilai asli - potong derau) x pengali   (minimal 0)
 //  - Selalu positif, jadi tetap terbaca walau kabel A+/A- terbalik.
 //  - Titik nol diambil saat menyala (atau tombol "Nol-kan sensor" di
 //    web / ketik 't'), lalu pelan-pelan mengikuti drift saat diam.
+//  - KALIBRASI (diatur di web):
+//      potong derau : derau saat diam dibuang, jadi saat diam nilai = 0
+//      pengali      : memperbesar nilai, supaya sinyal kecil tetap bisa
+//                     mencapai batas bawah & batas atas
+//      penghalus N  : bacaan HX711 = rata-rata N bacaan terakhir. Nilai
+//                     saat diam lebih tenang, tetapi pukulan yang sangat
+//                     singkat terbaca lebih kecil. 1 = mati.
 //
 //  Logika pukulan (sederhana):
 //    1. Siap & nilai sensor >= batas bawah -> PUKULAN.
@@ -515,10 +597,40 @@ void resetGame() {
 //       bergeser), titik nol diambil ulang di posisi itu. Saat beban itu
 //       diangkat, bacaan kembali ke titik nol lama: dikenali sebagai
 //       "beban diangkat", bukan pukulan.
+//
+//  Kalibrasi otomatis ada di akhir bagian ini.
 
-// Hitung nilai sensor dari bacaan mentah HX711.
-int hitungNilai(long mentah) {
-  return (int)lroundf(fabsf(mentah - titikNol) / PEMBAGI_SENSOR);
+// Simpan satu bacaan HX711 ke penghalus.
+void simpanKePenghalus(long mentah) {
+  bufHalus[posHalus] = mentah;
+  posHalus = (posHalus + 1) % MAKS_PENGHALUS;
+  if (isiHalus < MAKS_PENGHALUS) isiHalus++;
+}
+
+// Rata-rata 'n' bacaan terakhir di penghalus.
+float rataTerakhir(int n) {
+  if (n > isiHalus) n = isiHalus;
+  if (n < 1) return bacaanMentah;
+  long jumlah = 0;
+  for (int i = 1; i <= n; i++) {
+    jumlah += bufHalus[(posHalus - i + MAKS_PENGHALUS) % MAKS_PENGHALUS];
+  }
+  return (float)jumlah / n;
+}
+
+// Nilai asli (sebelum potong derau & pengali) dari bacaan HX711.
+float hitungAsli(float bacaan) {
+  return fabsf(bacaan - titikNol) / PEMBAGI_SENSOR;
+}
+
+// KALIBRASI: nilai sensor = (nilai asli - potong derau) x pengali, minimal 0.
+// Maksimal 9.999.999 (10x batas atas terbesar), supaya hitungan persen
+// (nilai x 100) dan jumlah LED (nilai x 26) tidak melebihi batas int 32-bit.
+int kalibrasi(float asli) {
+  float nilai = (asli - cfg.potongDerau) * cfg.pengali;
+  if (nilai <= 0) return 0;
+  if (nilai > 9999999.0f) return 9999999;
+  return (int)lroundf(nilai);
 }
 
 // Bacaan HX711 yang pasti salah:
@@ -553,7 +665,11 @@ bool nolkanSensor() {
     return false;
   }
   titikNol    = (float)jumlah / n;
+  bacaanHalus = titikNol;
+  isiHalus    = 0;                       // penghalus mulai dari awal
+  posHalus    = 0;
   adaNolLama  = false;
+  nilaiAsli   = 0;
   nilaiSensor = 0;
   siapPukul   = true;
   waktuSensorAkhir = millis();
@@ -564,7 +680,7 @@ bool nolkanSensor() {
 }
 
 // Baca HX711 satu kali (panggil hanya jika scale.is_ready()).
-// Mengisi bacaanMentah & nilaiSensor, dan memeriksa kabel.
+// Mengisi bacaanMentah, bacaanHalus, nilaiAsli & nilaiSensor, dan memeriksa kabel.
 // Mengembalikan false jika bacaan ini tidak boleh dipakai (rusak / sensor error).
 bool bacaSensor() {
   bacaanMentah = scale.read();
@@ -608,9 +724,15 @@ bool bacaSensor() {
     return false;
   }
 
-  nilaiSensor = hitungNilai(bacaanMentah);
+  simpanKePenghalus(bacaanMentah);
+  bacaanHalus = rataTerakhir(cfg.penghalus);
+  nilaiAsli   = hitungAsli(bacaanHalus);
+  nilaiSensor = kalibrasi(nilaiAsli);
   if (nilaiSensor > puncakWeb)    puncakWeb    = nilaiSensor;
   if (nilaiSensor > puncakSerial) puncakSerial = nilaiSensor;
+  int asli = (int)lroundf(nilaiAsli);
+  if (asli > asliWeb)    asliWeb    = asli;
+  if (asli > asliSerial) asliSerial = asli;
   return sensorOk;
 }
 
@@ -626,10 +748,13 @@ void cekSensor() {
 
 // Pukulan hanya berlangsung sesaat, jadi bacaan pertama belum tentu
 // puncaknya. Ambil nilai sensor terbesar selama JENDELA_PUNCAK_MS.
+// Dengan penghalus nilai naik lebih lambat, jadi jendela ditambah 100 ms
+// (satu bacaan pada 10 sampel/detik) untuk setiap bacaan yang dirata-rata.
 int ambilNilaiPuncak() {
   int puncak = nilaiSensor;
+  unsigned long jendela = JENDELA_PUNCAK_MS + (unsigned long)(cfg.penghalus - 1) * 100;
   unsigned long mulai = millis();
-  while (millis() - mulai < JENDELA_PUNCAK_MS) {
+  while (millis() - mulai < jendela) {
     if (scale.is_ready() && bacaSensor()) {
       if (nilaiSensor > puncak) puncak = nilaiSensor;
     }
@@ -654,7 +779,7 @@ bool adaPukulan() {
         titikNolLama = titikNol;
         adaNolLama   = true;
       }
-      titikNol  = bacaanMentah;
+      titikNol  = bacaanHalus;
       siapPukul = true;
     }
     return false;
@@ -662,9 +787,9 @@ bool adaPukulan() {
 
   // Di bawah batas bawah = diam: titik nol mengikuti drift pelan-pelan.
   if (nilaiSensor < cfg.batasBawah) {
-    titikNol += (bacaanMentah - titikNol) * LAJU_TITIK_NOL;
+    titikNol += (bacaanHalus - titikNol) * LAJU_TITIK_NOL;
     // Titik nol sudah dekat lagi dengan titik nol lama: tidak perlu diingat.
-    if (adaNolLama && fabsf(titikNol - titikNolLama) / PEMBAGI_SENSOR < cfg.batasBawah) adaNolLama = false;
+    if (adaNolLama && kalibrasi(hitungAsli(titikNolLama)) < cfg.batasBawah) adaNolLama = false;
     return false;
   }
 
@@ -674,7 +799,7 @@ bool adaPukulan() {
 
   // Beban yang tadi tertahan diangkat: bacaan kembali ke titik nol lama.
   // Itu bukan pukulan -> pakai lagi titik nol lama.
-  if (adaNolLama && fabsf(bacaanMentah - titikNolLama) < fabsf(bacaanMentah - titikNol)) {
+  if (adaNolLama && fabsf(bacaanHalus - titikNolLama) < fabsf(bacaanHalus - titikNol)) {
     Serial.println("Beban diangkat -> kembali ke titik nol lama (bukan pukulan)");
     titikNol   = titikNolLama;
     adaNolLama = false;
@@ -688,6 +813,210 @@ bool adaPukulan() {
   siapPukul = false;
   waktuTidakTenang = millis();
   return true;
+}
+
+// ---------------------------------------------------------------------
+//  KALIBRASI OTOMATIS (tombol di web / ketik 'k' di Serial Monitor)
+// ---------------------------------------------------------------------
+//  Tahap 1 (3 detik): landasan JANGAN disentuh -> ukur derau (nilai asli
+//                     terbesar saat diam). Strip utama biru.
+//  Tahap 2 (5 detik): TEKAN / PUKUL sekuat-kuatnya -> ukur tekanan
+//                     terbesar. Strip utama hijau.
+//  (Strip makin pendek = sisa waktu tahap itu.)
+//  Akhir tahap 1: titik nol = rata-rata bacaan saat diam (lebih tepat).
+//  Hasil, langsung disimpan:
+//    potong derau = 5x RMS derau (atau 1,5x derau terbesar jika lebih
+//                   besar) -> saat diam nilai sensor tetap 0, juga untuk
+//                   derau yang jarang muncul
+//    pengali      = batas atas / (tekanan - potong derau)
+//                                         -> tekanan terkuat = batas atas
+//    batas bawah  = 10% batas atas
+//    penghalus    = 1..5. Derau & tekanan diukur untuk kelima penghalus
+//                   sekaligus; dipilih yang terkecil dengan tekanan >= 1,5x
+//                   potong derau (sinyal cukup jelas). Jika tidak ada,
+//                   dipilih yang paling jelas dan muncul peringatan
+//                   SINYAL LEMAH.
+//  Selama kalibrasi pukulan tidak dideteksi.
+
+// Mulai kalibrasi otomatis. false jika HX711 tidak mengirim data.
+bool mulaiKalibrasi() {
+  kalibrasiBerhasil = false;
+  if (!nolkanSensor()) {                 // titik nol baru (landasan diam)
+    pesanKalibrasi = F("Kalibrasi batal: HX711 tidak mengirim data.");
+    Serial.println(pesanKalibrasi);
+    return false;
+  }
+  memset(ukur, 0, sizeof(ukur));
+  pesanKalibrasi = "";
+  tahapKalibrasi = 1;
+  waktuTahap = millis();
+  matikanSemua();
+  Serial.println("KALIBRASI 1/2: jangan sentuh landasan (3 detik)...");
+  return true;
+}
+
+// Sisa waktu tahap kalibrasi dalam detik (untuk web).
+int sisaDetikKalibrasi() {
+  if (tahapKalibrasi == 0) return 0;
+  unsigned long lama  = (tahapKalibrasi == 1) ? KALIBRASI_DIAM_MS : KALIBRASI_TEKAN_MS;
+  unsigned long jalan = millis() - waktuTahap;
+  if (jalan >= lama) return 0;
+  return (int)((lama - jalan + 999) / 1000);
+}
+
+// Strip utama menunjukkan sisa waktu tahap kalibrasi.
+void tampilProgresKalibrasi(uint32_t warna, unsigned long lama) {
+  static unsigned long waktuAkhir = 0;
+  if (millis() - waktuAkhir < 100) return;
+  waktuAkhir = millis();
+  unsigned long jalan = millis() - waktuTahap;
+  int sisa = JUMLAH_LED - (int)(jalan * JUMLAH_LED / lama);
+  stripUtama.clear();
+  isiStrip(stripUtama, warna, sisa);
+  stripUtama.show();
+}
+
+// Strip kedua berkedip 2 kali: hijau = berhasil, merah = gagal.
+void kedipKalibrasi(bool berhasil) {
+  uint32_t warna = berhasil ? stripKedua.Color(0, 255, 0) : stripKedua.Color(255, 0, 0);
+  stripUtama.clear();
+  stripUtama.show();
+  for (int n = 0; n < 2; n++) {
+    isiStrip(stripKedua, warna, JUMLAH_LED);
+    stripKedua.show();
+    tunggu(250);
+    stripKedua.clear();
+    stripKedua.show();
+    tunggu(250);
+  }
+}
+
+// Catat derau (tahap 1) atau tekanan (tahap 2) untuk penghalus
+// 1..MAKS_PENGHALUS_OTOMATIS sekaligus.
+void catatKalibrasi() {
+  for (int n = 1; n <= MAKS_PENGHALUS_OTOMATIS; n++) {
+    if (isiHalus < n) continue;          // rata-rata n bacaan belum lengkap
+    float selisih = (rataTerakhir(n) - titikNol) / PEMBAGI_SENSOR;
+    UkurKalibrasi &u = ukur[n];
+    if (tahapKalibrasi == 1) {
+      if (u.sampel == 0 || selisih < u.terkecil) u.terkecil = selisih;
+      if (u.sampel == 0 || selisih > u.terbesar) u.terbesar = selisih;
+      u.jumlah  += selisih;
+      u.kuadrat += selisih * selisih;
+      u.sampel++;
+    } else if (fabsf(selisih) > u.tekan) {
+      u.tekan = fabsf(selisih);
+    }
+  }
+}
+
+// Akhir tahap 1: titik nol = rata-rata bacaan saat diam, lalu hitung
+// derau dan potong derau untuk tiap penghalus.
+void akhirTahapDiam() {
+  if (ukur[1].sampel > 0) titikNol += ukur[1].jumlah / ukur[1].sampel * PEMBAGI_SENSOR;
+  for (int n = 1; n <= MAKS_PENGHALUS_OTOMATIS; n++) {
+    UkurKalibrasi &u = ukur[n];
+    if (u.sampel == 0) continue;
+    float rata    = u.jumlah / u.sampel;
+    float varians = u.kuadrat / u.sampel - rata * rata;
+    float rms     = (varians > 0) ? sqrtf(varians) : 0;
+    float keAtas  = u.terbesar - rata;
+    float keBawah = rata - u.terkecil;
+    u.derau = (keAtas > keBawah) ? keAtas : keBawah;
+    float dariRms  = 5.0f * rms;
+    float dariMaks = 1.5f * u.derau;
+    u.potong = ceilf(dariRms > dariMaks ? dariRms : dariMaks);
+  }
+}
+
+// Hitung hasil kalibrasi, simpan, dan beri tahu lewat Serial, web & LED.
+void selesaiKalibrasi() {
+  tahapKalibrasi = 0;
+  siapPukul = false;                     // tunggu landasan dilepas dulu
+  waktuTidakTenang = millis();
+
+  // Pilih penghalus terkecil yang sinyalnya cukup jelas
+  // (tekanan >= 1,5x potong derau); jika tidak ada, yang paling jelas.
+  int   pilih = 1;
+  float rasioPilih = -1;
+  for (int n = 1; n <= MAKS_PENGHALUS_OTOMATIS; n++) {
+    if (ukur[n].sampel == 0) continue;
+    float rasio = ukur[n].tekan / (ukur[n].potong < 1 ? 1 : ukur[n].potong);
+    if (rasio > rasioPilih) { pilih = n; rasioPilih = rasio; }
+    if (rasio >= 1.5f) break;
+  }
+  float derau   = ukur[pilih].derau;
+  float potong  = ukur[pilih].potong;
+  float tekanan = ukur[pilih].tekan;
+  float rentang = tekanan - potong;
+
+  String p;
+  p.reserve(260);
+  if (rentang < 1) {
+    kalibrasiBerhasil = false;
+    p = F("GAGAL: tekanan terbesar (");
+    p += lroundf(tekanan);
+    p += F(") belum melewati batas derau (");
+    p += lroundf(potong);
+    p += F("; derau diam ");
+    p += lroundf(derau);
+    p += F("). Ulangi dan tekan lebih kuat. Jika tetap kecil, cek pemasangan load cell.");
+  } else {
+    kalibrasiBerhasil = true;
+    cfg.penghalus   = pilih;
+    cfg.potongDerau = potong;
+    cfg.pengali     = cfg.batasAtas / rentang;
+    cfg.batasBawah  = (int)lroundf(cfg.batasAtas * 0.1f);
+    rapikanPengaturan();
+    simpanPengaturan();
+    p = F("Berhasil: derau diam ");
+    p += lroundf(derau);
+    p += F(", tekanan terbesar ");
+    p += lroundf(tekanan);
+    p += F(" -> potong derau ");
+    p += String(cfg.potongDerau, 0);
+    p += F(", pengali ");
+    p += String(cfg.pengali, 3);
+    p += F(", penghalus ");
+    p += cfg.penghalus;
+    p += F(", batas bawah ");
+    p += cfg.batasBawah;
+    p += '.';
+    if (rasioPilih < 1.5f) {
+      p += F(" SINYAL LEMAH: tekanan hanya sedikit di atas derau, lampu bisa sulit terpicu atau terpicu sendiri. Cek pemasangan load cell.");
+    }
+  }
+  pesanKalibrasi = p;
+  Serial.print("KALIBRASI ");
+  Serial.println(pesanKalibrasi);
+  kedipKalibrasi(kalibrasiBerhasil);
+}
+
+// Dipanggil dari loop() selama kalibrasi (pengganti deteksi pukulan).
+void jalankanKalibrasi() {
+  if (scale.is_ready() && bacaSensor()) {
+    catatKalibrasi();
+  }
+  if (!sensorOk) {
+    tahapKalibrasi = 0;
+    kalibrasiBerhasil = false;
+    pesanKalibrasi = F("Kalibrasi batal: sensor error.");
+    Serial.println(pesanKalibrasi);
+    matikanSemua();
+    return;
+  }
+  if (tahapKalibrasi == 1) {
+    tampilProgresKalibrasi(stripUtama.Color(0, 0, 255), KALIBRASI_DIAM_MS);
+    if (millis() - waktuTahap >= KALIBRASI_DIAM_MS) {
+      akhirTahapDiam();
+      tahapKalibrasi = 2;
+      waktuTahap = millis();
+      Serial.println("KALIBRASI 2/2: TEKAN / PUKUL sekuat-kuatnya sekarang (5 detik)!");
+    }
+  } else {
+    tampilProgresKalibrasi(stripUtama.Color(0, 255, 0), KALIBRASI_TEKAN_MS);
+    if (millis() - waktuTahap >= KALIBRASI_TEKAN_MS) selesaiKalibrasi();
+  }
 }
 
 
@@ -786,15 +1115,18 @@ void tampilkanHasil() {
 
 // Status alat dalam kata-kata (untuk Serial Monitor dan web).
 const char* teksStatus() {
-  if (!sensorOk)    return "SENSOR ERROR";
-  if (sedangTampil) return "memukul";
+  if (!sensorOk)           return "SENSOR ERROR";
+  if (tahapKalibrasi == 1) return "kalibrasi: jangan sentuh";
+  if (tahapKalibrasi == 2) return "kalibrasi: TEKAN";
+  if (sedangTampil)        return "memukul";
   return siapPukul ? "siap" : "tunggu tenang";
 }
 
 // Cetak satu baris setiap JEDA_MONITOR_MS, contoh:
-//   [Sensor 12] [Batas bawah 30 | Batas atas 300] [siap] [Suara 1 Musik idle | bunyi]
-// "Sensor" = nilai sensor TERBESAR sejak baris sebelumnya, jadi pukulan
-// singkat tetap terlihat.
+//   [Sensor 120 | asli 32] [Batas bawah 30 | Batas atas 300] [siap] [Suara 1 Musik idle | bunyi]
+// "Sensor" = nilai sensor TERBESAR sejak baris sebelumnya (setelah
+// kalibrasi), "asli" = nilai asli terbesar (sebelum potong derau & pengali).
+// Yang terbesar dipakai supaya pukulan singkat tetap terlihat.
 void tampilMonitorSerial() {
   static unsigned long waktuAkhir = 0;
   if (!monitorSerialAktif) return;
@@ -803,6 +1135,8 @@ void tampilMonitorSerial() {
 
   Serial.print("[Sensor ");
   Serial.print(puncakSerial);
+  Serial.print(" | asli ");
+  Serial.print(asliSerial);
   Serial.print("] [Batas bawah ");
   Serial.print(cfg.batasBawah);
   Serial.print(" | Batas atas ");
@@ -830,11 +1164,13 @@ void tampilMonitorSerial() {
   Serial.println();
 
   puncakSerial = nilaiSensor;            // mulai hitung puncak baru
+  asliSerial   = (int)lroundf(nilaiAsli);
 }
 
 // Perintah lewat Serial Monitor:
 //   's' = monitor hidup / mati
 //   't' = nol-kan sensor (landasan harus diam tanpa beban)
+//   'k' = kalibrasi otomatis (3 dtk jangan sentuh, lalu 5 dtk tekan / pukul)
 void cekPerintahSerial() {
   if (!Serial.available()) return;
 
@@ -844,6 +1180,8 @@ void cekPerintahSerial() {
     Serial.println(monitorSerialAktif ? "Monitor: HIDUP" : "Monitor: MATI (ketik 's' untuk hidupkan)");
   } else if (huruf == 't' || huruf == 'T') {
     nolkanSensor();
+  } else if (huruf == 'k' || huruf == 'K') {
+    if (tahapKalibrasi == 0) mulaiKalibrasi();
   }
 }
 
@@ -860,6 +1198,7 @@ void cekPerintahSerial() {
 //    /data    data JSON (dibaca halaman setiap 0,7 detik)
 //    /set     simpan pengaturan (POST)
 //    /tare    nol-kan sensor (POST)
+//    /kalibrasi mulai kalibrasi otomatis (POST)
 //    /reset   hapus rekor & riwayat (POST)
 //    /default kembalikan pengaturan awal (POST)
 
@@ -887,6 +1226,8 @@ input[type=number]{width:100%;padding:8px;font-size:16px;box-sizing:border-box;b
 input[type=range]{width:100%}
 button{padding:10px 14px;font-size:15px;border:0;border-radius:6px;margin:10px 6px 0 0;background:#f80;color:#000;font-weight:bold}
 button.abu{background:#444;color:#eee}
+button:disabled{opacity:.5}
+.sub{margin-top:18px;padding-top:12px;border-top:1px solid #333;font-weight:bold}
 #pesan{color:#8f8;font-size:14px;min-height:18px;margin-top:8px}
 </style></head><body>
 <h1>ProMild Hammer</h1>
@@ -902,6 +1243,7 @@ button.abu{background:#444;color:#eee}
  <div class="ket">Nilai sensor</div>
  <div class="besar" id="now" style="font-size:52px;color:#f80">-</div>
  <div class="ket" id="nowKet">-</div>
+ <div class="ket">nilai asli (sebelum kalibrasi): <b id="asli" style="color:#eee">-</b></div>
  <div id="err" style="color:#f55;font-weight:bold;text-align:center;margin-top:6px"></div>
  <canvas id="graf" height="160" style="width:100%;background:#2a2a2a;border-radius:8px;margin-top:8px"></canvas>
  <div class="ket"><span style="color:#f80">━ nilai sensor</span> &nbsp; <span style="color:#4af">┅ batas bawah</span> &nbsp; <span style="color:#f44">┅ batas atas</span></div>
@@ -925,6 +1267,18 @@ button.abu{background:#444;color:#eee}
  <input type="number" id="bawah" min="1">
  <label>Batas atas (nilai penuh) <small>nilai pukulan agar semua LED menyala</small></label>
  <input type="number" id="atas" min="2">
+ <div class="sub">Kalibrasi nilai sensor</div>
+ <div class="ket" style="text-align:left">Nilai sensor = (nilai asli &minus; potong derau) &times; pengali</div>
+ <button class="abu" id="tombolKal" onclick="kalibrasi()">Kalibrasi otomatis</button>
+ <div id="kal" style="font-size:15px;margin-top:8px"></div>
+ <div class="ket" style="text-align:left;margin-top:6px">Tekan tombol, lalu: 3 detik <b>jangan sentuh</b> landasan (strip biru), kemudian 5 detik <b>tekan / pukul sekuat-kuatnya</b> (strip hijau). Hasilnya langsung tersimpan.</div>
+ <label>Potong derau <small>nilai asli sampai angka ini dianggap 0. Isi sedikit di atas nilai asli saat diam</small></label>
+ <input type="number" id="potong" min="0" step="any">
+ <label>Pengali <small>memperbesar nilai sensor. 1 = tidak diubah</small></label>
+ <input type="number" id="kali" min="0.001" step="any">
+ <label>Penghalus <small>rata-rata beberapa bacaan, 1 = mati. 3&ndash;5 membuat nilai saat diam lebih tenang, tetapi pukulan yang sangat singkat terbaca lebih kecil</small></label>
+ <input type="number" id="halus" min="1" max="10">
+ <div class="sub">Lampu &amp; suara</div>
  <label>Kecerahan LED: <span id="vbr"></span></label>
  <input type="range" id="br" min="5" max="255">
  <label>Volume suara: <span id="vvol"></span></label>
@@ -935,14 +1289,17 @@ button.abu{background:#444;color:#eee}
  <button class="abu" onclick="perintah('/reset','Rekor &amp; riwayat dihapus')">Hapus rekor</button>
  <button class="abu" onclick="if(confirm('Kembalikan semua pengaturan awal?'))perintah('/default','Pengaturan awal dipakai')">Default</button>
  <div id="pesan"></div>
- <div class="ket" style="text-align:left;margin-top:8px">Cara mengatur: lihat <b>Nilai sensor</b> saat landasan diam (angkanya kecil).
- Isi <b>Batas bawah</b> sedikit di atas angka itu. Lalu pukul sekuat-kuatnya dan isi <b>Batas atas</b> dengan nilai <b>Pukulan terakhir</b>.
- Tekan <b>Nol-kan sensor</b> jika nilai saat diam tidak mendekati 0.</div>
+ <div class="ket" style="text-align:left;margin-top:8px">Cara mengatur: tekan <b>Kalibrasi otomatis</b> dan ikuti petunjuknya.
+ Atau atur sendiri: lihat <b>nilai asli</b> saat landasan diam, isi <b>Potong derau</b> sedikit di atas angka itu (nilai sensor saat diam jadi 0).
+ Lalu tekan sekuat-kuatnya sambil melihat <b>Nilai sensor</b>, dan naikkan <b>Pengali</b> sampai angkanya mendekati <b>Batas atas</b>.
+ Lampu terpicu sendiri &rarr; naikkan Potong derau atau Batas bawah. Sulit terpicu &rarr; turunkan Batas bawah atau naikkan Pengali.
+ Tekan <b>Nol-kan sensor</b> jika nilai asli saat diam terus naik.</div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
 let isiForm=true;
+let kalTadi=0;           // tahap kalibrasi pada data sebelumnya
 const data=[];           // nilai sensor untuk grafik
 const MAKS_DATA=60;
 function gambar(bawah,atas){
@@ -963,6 +1320,7 @@ function tampil(d){
  $('now').textContent=d.now;
  $('now').style.color=d.now>=d.bawah?'#f44':'#f80';
  $('nowKet').textContent=d.now>=d.bawah?'≥ batas bawah ('+d.bawah+') → memicu pukulan':'di bawah batas bawah ('+d.bawah+')';
+ $('asli').textContent=d.asli;
  $('err').textContent=d.pesan?('SENSOR ERROR: '+d.pesan):'';
  gambar(d.bawah,d.atas);
  $('hit').textContent=d.hit; $('pct').textContent=d.pct;
@@ -972,8 +1330,20 @@ function tampil(d){
  $('snd').textContent=d.audio?(d.snd?d.snd+'. '+d.sndNama:'-'):'audio mati';
  $('sndSt').textContent=d.audio?(d.main?'sedang bunyi':'diam'):'';
  $('hist').textContent=d.hist.length?d.hist.join('  ·  '):'-';
+ if(d.kal){
+  $('kal').style.color=d.kal==1?'#4af':'#8f8';
+  $('kal').textContent=(d.kal==1?'1/2 Jangan sentuh landasan… ':'2/2 TEKAN / PUKUL sekuat-kuatnya sekarang! ')+d.kalSisa+' detik';
+  $('tombolKal').disabled=true;
+ }else if(kalTadi){
+  $('kal').style.color=d.kalOk?'#8f8':'#f55';
+  $('kal').textContent=d.kalPesan;
+  $('tombolKal').disabled=false;
+  isiForm=true;          // tampilkan hasil kalibrasi di form
+ }
+ kalTadi=d.kal;
  if(isiForm){
   $('bawah').value=d.bawah; $('atas').value=d.atas;
+  $('potong').value=d.potong; $('kali').value=d.kali; $('halus').value=d.halus;
   $('br').value=d.br; $('vbr').textContent=d.br; $('vol').value=d.vol; $('vvol').textContent=d.vol;
   $('musik').checked=d.musik; isiForm=false;
  }
@@ -986,6 +1356,7 @@ function ambil(){
 function pesan(t){$('pesan').textContent=t;setTimeout(()=>$('pesan').textContent='',3000);}
 function simpan(){
  const p=new URLSearchParams({bawah:$('bawah').value,atas:$('atas').value,
+  potong:$('potong').value,kali:$('kali').value,halus:$('halus').value,
   br:$('br').value,vol:$('vol').value,musik:$('musik').checked?1:0});
  fetch('/set',{method:'POST',body:p})
   .then(r=>{pesan(r.ok?'Tersimpan':'Gagal menyimpan');isiForm=true;})
@@ -993,6 +1364,14 @@ function simpan(){
 }
 function perintah(url,ok){
  fetch(url,{method:'POST'}).then(r=>{pesan(r.ok?ok:'Gagal');isiForm=true;}).catch(()=>pesan('Gagal'));
+}
+function kalibrasi(){
+ $('tombolKal').disabled=true;
+ $('kal').style.color='#4af'; $('kal').textContent='Memulai kalibrasi…';
+ fetch('/kalibrasi',{method:'POST'}).then(r=>r.text().then(t=>{
+  if(r.ok){kalTadi=1;}
+  else{$('kal').style.color='#f55';$('kal').textContent=t;$('tombolKal').disabled=false;}
+ })).catch(()=>{$('kal').textContent='Gagal';$('tombolKal').disabled=false;});
 }
 ambil();
 </script>
@@ -1005,12 +1384,14 @@ void webHalaman() {
 
 // Data untuk halaman web dalam format JSON.
 // "now" = nilai sensor TERBESAR sejak web terakhir membaca, jadi pukulan
-// singkat tetap terlihat di angka dan grafik.
+// singkat tetap terlihat di angka dan grafik. "asli" = nilai asli terbesar.
 void webData() {
   String j;
-  j.reserve(400);
+  j.reserve(700);
   j += F("{\"now\":");    j += puncakWeb;
   puncakWeb = nilaiSensor;              // mulai hitung puncak baru
+  j += F(",\"asli\":");   j += asliWeb;
+  asliWeb = (int)lroundf(nilaiAsli);
   j += F(",\"hit\":");    j += hasilTerakhir;
   j += F(",\"pct\":");    j += persenTerakhir;
   j += F(",\"best\":");   j += rekor;
@@ -1031,6 +1412,13 @@ void webData() {
   j += F(",\"br\":");     j += cfg.brightness;
   j += F(",\"vol\":");    j += cfg.volume;
   j += F(",\"musik\":");  j += cfg.musikIdle ? F("true") : F("false");
+  j += F(",\"potong\":"); j += String(cfg.potongDerau, 2);
+  j += F(",\"kali\":");   j += String(cfg.pengali, 4);
+  j += F(",\"halus\":");  j += cfg.penghalus;
+  j += F(",\"kal\":");    j += tahapKalibrasi;
+  j += F(",\"kalSisa\":"); j += sisaDetikKalibrasi();
+  j += F(",\"kalOk\":");  j += kalibrasiBerhasil ? F("true") : F("false");
+  j += F(",\"kalPesan\":\""); j += pesanKalibrasi; j += '"';
   j += '}';
   server.send(200, "application/json", j);
 }
@@ -1042,12 +1430,27 @@ void angkaDariWeb(const char* nama, int &tujuan) {
   if (teks.length() > 0) tujuan = teks.toInt();
 }
 
+// Ambil angka desimal dari form web (koma juga boleh, mis. "2,5").
+// Kolom kosong / bukan angka = nilai lama tidak diubah.
+void desimalDariWeb(const char* nama, float &tujuan) {
+  String teks = server.arg(nama);
+  teks.trim();
+  teks.replace(',', '.');
+  if (teks.length() == 0) return;
+  char* akhir;
+  float nilai = (float)strtod(teks.c_str(), &akhir);
+  if (akhir != teks.c_str()) tujuan = nilai;
+}
+
 // Simpan pengaturan yang dikirim dari halaman web.
 void webSimpan() {
   angkaDariWeb("bawah", cfg.batasBawah);
   angkaDariWeb("atas",  cfg.batasAtas);
   angkaDariWeb("br",    cfg.brightness);
   angkaDariWeb("vol",   cfg.volume);
+  desimalDariWeb("potong", cfg.potongDerau);
+  desimalDariWeb("kali",   cfg.pengali);
+  angkaDariWeb("halus",    cfg.penghalus);
   if (server.hasArg("musik")) cfg.musikIdle = server.arg("musik") == "1";
   rapikanPengaturan();
   terapkanPengaturan();
@@ -1059,6 +1462,16 @@ void webSimpan() {
 void webTare() {
   if (nolkanSensor()) server.send(200, "text/plain", "ok");
   else                server.send(500, "text/plain", "HX711 tidak terdeteksi");
+}
+
+// Mulai kalibrasi otomatis. Kemajuan & hasilnya dibaca lewat /data.
+void webKalibrasi() {
+  if (sedangTampil || tahapKalibrasi) {
+    server.send(409, "text/plain", "Alat sedang sibuk, coba lagi sebentar lagi");
+    return;
+  }
+  if (mulaiKalibrasi()) server.send(200, "text/plain", "ok");
+  else                  server.send(500, "text/plain", pesanKalibrasi);
 }
 
 // Hapus rekor dan riwayat pukulan.
@@ -1097,6 +1510,7 @@ void mulaiWifi() {
   server.on("/data",    HTTP_GET,  webData);
   server.on("/set",     HTTP_POST, webSimpan);
   server.on("/tare",    HTTP_POST, webTare);
+  server.on("/kalibrasi", HTTP_POST, webKalibrasi);
   server.on("/reset",   HTTP_POST, webResetRekor);
   server.on("/default", HTTP_POST, webDefault);
   server.onNotFound([]() { server.send(404, "text/plain", "Tidak ada"); });
@@ -1146,6 +1560,8 @@ void setup() {
   Serial.println("Jangan ada beban di landasan: sensor akan di-nol-kan");
 
   muatPengaturan();
+  Serial.print("Pengaturan: ");
+  cetakPengaturan();
 
   stripUtama.begin();
   stripKedua.begin();
@@ -1165,12 +1581,14 @@ void loop() {
   cekWifi();
   cekSensor();
 
-  if (adaPukulan()) {
+  if (tahapKalibrasi) {
+    jalankanKalibrasi();             // selama kalibrasi pukulan tidak dideteksi
+  } else if (adaPukulan()) {
     tampilkanHasil();
     return;
+  } else {
+    animasiMeteor();
   }
-
-  animasiMeteor();
   jagaMusikIdle();
   cekPerintahSerial();
   tampilMonitorSerial();

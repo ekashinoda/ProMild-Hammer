@@ -63,17 +63,20 @@ microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file b
 3. Saat tersambung pertama kali, strip kedua berkedip hijau 3 kali dan IP dicetak di Serial Monitor.
 4. Selama animasi hasil, web tetap dilayani (memakai `tunggu()` sebagai pengganti `delay()`).
 5. Pengaturan web disimpan di flash (EEPROM emulasi). Jika isi `struct Pengaturan` diubah, ganti juga `KODE_PENGATURAN` agar data lama diabaikan.
-6. **Semua pengaturan di web.** Batas bawah (pemicu pukulan) dan batas atas (nilai penuh) memakai satuan yang sama dengan nilai sensor yang tampil, jadi angka di web bisa langsung dipakai. Tidak ada lagi potensio, tombol, maupun faktor kalibrasi.
-7. **Nilai sensor di web:** setiap kali web membaca `/data` (0,7 detik), ESP mengirim nilai sensor **terbesar** sejak pembacaan sebelumnya (`now`), jadi pukulan singkat tetap terlihat di angka dan grafik. Halaman menyimpan 60 titik terakhir.
-8. Halaman web tidak memakai password. Siapa pun yang tersambung ke hotspot yang sama bisa membukanya.
+   Versi kalibrasi menambah 3 kolom **di akhir** struct (`potongDerau`, `pengali`, `penghalus`) dan memakai kode `0x504D4804`. Data berkode lama `0x504D4803` tetap dibaca: batas bawah, batas atas, kecerahan, volume, dan musik idle dipertahankan, sedangkan kolom kalibrasi diisi nilai awal.
+6. **Semua pengaturan di web.** Batas bawah (pemicu pukulan) dan batas atas (nilai penuh) memakai satuan yang sama dengan nilai sensor yang tampil, jadi angka di web bisa langsung dipakai. Tidak ada lagi potensio maupun tombol. **Kalibrasi** (potong derau, pengali, penghalus, dan tombol *Kalibrasi otomatis*) juga di web; cara memakainya ada di README (*Kalibrasi nilai sensor*).
+7. **Nilai sensor di web:** setiap kali web membaca `/data` (0,7 detik), ESP mengirim nilai sensor **terbesar** sejak pembacaan sebelumnya (`now`), jadi pukulan singkat tetap terlihat di angka dan grafik. Halaman menyimpan 60 titik terakhir. Nilai asli terbesar dikirim sebagai `asli`.
+8. **Kalibrasi otomatis lewat web:** `POST /kalibrasi` hanya memulai (jawaban langsung). Tahap, sisa detik, dan hasilnya dibaca halaman dari `/data` (`kal`, `kalSisa`, `kalOk`, `kalPesan`). Selama animasi hasil atau saat kalibrasi sedang berjalan, jawabannya `409` (sibuk); jika HX711 tidak mengirim data, `500` beserta pesannya.
+9. Halaman web tidak memakai password. Siapa pun yang tersambung ke hotspot yang sama bisa membukanya.
 
 ## Cara pakai (sama seperti asli)
 - Nyalakan alat tanpa beban di load cell; titik nol sensor diambil otomatis.
 - Saat menunggu, strip menampilkan animasi meteor.
 - Pukul: strip menyala penuh sesaat, lalu meteran naik sesuai kekuatan pukulan dan berkedip. Jika mencapai batas atas, kedua strip berkedip lebih lama.
 - **Suara:** musik idle saat menunggu → bunyi pukulan saat meteran naik → suara hasil (rendah/sedang/tinggi/penuh) saat berkedip.
-- **Web:** buka IP alat di browser HP untuk melihat nilai sensor dan hasil pukulan, serta mengatur batas bawah, batas atas, kecerahan, volume, dan musik idle. Cara menentukan batas ada di README (*Mengatur batas bawah & batas atas*).
-- **Serial Monitor (9600):** satu baris tiap 0,5 detik; `t` = nol-kan sensor, `s` = monitor hidup/mati.
+- **Web:** buka IP alat di browser HP untuk melihat nilai sensor dan hasil pukulan, serta mengatur batas bawah, batas atas, kalibrasi, kecerahan, volume, dan musik idle. Cara kalibrasi dan menentukan batas ada di README (*Kalibrasi nilai sensor*, *Mengatur batas bawah & batas atas*).
+- **Kalibrasi otomatis** (tombol di web atau `k`): strip utama biru 3 detik = jangan sentuh landasan, lalu hijau 5 detik = tekan / pukul sekuat-kuatnya. Strip kedua berkedip hijau (berhasil, tersimpan) atau merah (gagal, pengaturan tidak berubah).
+- **Serial Monitor (9600):** satu baris tiap 0,5 detik; `t` = nol-kan sensor, `s` = monitor hidup/mati, `k` = kalibrasi otomatis.
 
 ## Daftar perbaikan
 
@@ -97,11 +100,12 @@ microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file b
 | 16 | Load cell lepas membuat HX711 **saturasi** (mentah mentok 8388607/-8388608); tare menyamakannya sehingga nilai selalu 0 tanpa pesan apa pun | Saturasi dan bacaan membeku dideteksi → `SENSOR ERROR` dengan penjelasan di web dan Serial Monitor |
 | 17 | **Lampu tidak pernah terpicu** walau sensor bereaksi: perubahan mentah ± 900 ÷ faktor -7050 = 0,1, jauh di bawah ambang 15 | Faktor awal 10 (900 → 90), ambang awal 30. Pengaturan tersimpan di-reset sekali ke nilai awal baru (`KODE_PENGATURAN` diganti) *(sekarang `PEMBAGI_SENSOR` 10 dan batas bawah 30)* |
 | 18 | Tare setelah setiap pukulan: jika landasan masih bergetar/ditekan, titik nol jadi salah | Tidak tare setelah pukulan. Deteksi berdasarkan **perubahan dari garis dasar** yang mengikuti drift saat diam; ambang otomatis minimal 4 × derau; satu pukulan baru bisa memicu lagi setelah sensor tenang *(ambang otomatis dihapus di #19)* |
-| 19 | Terlalu banyak angka sensor (mentah, selisih, faktor kalibrasi, ambang efektif), dan ambang otomatis 4 × derau membuat pemicu sebenarnya bisa lebih tinggi dari angka di pengaturan, sehingga lampu sulit terpicu dan sulit diatur | **Satu nilai sensor** = \|bacaan − titik nol\| ÷ 10. Pukulan = nilai ≥ **batas bawah**, persis angka di web (tanpa ambang otomatis). Meteran dibanding **batas atas**. Potensio, tombol, mode setting, dan faktor kalibrasi dihapus; semua pengaturan di web. Pengaturan tersimpan di-reset sekali (`KODE_PENGATURAN` diganti) |
+| 19 | Terlalu banyak angka sensor (mentah, selisih, faktor kalibrasi, ambang efektif), dan ambang otomatis 4 × derau membuat pemicu sebenarnya bisa lebih tinggi dari angka di pengaturan, sehingga lampu sulit terpicu dan sulit diatur | **Satu nilai sensor** = \|bacaan − titik nol\| ÷ 10. Pukulan = nilai ≥ **batas bawah**, persis angka di web (tanpa ambang otomatis). Meteran dibanding **batas atas**. Potensio, tombol, mode setting, dan faktor kalibrasi dihapus; semua pengaturan di web. Pengaturan tersimpan di-reset sekali (`KODE_PENGATURAN` diganti) *(kalibrasi baru yang lebih sederhana ditambahkan di #24)* |
 | 20 | Setelah pukulan, jika titik nol bergeser, alat "buta" sampai 10 detik. Beban yang ditahan lama lalu dilepas bisa terhitung pukulan | Titik nol diambil ulang jika sensor tidak tenang dalam 3 detik. Titik nol lama diingat, jadi saat beban diangkat alat mengenalinya (bukan pukulan) |
 | 21 | Kabel DT lepas di tengah jalan: bacaan rusak pertama (0/-1) langsung terhitung pukulan bernilai sangat besar sebelum error terdeteksi | Bacaan 0/-1/saturasi tidak pernah dipakai untuk pukulan maupun titik nol. Saat sensor pulih, titik nol diambil ulang otomatis |
-| 22 | Setelah setiap animasi hasil muncul pesan palsu `HX711 TIDAK MENGIRIM DATA` (selama animasi sensor memang tidak dibaca) | Waktu data terakhir di-reset setelah animasi; batas "tidak ada data" 2 detik |
+| 22 | Setelah setiap animasi hasil muncul pesan palsu `HX711 TIDAK MENGIRIM DATA` (selama animasi sensor memang tidak dibaca). Di `Test_HX711` pesan palsu yang sama muncul setelah nol-kan | Waktu data terakhir di-reset setelah animasi; batas "tidak ada data" 2 detik. `Test_HX711` memperbarui waktu data saat nol-kan dan menunggu bacaan baru sebelum menampilkan nilai |
 | 23 | Musik idle yang diputar ulang mencetak `Suara: 1` setiap detik dan memenuhi Serial Monitor | Nama suara hanya dicetak jika berganti |
+| 24 | **Sinyal load cell kecil** (diam 10–20, ditekan paling tinggi 32): batas bawah 30 sulit dicapai, batas atas 300 tidak pernah tercapai, dan skala nilai sensor hanya bisa diubah lewat program (`PEMBAGI_SENSOR`) | **Kalibrasi di web:** nilai sensor = (nilai asli − potong derau) × pengali, ditambah penghalus (rata-rata N bacaan terakhir). Tombol **Kalibrasi otomatis** (3 dtk diam + 5 dtk tekan, juga `k` di Serial): titik nol diambil ulang dari rata-rata saat diam; potong derau = maks(5 × simpangan baku, 1,5 × simpangan terbesar) saat diam; pengali = batas atas ÷ (tekanan terbesar − potong derau); batas bawah = 10% batas atas; penghalus = yang terkecil (1–5) dengan tekanan ≥ 1,5 × potong derau, jika tidak ada dipilih yang paling jelas dan muncul peringatan *SINYAL LEMAH*. Web & Serial menampilkan nilai asli. Selama kalibrasi pukulan tidak dideteksi. Pengaturan lama tetap dipakai (struct diperpanjang, kode lama tetap dibaca) |
 
 ## Library yang dibutuhkan (Arduino IDE)
 - Board: **esp8266** → *NodeMCU 1.0 (ESP-12E Module)*
@@ -118,16 +122,16 @@ File dibagi menjadi 12 bagian berurutan. Setiap fungsi ditulis sebelum dipakai, 
 | Bagian | Isi | Yang biasa diubah |
 |---|---|---|
 | 1 | Pin hardware | Jika wiring berubah |
-| 2 | Pengaturan | **WiFi (SSID/password)**, nilai awal pengaturan web (batas bawah, batas atas, brightness, volume, musik idle), `PEMBAGI_SENSOR`, jumlah LED, tipe LED, kecepatan animasi, jumlah kedip, nomor file suara, batas persen |
+| 2 | Pengaturan | **WiFi (SSID/password)**, nilai awal pengaturan web (batas bawah, batas atas, brightness, volume, musik idle, potong derau, pengali, penghalus), `PEMBAGI_SENSOR`, lama tahap kalibrasi otomatis, jumlah LED, tipe LED, kecepatan animasi, jumlah kedip, nomor file suara, batas persen |
 | 3 | Objek & variabel global | – |
 | 4 | Fungsi bantu LED (`isiStrip`, `matikanSemua`, `Wheel`) | – |
 | 5 | Audio: `mulaiAudio()`, `namaSuara()`, `putarSuara()`, `audioSedangMain()`, `jagaMusikIdle()`, `suaraHasil()` | Aturan pemilihan suara hasil |
 | 6 | Animasi idle (`animasiMeteor`) dan efek cadangan (`efekPelangi`, `efekPelangiWipe`, `efekApi`) | Ganti animasi idle di `loop()` |
-| 7 | Pengaturan tersimpan (`muatPengaturan`, `simpanPengaturan`, `terapkanPengaturan`), `resetGame()` | – |
-| 8 | Sensor: `bacaSensor()` (satu nilai sensor + cek kabel), `nolkanSensor()`, `adaPukulan()`, `ambilNilaiPuncak()` | `PEMBAGI_SENSOR` dan waktu di Bagian 2 |
+| 7 | Pengaturan tersimpan (`muatPengaturan` termasuk membaca data versi lama, `rapikanPengaturan`, `simpanPengaturan`, `cetakPengaturan`, `terapkanPengaturan`), `resetGame()` | – |
+| 8 | Sensor: `bacaSensor()` (nilai asli → `kalibrasi()` → nilai sensor, + cek kabel), penghalus (`simpanKePenghalus`, `rataTerakhir`), `nolkanSensor()`, `adaPukulan()`, `ambilNilaiPuncak()`, kalibrasi otomatis (`mulaiKalibrasi`, `jalankanKalibrasi`, `akhirTahapDiam`, `selesaiKalibrasi`) | `PEMBAGI_SENSOR` dan waktu di Bagian 2 |
 | 9 | Tampilan hasil: `kilatanPutih()`, `meteranNaik()`, `kedipHasil()`, `tampilkanHasil()` | Urutan tampilan dan suara hasil |
-| 10 | Serial Monitor: `tampilMonitorSerial()` (baris data tiap 0,5 detik), perintah `s` / `t` | Format baris monitor |
-| 11 | WiFi & halaman web: `mulaiWifi()`, `cekWifi()`, handler `/`, `/data`, `/set`, `/tare`, `/reset`, `/default` | Tampilan halaman (`HALAMAN_WEB`) |
+| 10 | Serial Monitor: `tampilMonitorSerial()` (baris data tiap 0,5 detik), perintah `s` / `t` / `k` | Format baris monitor |
+| 11 | WiFi & halaman web: `mulaiWifi()`, `cekWifi()`, handler `/`, `/data`, `/set`, `/tare`, `/kalibrasi`, `/reset`, `/default` | Tampilan halaman (`HALAMAN_WEB`) |
 | 12 | `setup()` dan `loop()` | – |
 
-`loop()` hanya berisi alur utama: layani web → cek WiFi → cek sensor → jika ada pukulan, tampilkan hasil → jika tidak, animasi idle + jaga musik idle + perintah Serial + baris monitor.
+`loop()` hanya berisi alur utama: layani web → cek WiFi → cek sensor → jika sedang kalibrasi, jalankan kalibrasi (pukulan tidak dideteksi); jika ada pukulan, tampilkan hasil; jika tidak, animasi idle → jaga musik idle + perintah Serial + baris monitor.
