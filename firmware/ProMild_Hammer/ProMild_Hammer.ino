@@ -2,8 +2,12 @@
  * =====================================================================
  *  PROMILD HAMMER - Alat Uji Kekuatan Pukulan Palu
  * =====================================================================
- *  Board    : Wemos D1 mini (ESP8266)
- *             Arduino IDE -> Board: "LOLIN(WEMOS) D1 R2 & mini"
+ *  Board    : NodeMCU V3 (LoLin, ESP8266 ESP-12E, USB CH340G)
+ *             Arduino IDE -> Board: "NodeMCU 1.0 (ESP-12E Module)"
+ *             Label pin D0-D8 di NodeMCU = GPIO yang sama dengan D1 mini,
+ *             jadi wiring per pin tetap sama. Daya 5 V masuk ke pin VIN
+ *             (BUKAN ke pin VU). Tombol FLASH bawaan board = D3, jangan
+ *             ditekan saat alat berjalan.
  *  Library  : - HX711 (oleh Bogdan Necula / bogde)
  *             - Adafruit NeoPixel
  *             - DFRobotDFPlayerMini (oleh DFRobot)
@@ -54,8 +58,11 @@
 // =====================================================================
 //  BAGIAN 1 : PIN HARDWARE
 // =====================================================================
+//  Board: NodeMCU V3. Label D0..D8 di bawah sesuai tulisan di board.
 //  PENTING: D0 (GPIO16) TIDAK punya pull-up internal di ESP8266.
 //           Pasang resistor 10k dari D0 ke 3V3, tombol dari D0 ke GND.
+//  Pin bebas: D4 (GPIO2, LED biru bawaan board), RX/TX (USB Serial).
+//  Jangan pakai SD2/SD3/CMD/CLK/SD0/SD1 (terhubung ke flash).
 
 #define BUTTON_PIN         D0   // tombol mode setting
 #define POT_PIN            A0   // potensio pengatur skala

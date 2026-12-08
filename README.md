@@ -1,6 +1,6 @@
 # ProMild Hammer
 
-Alat uji kekuatan pukulan palu berbasis **Wemos D1 mini (ESP8266)**.
+Alat uji kekuatan pukulan palu berbasis **NodeMCU V3 (ESP8266, LoLin / CH340G)**.
 Load cell (HX711) membaca pukulan, dua strip LED WS2812B menampilkan hasilnya sebagai meteran, dan DFPlayer Mini memutar suara dari microSD.
 
 [![Compile firmware](https://github.com/ekashinoda/promild-hammer/actions/workflows/compile.yml/badge.svg)](https://github.com/ekashinoda/promild-hammer/actions/workflows/compile.yml)
@@ -31,10 +31,11 @@ ProMild-Hammer/
 ## Mulai cepat
 
 1. **Rakit hardware** sesuai [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md).
-   Wajib: resistor 10 kΩ dari D0 ke 3V3, dan kabel BUSY DFPlayer ke D7.
+   Wajib: resistor 10 kΩ dari D0 ke 3V3, kabel BUSY DFPlayer ke D7, dan daya 5 V masuk ke pin **VIN** (bukan VU).
 2. **Siapkan Arduino IDE:**
    - Board manager URL: `https://arduino.esp8266.com/stable/package_esp8266com_index.json`
-   - Board: **LOLIN(WEMOS) D1 R2 & mini**
+   - Board: **NodeMCU 1.0 (ESP-12E Module)**, Upload Speed 115200 (turunkan jika upload gagal)
+   - Driver USB: **CH340** (NodeMCU V3 LoLin) — pasang dulu jika port COM tidak muncul
    - Library: **HX711** (bogde), **Adafruit NeoPixel**, **DFRobotDFPlayerMini**
 3. **Upload** `firmware/ProMild_Hammer/ProMild_Hammer.ino`.
 4. **Isi microSD** sesuai [`sd-card/01/README.md`](sd-card/01/README.md).
@@ -48,7 +49,8 @@ ProMild-Hammer/
 | D1 | HX711 DOUT | | D6 | DFPlayer TX |
 | D2 | HX711 SCK | | D7 | DFPlayer BUSY |
 | D3 | Data strip LED kedua | | D8 | Data strip LED utama |
-| A0 | Potensio skala | | D4 | (kosong) |
+| A0 | Potensio skala | | D4 | (kosong, LED bawaan) |
+| VIN | Input 5 V dari PSU | | G | GND bersama |
 
 ## Pengaturan
 
