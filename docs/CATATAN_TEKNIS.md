@@ -117,7 +117,7 @@ File dibagi menjadi 12 bagian berurutan. Setiap fungsi ditulis sebelum dipakai, 
 | 7 | Potensio, pengaturan tersimpan (`muatPengaturan`, `simpanPengaturan`, `terapkanPengaturan`), `resetGame()`, mode setting, tombol | – |
 | 8 | Load cell: `adaPukulan()`, `ambilNilaiPuncak()` | – |
 | 9 | Tampilan hasil: `kilatanPutih()`, `meteranNaik()`, `kedipHasil()`, `tampilkanHasil()` | Urutan tampilan dan suara hasil |
-| 10 | Kalibrasi lewat Serial Monitor | – |
+| 10 | Serial Monitor: `tampilMonitorSerial()` (baris data tiap 0,5 detik), perintah `s` / `+` / `-` | Format baris monitor |
 | 11 | WiFi & halaman web: `mulaiWifi()`, `cekWifi()`, handler `/`, `/data`, `/set`, `/tare`, `/reset`, `/default` | Tampilan halaman (`HALAMAN_WEB`) |
 | 12 | `setup()` dan `loop()` | – |
 

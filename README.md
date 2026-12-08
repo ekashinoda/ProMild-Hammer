@@ -42,6 +42,24 @@ ProMild-Hammer/
 4. **Isi microSD** sesuai [`sd-card/01/README.md`](sd-card/01/README.md).
 5. **Kalibrasi:** ubah *Faktor kalibrasi* di halaman web lalu Simpan. Bisa juga lewat Serial Monitor 9600 (`+`/`a` atau `-`/`z`), lalu simpan nilainya lewat web.
 
+## Serial Monitor
+
+Buka Serial Monitor **9600**. Saat menunggu pukulan, setiap 0,5 detik tercetak satu baris:
+
+```
+[Suara 1 Musik idle | bunyi] [Potensio 612 -> skala 319] [Batas atas 400] [Sensor 4 | puncak 312]
+```
+
+| Bagian | Arti |
+|---|---|
+| Suara | Nomor + nama file terakhir yang diputar, dan apakah masih berbunyi |
+| Potensio | Nilai mentah 0–1023 → skala yang dipakai jika mode setting dijalankan |
+| Batas atas | Skala penuh yang sedang dipakai |
+| Sensor | Bacaan load cell sekarang, dan bacaan tertinggi sejak baris sebelumnya |
+
+Perintah (ketik lalu Enter): `s` = monitor hidup/mati, `+`/`a` = kalibrasi naik, `-`/`z` = kalibrasi turun.
+Jeda baris diatur di `JEDA_MONITOR_MS` (Bagian 2).
+
 ## Web lewat hotspot HP
 
 ![Tampilan web](docs/tampilan_web.png)

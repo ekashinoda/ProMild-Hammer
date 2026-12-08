@@ -22,7 +22,9 @@
  *       kedua strip berkedip lebih lama.
  *    4. Tombol = mode setting. Putar potensio selama 10 detik untuk
  *       mengatur nilai skala penuh (posisinya terlihat sebagai 1 LED).
- *    5. Kalibrasi via Serial Monitor (9600): '+'/'a' naik, '-'/'z' turun.
+ *    5. Serial Monitor (9600): baris data setiap 0,5 detik (suara, potensio,
+ *       batas atas, sensor). Ketik 's' untuk hidup/mati monitor,
+ *       '+'/'a' kalibrasi naik, '-'/'z' kalibrasi turun.
  *    6. Suara dari DFPlayer Mini (microSD): musik idle, bunyi pukulan,
  *       bunyi hasil (rendah/sedang/tinggi/penuh), bunyi mode setting.
  *    7. WEB: ESP tersambung ke hotspot HP (isi WIFI_SSID/WIFI_PASSWORD
@@ -47,7 +49,7 @@
  *    BAGIAN 7  : Potensio, pengaturan tersimpan, reset & mode setting
  *    BAGIAN 8  : Load cell (deteksi pukulan)
  *    BAGIAN 9  : Tampilan hasil pukulan
- *    BAGIAN 10 : Kalibrasi lewat Serial Monitor
+ *    BAGIAN 10 : Serial Monitor (monitor data & kalibrasi)
  *    BAGIAN 11 : WiFi & halaman web
  *    BAGIAN 12 : setup() dan loop()
  *
@@ -127,6 +129,10 @@ const int  JEDA_KEDIP_MS       = 100; // lama nyala / mati saat berkedip
 const int  JUMLAH_KEDIP_NORMAL = 10;  // jumlah kedip pukulan biasa
 const int  JUMLAH_KEDIP_MAX    = 30;  // jumlah kedip saat skala penuh
 
+// --- Monitor di Serial Monitor ---
+bool       monitorSerialAktif = true;       // tampilkan data berkala (ketik 's' untuk hidup/mati)
+const unsigned long JEDA_MONITOR_MS = 500; // jarak antar baris monitor
+
 // --- Audio (DFPlayer Mini) ---
 #define PAKAI_AUDIO        1       // 1 = pakai DFPlayer, 0 = tanpa suara
 const int  FOLDER_SUARA      = 1;   // folder "01" di SD card
@@ -179,6 +185,7 @@ bool tombolLama   = HIGH;   // status tombol sebelumnya (untuk deteksi tekan)
 const int     JUMLAH_RIWAYAT = 10;
 int           nilaiSekarang  = 0;        // bacaan load cell terbaru
 int           puncakSejakBaca = 0;       // bacaan terbesar sejak web terakhir membaca
+int           puncakSerial   = 0;        // bacaan terbesar sejak baris monitor Serial terakhir
 int           suaraTerakhir  = 0;        // nomor file suara terakhir diputar (0 = belum ada)
 int           hasilTerakhir  = 0;        // nilai pukulan terakhir
 int           persenTerakhir = 0;        // persen pukulan terakhir terhadap skala
@@ -526,6 +533,7 @@ void cekTombol() {
 void catatSensor(int nilai) {
   nilaiSekarang = nilai;
   if (nilai > puncakSejakBaca) puncakSejakBaca = nilai;
+  if (nilai > puncakSerial)    puncakSerial    = nilai;
 }
 
 // Pukulan hanya berlangsung sesaat, jadi bacaan pertama belum tentu
@@ -652,14 +660,58 @@ void tampilkanHasil() {
 
 
 // =====================================================================
-//  BAGIAN 10 : KALIBRASI LEWAT SERIAL MONITOR
+//  BAGIAN 10 : SERIAL MONITOR (MONITOR DATA & KALIBRASI)
 // =====================================================================
 
-// Ketik '+' atau 'a' untuk menaikkan, '-' atau 'z' untuk menurunkan.
+// Cetak satu baris data setiap JEDA_MONITOR_MS, contoh:
+// [Suara 1 Musik idle | bunyi] [Potensio 612 -> skala 319] [Batas atas 400] [Sensor 4 | puncak 312]
+// "puncak" = bacaan terbesar sejak baris sebelumnya, jadi pukulan singkat tetap terlihat.
+void tampilMonitorSerial() {
+  static unsigned long waktuAkhir = 0;
+  if (!monitorSerialAktif) return;
+  if (millis() - waktuAkhir < JEDA_MONITOR_MS) return;
+  waktuAkhir = millis();
+
+  Serial.print("[Suara ");
+#if PAKAI_AUDIO
+  if (suaraTerakhir) {
+    Serial.print(suaraTerakhir);
+    Serial.print(' ');
+    Serial.print(namaSuara(suaraTerakhir));
+  } else {
+    Serial.print('-');
+  }
+  Serial.print(audioSedangMain() ? " | bunyi" : " | diam");
+#else
+  Serial.print("mati");
+#endif
+  Serial.print("] [Potensio ");
+  Serial.print(analogRead(POT_PIN));
+  Serial.print(" -> skala ");
+  Serial.print(bacaPotensio());
+  Serial.print("] [Batas atas ");
+  Serial.print(cfg.skala);
+  Serial.print("] [Sensor ");
+  Serial.print(nilaiSekarang);
+  Serial.print(" | puncak ");
+  Serial.print(puncakSerial);
+  Serial.println("]");
+
+  puncakSerial = nilaiSekarang;          // mulai hitung puncak baru
+}
+
+// Perintah lewat Serial Monitor:
+//   '+' atau 'a' = kalibrasi naik, '-' atau 'z' = kalibrasi turun
+//   's'          = monitor data hidup / mati
 void cekKalibrasiSerial() {
   if (!Serial.available()) return;
 
   char huruf = Serial.read();
+  if (huruf == 's' || huruf == 'S') {
+    monitorSerialAktif = !monitorSerialAktif;
+    Serial.println(monitorSerialAktif ? "Monitor: HIDUP" : "Monitor: MATI (ketik 's' untuk hidupkan)");
+    return;
+  }
   if (huruf == '+' || huruf == 'a')      cfg.kalibrasi += 10;
   else if (huruf == '-' || huruf == 'z') cfg.kalibrasi -= 10;
   else return;
@@ -999,4 +1051,5 @@ void loop() {
   animasiMeteor();
   jagaMusikIdle();
   cekKalibrasiSerial();
+  tampilMonitorSerial();
 }
