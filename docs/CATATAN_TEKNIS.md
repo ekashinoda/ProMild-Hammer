@@ -3,11 +3,11 @@
 Alat uji kekuatan pukulan palu: load cell (HX711) membaca pukulan, lalu strip LED naik sesuai kekuatannya, disertai suara dari DFPlayer Mini (microSD).
 **Pin, komponen, dan alur kerja lama tetap sama.** Audio memakai pin yang sebelumnya kosong (D5, D6, D7).
 
-## Wiring (Wemos D1 mini / ESP8266)
+## Wiring (NodeMCU V3 / ESP8266)
 
 > Daftar komponen lengkap (BOM), koneksi per modul, jalur daya, dan daftar periksa ada di **`BOM_dan_Wiring.md`**.
 
-| Komponen | Pin D1 mini | Catatan |
+| Komponen | Pin NodeMCU | Catatan |
 |---|---|---|
 | HX711 DOUT | D1 (GPIO5) | |
 | HX711 SCK | D2 (GPIO4) | |
@@ -19,15 +19,19 @@ Alat uji kekuatan pukulan palu: load cell (HX711) membaca pukulan, lalu strip LE
 | DFPlayer RX | D5 (GPIO14) | Lewat resistor **1 kΩ** seri |
 | DFPlayer TX | D6 (GPIO12) | Lewat resistor 1 kΩ seri |
 | DFPlayer BUSY | D7 (GPIO13) | **Wajib** jika musik idle aktif (lihat catatan audio) |
-| DFPlayer VCC / GND | 5V / GND | Kapasitor 470–1000 µF di dekat VCC DFPlayer |
+| DFPlayer VCC / GND | Rel 5 V PSU / GND | Kapasitor 470–1000 µF di dekat VCC DFPlayer |
 | DFPlayer SPK_1 / SPK_2 | Speaker 4–8 Ω, maks. 3 W | **Jangan** sambungkan speaker ke GND. Untuk suara lebih keras: DAC_L/DAC_R → amplifier PAM8610 / TPA3116 |
 
 ### Catatan penting hardware
 1. **D0 (GPIO16) tidak punya pull-up internal.** Di ESP8266, `INPUT_PULLUP` tidak berfungsi pada D0. Tanpa resistor 10 kΩ ke 3V3, pin ini mengambang dan "tombol" bisa terbaca ditekan sendiri, sehingga alat masuk mode setting (10 detik) secara acak.
-2. **Daya LED.** 52 LED putih penuh bisa menarik ±3 A pada 5 V. Pakai adaptor 5 V minimal 3–4 A, GND adaptor disatukan dengan GND D1 mini, dan pasang kapasitor 1000 µF di input 5 V strip. Jika daya kurang, turunkan `BRIGHTNESS` di Bagian 2 (misalnya 150).
+2. **Daya LED.** 52 LED putih penuh bisa menarik ±3 A pada 5 V. Pakai adaptor 5 V minimal 3–4 A, GND adaptor disatukan dengan GND NodeMCU, dan pasang kapasitor 1000 µF di input 5 V strip. Jika daya kurang, turunkan `BRIGHTNESS` di Bagian 2 (misalnya 150).
 3. **Level data 3,3 V ke strip 5 V.** Biasanya tetap jalan, tetapi bila LED berkedip acak, pakai level shifter (74AHCT125) atau beri strip daya sekitar 4,5–4,7 V.
-4. **D3 dan D8 adalah pin boot.** Pada D1 mini kedua pin ini aman dipakai untuk data LED. Jangan beri pull-up/pull-down tambahan di D3 atau D8.
+4. **D3 dan D8 adalah pin boot.** Kedua pin ini aman dipakai untuk data LED. Jangan beri pull-up/pull-down tambahan di D3 atau D8.
 5. Jika warna LED tertukar (merah jadi hijau), ganti `TIPE_LED` dari `NEO_RGB` menjadi `NEO_GRB` (Bagian 2).
+6. **Daya NodeMCU V3 lewat pin VIN.** Sambungkan rel 5 V ke **VIN** (lewat dioda 1N5819, anoda di rel 5 V), bukan ke pin **VU**. Pin VU pada NodeMCU LoLin adalah keluaran 5 V dari USB. Dioda mencegah USB laptop ikut menyuplai strip LED dan DFPlayer saat upload/kalibrasi, sehingga USB dan PSU boleh tersambung bersamaan.
+7. **Tombol FLASH bawaan board tersambung ke D3** (strip LED kedua). Jangan ditekan saat alat berjalan atau saat dinyalakan (board akan masuk mode upload).
+8. **LED biru bawaan** ada di D4 (GPIO2). Pin ini sengaja tidak dipakai. Jangan pakai pin SD2/SD3/CMD/CLK/SD0/SD1 — semuanya terhubung ke chip flash.
+9. NodeMCU V3 (LoLin) memakai chip USB **CH340G**. Pasang driver CH340 jika port COM tidak muncul.
 
 ### Catatan audio (DFPlayer Mini)
 1. **Kabel BUSY (D7) wajib dipasang** jika `MUSIK_IDLE_AKTIF = true`. Tanpa kabel ini, program mengira tidak ada lagu yang diputar dan akan memulai ulang musik idle setiap detik.
@@ -80,7 +84,7 @@ microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file b
 | 11 | Variabel yang tidak dipakai (`containData[100]`, `mode`, `i`, `Dold`, `hi`, `ijo`, `cont`, `colors2`, `Status`, `Stop`) dan fungsi kembar (`blinking1/2/11/22`) | Dihapus atau digabung. Efek api dan pelangi tetap disimpan sebagai cadangan |
 
 ## Library yang dibutuhkan (Arduino IDE)
-- Board: **esp8266** → *LOLIN(WEMOS) D1 R2 & mini*
+- Board: **esp8266** → *NodeMCU 1.0 (ESP-12E Module)*
 - **HX711** oleh Bogdan Necula (bogde)
 - **Adafruit NeoPixel**
 - **DFRobotDFPlayerMini** oleh DFRobot
