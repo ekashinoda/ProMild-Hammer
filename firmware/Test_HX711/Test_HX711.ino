@@ -59,6 +59,7 @@ const unsigned long JEDA_TAMPIL_MS = 200; // jarak antar baris
 HX711 scale;
 float puncak = 0;
 bool  tampil = true;
+int   jumlahMacet = 0;   // bacaan mentah 0 / -1 berturut-turut
 
 
 // Tunggu HX711 siap maksimal 'ms'. true jika siap.
@@ -168,6 +169,9 @@ void loop() {
   // Baca secepat HX711 siap (10 atau 80 kali/detik) agar puncak pukulan tertangkap.
   if (scale.is_ready()) {
     mentah = scale.read();
+    // DT lepas -> pin mengambang -> "siap" palsu, mentah selalu 0 atau -1
+    if (mentah == 0 || mentah == -1) { if (jumlahMacet < 1000) jumlahMacet++; }
+    else jumlahMacet = 0;
     nilai  = (mentah - scale.get_offset()) / faktorKalibrasi;
     if (nilai > puncak) puncak = nilai;
     waktuSiapAkhir = millis();
@@ -189,5 +193,11 @@ void loop() {
   Serial.print(" | Puncak: ");
   Serial.print(puncak, 1);
   Serial.print(" | Faktor: ");
-  Serial.println(faktorKalibrasi, 1);
+  Serial.print(faktorKalibrasi, 1);
+  if (jumlahMacet >= 20) {
+    Serial.print("  <-- MENTAH MACET 0/-1: kabel DT lepas atau HX711 rusak");
+  } else if (nilai < -5) {
+    Serial.print("  <-- NEGATIF: tukar kabel A+/A- atau balik tanda faktor");
+  }
+  Serial.println();
 }

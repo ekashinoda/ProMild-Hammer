@@ -68,7 +68,7 @@ Jika muncul **"HX711 TIDAK TERDETEKSI"**, cek kabel DT, SCK, VCC, dan GND. Fakto
 Buka Serial Monitor **9600**. Saat menunggu pukulan, setiap 0,5 detik tercetak satu baris:
 
 ```
-[Suara 1 Musik idle | bunyi] [Potensio 612 -> skala 319] [Batas atas 400] [Sensor 4 | puncak 312]
+[Suara 1 Musik idle | bunyi] [Potensio 612 -> skala 319] [Batas atas 400] [Mentah 8423190] [Sensor 4 | puncak 312]
 ```
 
 | Bagian | Arti |
@@ -76,7 +76,8 @@ Buka Serial Monitor **9600**. Saat menunggu pukulan, setiap 0,5 detik tercetak s
 | Suara | Nomor + nama file terakhir yang diputar, dan apakah masih berbunyi |
 | Potensio | Nilai mentah 0–1023 → skala yang dipakai jika mode setting dijalankan |
 | Batas atas | Skala penuh yang sedang dipakai |
-| Sensor | Bacaan load cell sekarang, dan bacaan tertinggi sejak baris sebelumnya |
+| Mentah | Angka asli HX711. Jika HX711 bermasalah tertulis `SENSOR ERROR` |
+| Sensor | Bacaan load cell sekarang dan bacaan tertinggi sejak baris sebelumnya (selalu positif, arah kabel A+/A- tidak berpengaruh) |
 
 Perintah (ketik lalu Enter): `s` = monitor hidup/mati, `+`/`a` = kalibrasi naik, `-`/`z` = kalibrasi turun.
 Jeda baris diatur di `JEDA_MONITOR_MS` (Bagian 2).
