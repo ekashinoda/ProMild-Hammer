@@ -64,17 +64,18 @@ microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file b
 4. Selama animasi hasil, web tetap dilayani (memakai `tunggu()` sebagai pengganti `delay()`).
 5. Pengaturan web disimpan di flash (EEPROM emulasi). Jika isi `struct Pengaturan` diubah, ganti juga `KODE_PENGATURAN` agar data lama diabaikan.
    Versi kalibrasi menambah 3 kolom **di akhir** struct (`potongDerau`, `pengali`, `penghalus`) dan memakai kode `0x504D4804`. Data berkode lama `0x504D4803` tetap dibaca: batas bawah, batas atas, kecerahan, volume, dan musik idle dipertahankan, sedangkan kolom kalibrasi diisi nilai awal.
-6. **Semua pengaturan di web.** Batas bawah (pemicu pukulan) dan batas atas (nilai penuh) memakai satuan yang sama dengan nilai sensor yang tampil, jadi angka di web bisa langsung dipakai. Tidak ada lagi potensio maupun tombol. **Kalibrasi** (potong derau, pengali, penghalus, dan tombol *Kalibrasi otomatis*) juga di web; cara memakainya ada di README (*Kalibrasi nilai sensor*).
+   Versi kecepatan animasi menambah 2 kolom lagi di akhir (`kecepatanIdle`, `kecepatanPukul`) dan memakai kode `0x504D4805`. Data berkode `0x504D4804` (kalibrasi tetap dipakai) dan `0x504D4803` tetap dibaca; kolom yang belum ada diisi nilai awal.
+6. **Semua pengaturan di web.** Batas bawah (pemicu pukulan) dan batas atas (nilai penuh) memakai satuan yang sama dengan nilai sensor yang tampil, jadi angka di web bisa langsung dipakai. Tidak ada lagi potensio maupun tombol. **Kalibrasi** (potong derau, pengali, penghalus, dan tombol *Kalibrasi otomatis*) juga di web; cara memakainya ada di README (*Kalibrasi nilai sensor*). Begitu juga **kecepatan animasi** menunggu dan pukulan (README, *Kecepatan animasi LED*).
 7. **Nilai sensor di web:** setiap kali web membaca `/data` (0,7 detik), ESP mengirim nilai sensor **terbesar** sejak pembacaan sebelumnya (`now`), jadi pukulan singkat tetap terlihat di angka dan grafik. Halaman menyimpan 60 titik terakhir. Nilai asli terbesar dikirim sebagai `asli`.
 8. **Kalibrasi otomatis lewat web:** `POST /kalibrasi` hanya memulai (jawaban langsung). Tahap, sisa detik, dan hasilnya dibaca halaman dari `/data` (`kal`, `kalSisa`, `kalOk`, `kalPesan`). Selama animasi hasil atau saat kalibrasi sedang berjalan, jawabannya `409` (sibuk); jika HX711 tidak mengirim data, `500` beserta pesannya.
 9. Halaman web tidak memakai password. Siapa pun yang tersambung ke hotspot yang sama bisa membukanya.
 
 ## Cara pakai (sama seperti asli)
 - Nyalakan alat tanpa beban di load cell; titik nol sensor diambil otomatis.
-- Saat menunggu, strip menampilkan animasi meteor.
+- Saat menunggu, strip menampilkan animasi meteor (kecepatannya diatur di web).
 - Pukul: strip menyala penuh sesaat, lalu meteran naik sesuai kekuatan pukulan dan berkedip. Jika mencapai batas atas, kedua strip berkedip lebih lama.
 - **Suara:** musik idle saat menunggu → bunyi pukulan saat meteran naik → suara hasil (rendah/sedang/tinggi/penuh) saat berkedip.
-- **Web:** buka IP alat di browser HP untuk melihat nilai sensor dan hasil pukulan, serta mengatur batas bawah, batas atas, kalibrasi, kecerahan, volume, dan musik idle. Cara kalibrasi dan menentukan batas ada di README (*Kalibrasi nilai sensor*, *Mengatur batas bawah & batas atas*).
+- **Web:** buka IP alat di browser HP untuk melihat nilai sensor dan hasil pukulan, serta mengatur batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, dan musik idle. Cara kalibrasi dan menentukan batas ada di README (*Kalibrasi nilai sensor*, *Mengatur batas bawah & batas atas*).
 - **Kalibrasi otomatis** (tombol di web atau `k`): strip utama biru 3 detik = jangan sentuh landasan, lalu hijau 5 detik = tekan / pukul sekuat-kuatnya. Strip kedua berkedip hijau (berhasil, tersimpan) atau merah (gagal, pengaturan tidak berubah).
 - **Serial Monitor (9600):** satu baris tiap 0,5 detik; `t` = nol-kan sensor, `s` = monitor hidup/mati, `k` = kalibrasi otomatis.
 
@@ -106,6 +107,7 @@ microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file b
 | 22 | Setelah setiap animasi hasil muncul pesan palsu `HX711 TIDAK MENGIRIM DATA` (selama animasi sensor memang tidak dibaca). Di `Test_HX711` pesan palsu yang sama muncul setelah nol-kan | Waktu data terakhir di-reset setelah animasi; batas "tidak ada data" 2 detik. `Test_HX711` memperbarui waktu data saat nol-kan dan menunggu bacaan baru sebelum menampilkan nilai |
 | 23 | Musik idle yang diputar ulang mencetak `Suara: 1` setiap detik dan memenuhi Serial Monitor | Nama suara hanya dicetak jika berganti |
 | 24 | **Sinyal load cell kecil** (diam 10–20, ditekan paling tinggi 32): batas bawah 30 sulit dicapai, batas atas 300 tidak pernah tercapai, dan skala nilai sensor hanya bisa diubah lewat program (`PEMBAGI_SENSOR`) | **Kalibrasi di web:** nilai sensor = (nilai asli − potong derau) × pengali, ditambah penghalus (rata-rata N bacaan terakhir). Tombol **Kalibrasi otomatis** (3 dtk diam + 5 dtk tekan, juga `k` di Serial): titik nol diambil ulang dari rata-rata saat diam; potong derau = maks(5 × simpangan baku, 1,5 × simpangan terbesar) saat diam; pengali = batas atas ÷ (tekanan terbesar − potong derau); batas bawah = 10% batas atas; penghalus = yang terkecil (1–5) dengan tekanan ≥ 1,5 × potong derau, jika tidak ada dipilih yang paling jelas dan muncul peringatan *SINYAL LEMAH*. Web & Serial menampilkan nilai asli. Selama kalibrasi pukulan tidak dideteksi. Pengaturan lama tetap dipakai (struct diperpanjang, kode lama tetap dibaca) |
+| 25 | Kecepatan animasi meteor dan animasi pukulan hanya bisa diubah di program (Bagian 2), jadi harus upload ulang | **Dua slider di web** (25–400%, 100% = sama seperti sebelumnya): *Kecepatan animasi LED (menunggu)* untuk meteor, *Kecepatan animasi pukulan* untuk kilatan putih, meteran naik, dan kedip (jumlah kedip tetap). Jeda sebenarnya = jeda dasar × 100 ÷ kecepatan (`jedaAnimasi()`). Kilatan putih kini memakai `tunggu()`, jadi web tetap dilayani. Pengaturan lama tetap dipakai (struct diperpanjang, kode `0x504D4805`) |
 
 ## Library yang dibutuhkan (Arduino IDE)
 - Board: **esp8266** → *NodeMCU 1.0 (ESP-12E Module)*
@@ -122,9 +124,9 @@ File dibagi menjadi 12 bagian berurutan. Setiap fungsi ditulis sebelum dipakai, 
 | Bagian | Isi | Yang biasa diubah |
 |---|---|---|
 | 1 | Pin hardware | Jika wiring berubah |
-| 2 | Pengaturan | **WiFi (SSID/password)**, nilai awal pengaturan web (batas bawah, batas atas, brightness, volume, musik idle, potong derau, pengali, penghalus), `PEMBAGI_SENSOR`, lama tahap kalibrasi otomatis, jumlah LED, tipe LED, kecepatan animasi, jumlah kedip, nomor file suara, batas persen |
+| 2 | Pengaturan | **WiFi (SSID/password)**, nilai awal pengaturan web (batas bawah, batas atas, brightness, volume, musik idle, potong derau, pengali, penghalus, kecepatan animasi menunggu & pukulan), `PEMBAGI_SENSOR`, lama tahap kalibrasi otomatis, jumlah LED, tipe LED, jeda dasar animasi (pada kecepatan 100%), jumlah kedip, nomor file suara, batas persen |
 | 3 | Objek & variabel global | – |
-| 4 | Fungsi bantu LED (`isiStrip`, `matikanSemua`, `Wheel`) | – |
+| 4 | Fungsi bantu LED (`isiStrip`, `matikanSemua`, `Wheel`), `tunggu()` (pengganti `delay()` yang tetap melayani web), `jedaAnimasi()` (jeda × 100 ÷ kecepatan) | – |
 | 5 | Audio: `mulaiAudio()`, `namaSuara()`, `putarSuara()`, `audioSedangMain()`, `jagaMusikIdle()`, `suaraHasil()` | Aturan pemilihan suara hasil |
 | 6 | Animasi idle (`animasiMeteor`) dan efek cadangan (`efekPelangi`, `efekPelangiWipe`, `efekApi`) | Ganti animasi idle di `loop()` |
 | 7 | Pengaturan tersimpan (`muatPengaturan` termasuk membaca data versi lama, `rapikanPengaturan`, `simpanPengaturan`, `cetakPengaturan`, `terapkanPengaturan`), `resetGame()` | – |

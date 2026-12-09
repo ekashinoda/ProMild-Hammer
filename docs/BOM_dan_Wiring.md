@@ -182,7 +182,7 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
 | DAC_L (pin 5) | Input L | |
 | GND | Input GND | |
 
-> Tombol setting dan potensiometer **tidak dipakai lagi**. Batas bawah, batas atas, kecerahan, volume, dan musik idle diatur dari halaman web. Jika masih terpasang dari rakitan lama (termasuk resistor 10 kΩ di D0), boleh dilepas.
+> Tombol setting dan potensiometer **tidak dipakai lagi**. Batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, dan musik idle diatur dari halaman web. Jika masih terpasang dari rakitan lama (termasuk resistor 10 kΩ di D0), boleh dilepas.
 
 ---
 

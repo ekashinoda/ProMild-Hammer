@@ -13,8 +13,9 @@ Load cell (HX711) membaca pukulan, dua strip LED WS2812B menampilkan hasilnya se
 - Meteran LED naik sesuai kekuatan pukulan dibanding **batas atas**, lalu berkedip
 - **Nilai penuh:** kedua strip berkedip lebih lama
 - Animasi meteor saat menunggu pukulan
+- **Kecepatan animasi** meteor dan animasi pukulan diatur di web (25–400%, 100% = normal)
 - **Suara:** musik idle, bunyi pukulan, suara hasil rendah/sedang/tinggi/penuh
-- **Semua pengaturan lewat web (hotspot HP):** batas bawah, batas atas, kalibrasi, kecerahan, volume, musik idle. Tanpa potensio dan tanpa tombol
+- **Semua pengaturan lewat web (hotspot HP):** batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, musik idle. Tanpa potensio dan tanpa tombol
 
 ## Struktur repository
 
@@ -61,7 +62,7 @@ nilai sensor = (nilai asli − potong derau) × pengali     ← minimal 0
 | **Penghalus** | Rata-rata beberapa bacaan terakhir (1 = mati). Nilai saat diam jadi lebih tenang, tetapi pukulan yang sangat singkat terbaca sedikit lebih kecil | 1 |
 
 Web menampilkan keduanya: **Nilai sensor** (angka besar) dan **nilai asli** (di bawahnya). Dengan nilai awal (potong derau 0, pengali 1), nilai sensor = nilai asli, sama seperti sebelum ada kalibrasi.
-Setelah upload versi ini, pengaturan lama (batas bawah, batas atas, kecerahan, volume, musik idle) tetap dipakai; kalibrasi mulai dari nilai awal.
+Pengaturan yang sudah tersimpan tetap dipakai setelah upload versi baru. Pengaturan yang belum ada di versi sebelumnya (kalibrasi, kecepatan animasi) diisi nilai awal.
 
 ### Kalibrasi otomatis (disarankan)
 
@@ -120,6 +121,28 @@ Kalibrasi otomatis mengisi batas bawah sendiri (10% batas atas). Batas atas tida
 5. Bacaan rusak (kabel lepas) tidak pernah dihitung sebagai pukulan; yang muncul adalah `SENSOR ERROR` beserta penjelasannya.
 
 Selama animasi hasil berjalan, pukulan baru belum dibaca (sama seperti program asli).
+
+## Kecepatan animasi LED
+
+Di web, bagian **Lampu & suara**, ada dua slider. Rentangnya 25–400%; 100% = kecepatan bawaan, 200% = dua kali lebih cepat, 50% = dua kali lebih lambat. Tekan **Simpan**, dan perubahan langsung terlihat.
+
+| Slider | Yang diatur |
+|---|---|
+| **Kecepatan animasi LED (menunggu)** | Animasi meteor saat menunggu pukulan. Pada 100% meteor maju 1 LED setiap 30 ms (satu putaran ± 0,8 detik) |
+| **Kecepatan animasi pukulan** | Kilatan putih, meteran naik, dan kedip hasil. Jumlah kedip tetap; yang berubah hanya jedanya |
+
+Lama animasi pukulan sampai alat siap dipukul lagi:
+
+| Kecepatan | Hasil setengah batas atas | Nilai penuh |
+|---|---|---|
+| 25% | ± 11 detik | ± 47 detik |
+| 50% | ± 5,5 detik | ± 23 detik |
+| **100% (bawaan)** | **± 2,7 detik** | **± 12 detik** |
+| 200% | ± 1,4 detik | ± 6 detik |
+| 400% | ± 0,7 detik | ± 3 detik |
+
+Selama animasi pukulan, pukulan baru belum dibaca. Jadi makin cepat animasinya, makin cepat pula alat siap untuk pukulan berikutnya.
+File suara tidak ikut dipercepat atau diperlambat. Suara hasil tetap diputar saat meteran sampai di puncak. Pada kecepatan tinggi, bunyi pukulan bisa terpotong lebih awal. Pada kecepatan rendah, bisa ada jeda sunyi sebelum suara hasil.
 
 ## Tes sensor HX711 + load cell
 
@@ -190,7 +213,7 @@ Isi halaman (diperbarui otomatis setiap 0,7 detik):
 - **Pukulan terakhir:** nilai pukulan dan bar persen terhadap batas atas.
 - **Nilai sensor:** satu angka langsung (merah jika ≥ batas bawah, artinya memicu pukulan), **nilai asli** (sebelum kalibrasi), dan **grafik** ± 40 detik terakhir dengan garis batas bawah (biru) dan batas atas (merah). Jika sensor bermasalah, muncul `SENSOR ERROR` beserta penjelasannya.
 - **Rekor, jumlah pukulan, status, suara yang diputar**, dan 10 pukulan terakhir.
-- **Pengaturan:** batas bawah, batas atas, **kalibrasi** (tombol *Kalibrasi otomatis*, potong derau, pengali, penghalus), kecerahan LED, volume, musik idle. Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
+- **Pengaturan:** batas bawah, batas atas, **kalibrasi** (tombol *Kalibrasi otomatis*, potong derau, pengali, penghalus), kecerahan LED, **kecepatan animasi** (menunggu dan pukulan, lihat [Kecepatan animasi LED](#kecepatan-animasi-led)), volume, musik idle. Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
 - Tombol **Nol-kan sensor**, **Hapus rekor**, dan **Default** (kembali ke nilai awal Bagian 2).
 
 Alat tetap jalan normal walau hotspot mati atau belum tersambung. Tanpa WiFi sama sekali: ubah `PAKAI_WIFI` menjadi `0`; pengaturan lalu hanya bisa diubah lewat nilai awal di Bagian 2 (ganti juga `KODE_PENGATURAN` agar nilai lama di flash diabaikan). Kalibrasi otomatis tetap bisa lewat `k` di Serial Monitor.
@@ -208,10 +231,10 @@ Alat tetap jalan normal walau hotspot mati atau belum tersambung. Tanpa WiFi sam
 
 ## Pengaturan
 
-Pengaturan sehari-hari (batas bawah, batas atas, kalibrasi, kecerahan, volume, musik idle) diubah **lewat web**. Angka lain ada di **Bagian 2** program, di antaranya:
+Pengaturan sehari-hari (batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, musik idle) diubah **lewat web**. Angka lain ada di **Bagian 2** program, di antaranya:
 - `WIFI_SSID`, `WIFI_PASSWORD`, `PAKAI_WIFI` (`0` = tanpa web),
 - nilai awal pengaturan web (dipakai saat pertama kali menyala atau setelah *Default*),
 - `PEMBAGI_SENSOR`: satuan nilai asli (bawaan 10, artinya perubahan bacaan 900 → nilai 90),
 - lama tahap kalibrasi otomatis (`KALIBRASI_DIAM_MS`, `KALIBRASI_TEKAN_MS`) dan penghalus terbesar (`MAKS_PENGHALUS`, `MAKS_PENGHALUS_OTOMATIS`),
-- jumlah dan tipe LED, kecepatan animasi, jumlah kedip,
+- jumlah dan tipe LED, jeda dasar animasi pada kecepatan 100% (`KECEPATAN_METEOR_MS`, `KECEPATAN_WIPE_MS`, `JEDA_KEDIP_MS`), batas slider kecepatan (`KECEPATAN_MIN`, `KECEPATAN_MAKS`), jumlah kedip,
 - nomor file suara, batas persen hasil, `PAKAI_AUDIO` (`0` = tanpa DFPlayer).
