@@ -17,6 +17,7 @@
  *  CARA KERJA
  *    1. Saat menyala, titik nol sensor diambil. Jangan ada beban.
  *    2. Saat menunggu, strip utama menampilkan animasi meteor.
+ *       Kecepatan animasi meteor dan animasi pukulan diatur di web.
  *    3. Nilai sensor = seberapa jauh bacaan load cell berubah dari titik
  *       nol, lalu dikalibrasi:
  *          nilai asli   = |bacaan - titik nol| / 10
@@ -31,8 +32,9 @@
  *       ESP tersambung ke hotspot HP (isi WIFI_SSID/WIFI_PASSWORD di
  *       Bagian 2). Buka http://<IP ESP> di browser HP: nilai sensor
  *       langsung + grafik, hasil pukulan, dan pengaturan batas bawah,
- *       batas atas, kalibrasi, kecerahan, volume, musik idle. Pengaturan
- *       disimpan di memori flash (tetap ada setelah alat dimatikan).
+ *       batas atas, kalibrasi, kecerahan, kecepatan animasi, volume,
+ *       musik idle. Pengaturan disimpan di memori flash (tetap ada
+ *       setelah alat dimatikan).
  *    6. Serial Monitor (9600): satu baris setiap 0,5 detik berisi nilai
  *       sensor, nilai asli, batas bawah, batas atas, status, dan suara.
  *       Ketik 's' untuk hidup/mati monitor, 't' untuk nol-kan sensor,
@@ -122,6 +124,8 @@ const bool  MUSIK_IDLE_AWAL  = true;   // putar musik idle berulang saat menungg
 const float POTONG_DERAU_AWAL = 0;     // kalibrasi: nilai asli sampai angka ini dianggap 0
 const float PENGALI_AWAL      = 1;     // kalibrasi: pembesar nilai sensor (1 = tidak diubah)
 const int   PENGHALUS_AWAL    = 1;     // kalibrasi: rata-rata N bacaan terakhir (1 = mati)
+const int   KECEPATAN_IDLE_AWAL  = 100; // kecepatan animasi meteor saat menunggu, % (100 = normal)
+const int   KECEPATAN_PUKUL_AWAL = 100; // kecepatan animasi saat pukulan, % (kilatan, meteran naik, kedip)
 
 // --- Kalibrasi otomatis (tombol di web / ketik 'k') ---
 const unsigned long KALIBRASI_DIAM_MS  = 3000; // tahap 1: landasan jangan disentuh (ukur derau)
@@ -138,12 +142,19 @@ const unsigned long JENDELA_PUNCAK_MS = 250;  // lama mencari nilai puncak pukul
 const float LAJU_TITIK_NOL = 0.02;            // seberapa cepat titik nol mengikuti drift saat diam
 const unsigned long LAMA_TERTAHAN_MS = 3000;  // tidak tenang > 3 dtk setelah pukulan -> titik nol diulang
 
-// --- Waktu animasi ---
-const int  KECEPATAN_METEOR_MS = 30;  // makin besar makin lambat
+// --- Waktu animasi (pada kecepatan 100%) ---
+// Semua jeda di bawah dibagi kecepatan animasi dari web:
+//   jeda sebenarnya = jeda x 100 / kecepatan (%)
+//   200% = 2x lebih cepat (jeda setengahnya), 50% = 2x lebih lambat.
+// Kecepatan animasi idle  -> KECEPATAN_METEOR_MS
+// Kecepatan animasi pukulan -> KECEPATAN_WIPE_MS, jeda meteran naik, JEDA_KEDIP_MS
+const int  KECEPATAN_METEOR_MS = 30;  // jeda tiap langkah meteor (makin besar makin lambat)
 const int  KECEPATAN_WIPE_MS   = 7;   // kilatan putih sebelum meteran naik
 const int  JEDA_KEDIP_MS       = 100; // lama nyala / mati saat berkedip
 const int  JUMLAH_KEDIP_NORMAL = 10;  // jumlah kedip pukulan biasa
 const int  JUMLAH_KEDIP_MAX    = 30;  // jumlah kedip saat nilai penuh
+const int  KECEPATAN_MIN       = 25;  // batas kecepatan animasi yang boleh diisi di web (%)
+const int  KECEPATAN_MAKS      = 400;
 
 // --- Monitor di Serial Monitor ---
 bool       monitorSerialAktif = true;       // tampilkan data berkala (ketik 's' untuk hidup/mati)
@@ -193,9 +204,14 @@ struct Pengaturan {
   float    potongDerau; // nilai asli sampai angka ini dianggap 0
   float    pengali;     // nilai sensor = (nilai asli - potongDerau) x pengali
   int      penghalus;   // rata-rata N bacaan terakhir (1 = mati)
+  // Kecepatan animasi (%), juga ditambahkan di AKHIR struct.
+  int      kecepatanIdle;  // animasi meteor saat menunggu
+  int      kecepatanPukul; // animasi saat pukulan
 };
-const uint32_t KODE_PENGATURAN      = 0x504D4804;   // ganti jika isi struct / nilai awal diubah
-const uint32_t KODE_PENGATURAN_LAMA = 0x504D4803;   // versi tanpa kalibrasi (batas dll. tetap dipakai)
+const uint32_t KODE_PENGATURAN      = 0x504D4805;   // ganti jika isi struct / nilai awal diubah
+// Kode versi sebelumnya: isinya tetap dipakai, kolom yang belum ada diisi nilai awal.
+const uint32_t KODE_TANPA_KECEPATAN = 0x504D4804;   // sudah ada kalibrasi, belum ada kecepatan animasi
+const uint32_t KODE_TANPA_KALIBRASI = 0x504D4803;   // belum ada kalibrasi & kecepatan animasi
 Pengaturan cfg;
 
 // Sensor
@@ -296,6 +312,13 @@ void tunggu(unsigned long ms) {
   } while (millis() - mulai < ms);
 }
 
+// Jeda animasi sesuai kecepatan (%) dari web: 100 = jeda asli,
+// 200 = setengahnya (2x lebih cepat), 50 = dua kalinya (2x lebih lambat).
+unsigned long jedaAnimasi(unsigned long ms, int kecepatan) {
+  if (kecepatan <= 0) return ms;
+  return (ms * 100 + kecepatan / 2) / kecepatan;   // dibulatkan
+}
+
 // Roda warna 0-255 (dipakai efek pelangi).
 uint32_t Wheel(byte pos) {
   pos = 255 - pos;
@@ -390,10 +413,11 @@ int suaraHasil(int persen, bool skalaPenuh) {
 // =====================================================================
 
 // Animasi meteor saat menunggu pukulan.
-// Tidak memblok: hanya maju satu langkah setiap KECEPATAN_METEOR_MS,
-// jadi load cell dan web tetap terlayani terus.
+// Tidak memblok: hanya maju satu langkah setiap KECEPATAN_METEOR_MS
+// (disesuaikan kecepatan animasi idle), jadi load cell dan web tetap
+// terlayani terus.
 void animasiMeteor() {
-  if (millis() - waktuMeteorAkhir < (unsigned long)KECEPATAN_METEOR_MS) return;
+  if (millis() - waktuMeteorAkhir < jedaAnimasi(KECEPATAN_METEOR_MS, cfg.kecepatanIdle)) return;
   waktuMeteorAkhir = millis();
 
   posisiMeteor = (posisiMeteor + 1) % JUMLAH_LED;
@@ -489,6 +513,8 @@ void pengaturanDefault() {
   cfg.potongDerau = POTONG_DERAU_AWAL;
   cfg.pengali     = PENGALI_AWAL;
   cfg.penghalus   = PENGHALUS_AWAL;
+  cfg.kecepatanIdle  = KECEPATAN_IDLE_AWAL;
+  cfg.kecepatanPukul = KECEPATAN_PUKUL_AWAL;
 }
 
 // Jaga agar semua nilai masuk akal. Batas atas selalu di atas batas
@@ -503,20 +529,28 @@ void rapikanPengaturan() {
   cfg.potongDerau = constrain(cfg.potongDerau, 0.0f, 100000.0f);
   cfg.pengali     = constrain(cfg.pengali, 0.001f, 1000.0f);
   cfg.penghalus   = constrain(cfg.penghalus, 1, MAKS_PENGHALUS);
+  cfg.kecepatanIdle  = constrain(cfg.kecepatanIdle,  KECEPATAN_MIN, KECEPATAN_MAKS);
+  cfg.kecepatanPukul = constrain(cfg.kecepatanPukul, KECEPATAN_MIN, KECEPATAN_MAKS);
 }
 
 // Baca pengaturan dari flash. Jika belum pernah disimpan, pakai nilai awal.
 void muatPengaturan() {
   EEPROM.begin(sizeof(Pengaturan));
   EEPROM.get(0, cfg);
-  if (cfg.kode == KODE_PENGATURAN_LAMA) {
-    // Disimpan versi sebelum ada kalibrasi: batas, kecerahan, volume, dan
-    // musik tetap dipakai, kalibrasi diisi nilai awal.
-    Serial.println("Pengaturan lama dipakai, kalibrasi = nilai awal");
-    cfg.kode        = KODE_PENGATURAN;
-    cfg.potongDerau = POTONG_DERAU_AWAL;
-    cfg.pengali     = PENGALI_AWAL;
-    cfg.penghalus   = PENGHALUS_AWAL;
+  if (cfg.kode == KODE_TANPA_KALIBRASI || cfg.kode == KODE_TANPA_KECEPATAN) {
+    // Disimpan versi sebelumnya: isi yang sudah ada tetap dipakai,
+    // kolom yang belum ada di versi itu diisi nilai awal.
+    if (cfg.kode == KODE_TANPA_KALIBRASI) {
+      Serial.println("Pengaturan lama dipakai, kalibrasi & kecepatan animasi = nilai awal");
+      cfg.potongDerau = POTONG_DERAU_AWAL;
+      cfg.pengali     = PENGALI_AWAL;
+      cfg.penghalus   = PENGHALUS_AWAL;
+    } else {
+      Serial.println("Pengaturan lama dipakai, kecepatan animasi = nilai awal");
+    }
+    cfg.kecepatanIdle  = KECEPATAN_IDLE_AWAL;
+    cfg.kecepatanPukul = KECEPATAN_PUKUL_AWAL;
+    cfg.kode = KODE_PENGATURAN;
   } else if (cfg.kode != KODE_PENGATURAN) {
     Serial.println("Pengaturan: pakai nilai awal");
     pengaturanDefault();
@@ -524,7 +558,7 @@ void muatPengaturan() {
   rapikanPengaturan();
 }
 
-// Cetak pengaturan sensor ke Serial Monitor (satu baris).
+// Cetak pengaturan sensor & animasi ke Serial Monitor (satu baris).
 void cetakPengaturan() {
   Serial.print("batas bawah ");
   Serial.print(cfg.batasBawah);
@@ -535,7 +569,12 @@ void cetakPengaturan() {
   Serial.print(" | pengali ");
   Serial.print(cfg.pengali, 3);
   Serial.print(" | penghalus ");
-  Serial.println(cfg.penghalus);
+  Serial.print(cfg.penghalus);
+  Serial.print(" | animasi idle ");
+  Serial.print(cfg.kecepatanIdle);
+  Serial.print("% | animasi pukulan ");
+  Serial.print(cfg.kecepatanPukul);
+  Serial.println("%");
 }
 
 // Simpan pengaturan ke flash.
@@ -548,7 +587,7 @@ void simpanPengaturan() {
 }
 
 // Terapkan pengaturan ke LED dan DFPlayer.
-// (Batas & kalibrasi langsung terpakai, tidak perlu diterapkan.)
+// (Batas, kalibrasi & kecepatan animasi langsung terpakai, tidak perlu diterapkan.)
 void terapkanPengaturan() {
   stripUtama.setBrightness(cfg.brightness);
   stripKedua.setBrightness(cfg.brightness);
@@ -1024,6 +1063,8 @@ void jalankanKalibrasi() {
 //  BAGIAN 9 : TAMPILAN HASIL PUKULAN
 // =====================================================================
 
+// Semua jeda di bagian ini mengikuti kecepatan animasi pukulan (web).
+
 // Kilatan putih dari bawah ke atas (pembuka sebelum meteran naik).
 void kilatanPutih() {
   stripKedua.clear();
@@ -1031,7 +1072,7 @@ void kilatanPutih() {
   for (int i = 0; i < JUMLAH_LED; i++) {
     stripUtama.setPixelColor(i, PUTIH);
     stripUtama.show();
-    delay(KECEPATAN_WIPE_MS);
+    tunggu(jedaAnimasi(KECEPATAN_WIPE_MS, cfg.kecepatanPukul));
   }
   stripUtama.clear();
 }
@@ -1043,18 +1084,21 @@ void meteranNaik(int jumlahLed) {
     stripUtama.show();
 
     // jeda bertambah sesuai tinggi hasil (nilai sama seperti program asli)
-    if (jumlahLed <= 10) tunggu(j * 5);
-    if (jumlahLed > 10)  tunggu(j * 7);
-    if (jumlahLed > 20)  tunggu(j * 10);
-    if (jumlahLed > 30)  tunggu(j * 12);
-    if (jumlahLed > 40)  tunggu(j * 15);
-    if (jumlahLed > 50)  tunggu(j * 17);
+    unsigned long jeda = 0;
+    if (jumlahLed <= 10) jeda += j * 5;
+    if (jumlahLed > 10)  jeda += j * 7;
+    if (jumlahLed > 20)  jeda += j * 10;
+    if (jumlahLed > 30)  jeda += j * 12;
+    if (jumlahLed > 40)  jeda += j * 15;
+    if (jumlahLed > 50)  jeda += j * 17;
+    tunggu(jedaAnimasi(jeda, cfg.kecepatanPukul));
   }
 }
 
 // Kedipkan hasil. Saat skala penuh, strip kedua ikut berkedip.
 void kedipHasil(int jumlahLed, bool skalaPenuh) {
   int jumlahKedip = skalaPenuh ? JUMLAH_KEDIP_MAX : JUMLAH_KEDIP_NORMAL;
+  unsigned long jeda = jedaAnimasi(JEDA_KEDIP_MS, cfg.kecepatanPukul);
 
   for (int n = 0; n < jumlahKedip; n++) {
     // nyala
@@ -1062,14 +1106,14 @@ void kedipHasil(int jumlahLed, bool skalaPenuh) {
     if (skalaPenuh) isiStrip(stripKedua, PUTIH, JUMLAH_LED);
     stripUtama.show();
     stripKedua.show();
-    tunggu(JEDA_KEDIP_MS);
+    tunggu(jeda);
 
     // mati
     isiStrip(stripUtama, MATI, jumlahLed);
     if (skalaPenuh) isiStrip(stripKedua, MATI, JUMLAH_LED);
     stripUtama.show();
     stripKedua.show();
-    tunggu(JEDA_KEDIP_MS);
+    tunggu(jeda);
   }
 }
 
@@ -1281,6 +1325,10 @@ button:disabled{opacity:.5}
  <div class="sub">Lampu &amp; suara</div>
  <label>Kecerahan LED: <span id="vbr"></span></label>
  <input type="range" id="br" min="5" max="255">
+ <label>Kecepatan animasi LED (menunggu): <span id="vcIdle"></span>% <small>animasi meteor saat menunggu pukulan. 100 = normal, 200 = 2&times; lebih cepat, 50 = 2&times; lebih lambat</small></label>
+ <input type="range" id="cIdle" min="25" max="400" step="5">
+ <label>Kecepatan animasi pukulan: <span id="vcPukul"></span>% <small>kilatan, meteran naik, dan kedip setelah pukulan</small></label>
+ <input type="range" id="cPukul" min="25" max="400" step="5">
  <label>Volume suara: <span id="vvol"></span></label>
  <input type="range" id="vol" min="0" max="30">
  <label><input type="checkbox" id="musik"> Musik idle saat menunggu</label>
@@ -1315,6 +1363,8 @@ function gambar(bawah,atas){
 }
 $('br').oninput=()=>$('vbr').textContent=$('br').value;
 $('vol').oninput=()=>$('vvol').textContent=$('vol').value;
+$('cIdle').oninput=()=>$('vcIdle').textContent=$('cIdle').value;
+$('cPukul').oninput=()=>$('vcPukul').textContent=$('cPukul').value;
 function tampil(d){
  data.push(d.now); if(data.length>MAKS_DATA)data.shift();
  $('now').textContent=d.now;
@@ -1345,6 +1395,8 @@ function tampil(d){
   $('bawah').value=d.bawah; $('atas').value=d.atas;
   $('potong').value=d.potong; $('kali').value=d.kali; $('halus').value=d.halus;
   $('br').value=d.br; $('vbr').textContent=d.br; $('vol').value=d.vol; $('vvol').textContent=d.vol;
+  $('cIdle').value=d.cIdle; $('vcIdle').textContent=d.cIdle;
+  $('cPukul').value=d.cPukul; $('vcPukul').textContent=d.cPukul;
   $('musik').checked=d.musik; isiForm=false;
  }
 }
@@ -1357,7 +1409,8 @@ function pesan(t){$('pesan').textContent=t;setTimeout(()=>$('pesan').textContent
 function simpan(){
  const p=new URLSearchParams({bawah:$('bawah').value,atas:$('atas').value,
   potong:$('potong').value,kali:$('kali').value,halus:$('halus').value,
-  br:$('br').value,vol:$('vol').value,musik:$('musik').checked?1:0});
+  br:$('br').value,cIdle:$('cIdle').value,cPukul:$('cPukul').value,
+  vol:$('vol').value,musik:$('musik').checked?1:0});
  fetch('/set',{method:'POST',body:p})
   .then(r=>{pesan(r.ok?'Tersimpan':'Gagal menyimpan');isiForm=true;})
   .catch(()=>pesan('Gagal menyimpan'));
@@ -1387,7 +1440,7 @@ void webHalaman() {
 // singkat tetap terlihat di angka dan grafik. "asli" = nilai asli terbesar.
 void webData() {
   String j;
-  j.reserve(700);
+  j.reserve(760);
   j += F("{\"now\":");    j += puncakWeb;
   puncakWeb = nilaiSensor;              // mulai hitung puncak baru
   j += F(",\"asli\":");   j += asliWeb;
@@ -1410,6 +1463,8 @@ void webData() {
   j += F("],\"bawah\":"); j += cfg.batasBawah;
   j += F(",\"atas\":");   j += cfg.batasAtas;
   j += F(",\"br\":");     j += cfg.brightness;
+  j += F(",\"cIdle\":");  j += cfg.kecepatanIdle;
+  j += F(",\"cPukul\":"); j += cfg.kecepatanPukul;
   j += F(",\"vol\":");    j += cfg.volume;
   j += F(",\"musik\":");  j += cfg.musikIdle ? F("true") : F("false");
   j += F(",\"potong\":"); j += String(cfg.potongDerau, 2);
@@ -1447,6 +1502,8 @@ void webSimpan() {
   angkaDariWeb("bawah", cfg.batasBawah);
   angkaDariWeb("atas",  cfg.batasAtas);
   angkaDariWeb("br",    cfg.brightness);
+  angkaDariWeb("cIdle",  cfg.kecepatanIdle);
+  angkaDariWeb("cPukul", cfg.kecepatanPukul);
   angkaDariWeb("vol",   cfg.volume);
   desimalDariWeb("potong", cfg.potongDerau);
   desimalDariWeb("kali",   cfg.pengali);
