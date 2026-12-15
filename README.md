@@ -15,7 +15,7 @@ Load cell (HX711) membaca pukulan, dua strip LED WS2812B menampilkan hasilnya se
 - Animasi meteor saat menunggu pukulan
 - **Kecepatan animasi** meteor dan animasi pukulan diatur di web (25–400%, 100% = normal)
 - **Suara:** musik idle, bunyi pukulan, suara hasil rendah/sedang/tinggi/penuh
-- **Semua pengaturan lewat web (hotspot HP):** batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, musik idle. Tanpa potensio dan tanpa tombol
+- **Semua pengaturan lewat web (hotspot HP):** batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, musik idle, dan pilihan file MP3 tiap suara. Tanpa potensio dan tanpa tombol
 
 ## Struktur repository
 
@@ -126,7 +126,7 @@ Selama animasi hasil berjalan, pukulan baru belum dibaca (sama seperti program a
 
 ## Kecepatan animasi LED
 
-Di web, bagian **Lampu & suara**, ada dua slider. Rentangnya 25–400%; 100% = kecepatan bawaan, 200% = dua kali lebih cepat, 50% = dua kali lebih lambat. Tekan **Simpan**, dan perubahan langsung terlihat.
+Di web, bagian **Lampu**, ada dua slider. Rentangnya 25–400%; 100% = kecepatan bawaan, 200% = dua kali lebih cepat, 50% = dua kali lebih lambat. Tekan **Simpan**, dan perubahan langsung terlihat.
 
 | Slider | Yang diatur |
 |---|---|
@@ -145,6 +145,29 @@ Lama animasi pukulan sampai alat siap dipukul lagi:
 
 Selama animasi pukulan, pukulan baru belum dibaca. Jadi makin cepat animasinya, makin cepat pula alat siap untuk pukulan berikutnya.
 File suara tidak ikut dipercepat atau diperlambat. Suara hasil tetap diputar saat meteran sampai di puncak. Pada kecepatan tinggi, bunyi pukulan bisa terpotong lebih awal. Pada kecepatan rendah, bisa ada jeda sunyi sebelum suara hasil.
+
+## Suara: volume & file MP3
+
+Di web ada kartu **Suara**:
+
+| Bagian | Fungsi |
+|---|---|
+| **Sedang diputar** | File yang sedang berbunyi, mis. `01/001.mp3 (Musik idle)` |
+| **Volume** (0–30) | Langsung terdengar dan **langsung tersimpan** begitu slider dilepas, tanpa tombol Simpan |
+| **Musik idle** | Hidup/mati musik saat menunggu pukulan (tekan **Simpan**) |
+| **File MP3 untuk tiap kejadian** | Nomor file di folder `01` untuk musik idle, bunyi pukulan, hasil rendah/sedang/tinggi, dan nilai penuh. Tombol ▶ di tiap baris memutar file itu. Tekan **Simpan** untuk memakainya |
+| **Tes file lain** | Putar nomor file mana saja (1–255) tanpa mengubah pengaturan |
+| **■ Stop** | Hentikan suara. Musik idle ikut diam sampai ada pukulan atau tes berikutnya |
+
+Menambah lagu sendiri:
+1. Matikan alat, cabut microSD, lalu colok ke komputer.
+2. Salin MP3 ke folder `01`, beri nama 3 angka yang belum dipakai, mis. `007.mp3`, `008.mp3`. Nama boleh lebih panjang asalkan diawali 3 angka, mis. `007 lagu baru.mp3`.
+3. Pasang lagi microSD, nyalakan alat, buka web.
+4. Tekan ▶ di **Tes file lain** dengan nomor 7 untuk mendengarnya. Kalau cocok, isi `7` di baris kejadian yang diinginkan, lalu **Simpan**.
+
+File MP3 **tidak bisa dikirim lewat web**: microSD terpasang di DFPlayer, dan NodeMCU tidak punya jalur untuk menulis ke kartu itu. Jadi file tetap disalin lewat komputer.
+
+Tes putar ditolak (`Alat sedang sibuk`) selama animasi pukulan atau kalibrasi. Tombol **Default** mengembalikan nomor file ke `001`–`006`. Pengaturan lama (batas, kalibrasi, kecepatan, volume) tetap terpakai setelah upload versi ini.
 
 ## Tes sensor HX711 + load cell
 
@@ -261,7 +284,8 @@ Isi halaman (diperbarui otomatis setiap 0,7 detik):
 - **Pukulan terakhir:** nilai pukulan dan bar persen terhadap batas atas.
 - **Nilai sensor:** satu angka langsung (merah jika ≥ batas bawah, artinya memicu pukulan), **nilai asli** (sebelum kalibrasi), dan **grafik** ± 40 detik terakhir dengan garis batas bawah (biru) dan batas atas (merah). Jika sensor bermasalah, muncul `SENSOR ERROR` beserta penjelasannya.
 - **Rekor, jumlah pukulan, status, suara yang diputar**, dan 10 pukulan terakhir.
-- **Pengaturan:** batas bawah, batas atas, **kalibrasi** (tombol *Kalibrasi otomatis*, potong derau, pengali, penghalus), kecerahan LED, **kecepatan animasi** (menunggu dan pukulan, lihat [Kecepatan animasi LED](#kecepatan-animasi-led)), volume, musik idle. Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
+- **Pengaturan:** batas bawah, batas atas, **kalibrasi** (tombol *Kalibrasi otomatis*, potong derau, pengali, penghalus), kecerahan LED, **kecepatan animasi** (menunggu dan pukulan, lihat [Kecepatan animasi LED](#kecepatan-animasi-led)). Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
+- **Suara:** volume, musik idle, nomor file MP3 untuk tiap kejadian dengan tombol ▶ untuk mendengar, tes file lain, dan Stop. Lihat [Suara: volume & file MP3](#suara-volume--file-mp3).
 - Tombol **Nol-kan sensor**, **Hapus rekor**, dan **Default** (kembali ke nilai awal Bagian 2).
 
 Alat tetap jalan normal walau hotspot mati atau belum tersambung. Tanpa WiFi sama sekali: ubah `PAKAI_WIFI` menjadi `0`; pengaturan lalu hanya bisa diubah lewat nilai awal di Bagian 2 (ganti juga `KODE_PENGATURAN` agar nilai lama di flash diabaikan). Kalibrasi otomatis tetap bisa lewat `k` di Serial Monitor.
@@ -279,7 +303,7 @@ Alat tetap jalan normal walau hotspot mati atau belum tersambung. Tanpa WiFi sam
 
 ## Pengaturan
 
-Pengaturan sehari-hari (batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, musik idle) diubah **lewat web**. Angka lain ada di **Bagian 2** program, di antaranya:
+Pengaturan sehari-hari (batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, musik idle, file MP3 tiap suara) diubah **lewat web**. Angka lain ada di **Bagian 2** program, di antaranya:
 - `WIFI_SSID`, `WIFI_PASSWORD`, `PAKAI_WIFI` (`0` = tanpa web),
 - nilai awal pengaturan web (dipakai saat pertama kali menyala atau setelah *Default*),
 - `PEMBAGI_SENSOR`: satuan nilai asli (bawaan 10, artinya perubahan bacaan 900 → nilai 90),

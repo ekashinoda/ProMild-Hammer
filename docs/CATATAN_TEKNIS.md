@@ -55,7 +55,8 @@ microSD maksimal 32 GB, format **FAT32**. Salin folder `sd-card/01` dari reposit
 - Suara baru selalu memotong suara yang sedang diputar.
 - Setelah suara hasil selesai, musik idle diputar lagi otomatis.
 - Pukulan berikutnya memotong musik idle.
-- Nomor file, folder, volume, batas persen, dan musik idle aktif/mati bisa diatur di Bagian 2.
+- Nomor file tiap kejadian, volume, dan musik idle aktif/mati diatur di web (kartu **Suara**); nilai awalnya `001`–`006` dan ada di Bagian 2 bersama folder dan batas persen.
+- Tabel di atas adalah nomor file **bawaan**. Jika diganti di web, kejadiannya tetap sama, hanya file MP3 yang diputar berubah.
 
 ### Catatan WiFi & web
 1. ESP tersambung ke hotspot HP sebagai *station* (mode STA). Nama dan password hotspot diisi di Bagian 2 (`WIFI_SSID`, `WIFI_PASSWORD`). Hotspot harus **2,4 GHz**.
@@ -65,10 +66,12 @@ microSD maksimal 32 GB, format **FAT32**. Salin folder `sd-card/01` dari reposit
 5. Pengaturan web disimpan di flash (EEPROM emulasi). Jika isi `struct Pengaturan` diubah, ganti juga `KODE_PENGATURAN` agar data lama diabaikan.
    Versi kalibrasi menambah 3 kolom **di akhir** struct (`potongDerau`, `pengali`, `penghalus`) dan memakai kode `0x504D4804`. Data berkode lama `0x504D4803` tetap dibaca: batas bawah, batas atas, kecerahan, volume, dan musik idle dipertahankan, sedangkan kolom kalibrasi diisi nilai awal.
    Versi kecepatan animasi menambah 2 kolom lagi di akhir (`kecepatanIdle`, `kecepatanPukul`) dan memakai kode `0x504D4805`. Data berkode `0x504D4804` (kalibrasi tetap dipakai) dan `0x504D4803` tetap dibaca; kolom yang belum ada diisi nilai awal.
+   Versi pilihan file suara menambah `fileSuara[6]` (nomor file 1–255 untuk tiap kejadian) di akhir dan memakai kode `0x504D4806`. Data berkode `0x504D4805`, `0x504D4804`, dan `0x504D4803` tetap dibaca; nomor file diisi `001`–`006`.
 6. **Semua pengaturan di web.** Batas bawah (pemicu pukulan) dan batas atas (nilai penuh) memakai satuan yang sama dengan nilai sensor yang tampil, jadi angka di web bisa langsung dipakai. Tidak ada lagi potensio maupun tombol. **Kalibrasi** (potong derau, pengali, penghalus, dan tombol *Kalibrasi otomatis*) juga di web; cara memakainya ada di README (*Kalibrasi nilai sensor*). Begitu juga **kecepatan animasi** menunggu dan pukulan (README, *Kecepatan animasi LED*).
 7. **Nilai sensor di web:** setiap kali web membaca `/data` (0,7 detik), ESP mengirim nilai sensor **terbesar** sejak pembacaan sebelumnya (`now`), jadi pukulan singkat tetap terlihat di angka dan grafik. Halaman menyimpan 60 titik terakhir. Nilai asli terbesar dikirim sebagai `asli`.
 8. **Kalibrasi otomatis lewat web:** `POST /kalibrasi` hanya memulai (jawaban langsung). Tahap, sisa detik, dan hasilnya dibaca halaman dari `/data` (`kal`, `kalSisa`, `kalOk`, `kalPesan`). Selama animasi hasil atau saat kalibrasi sedang berjalan, jawabannya `409` (sibuk); jika HX711 tidak mengirim data, `500` beserta pesannya.
-9. Halaman web tidak memakai password. Siapa pun yang tersambung ke hotspot yang sama bisa membukanya.
+9. **Suara lewat web:** `POST /putar f=N` memutar `01/N.mp3` (1–255) untuk tes; ditolak `409` selama animasi hasil atau kalibrasi, `400` jika nomor di luar 1–255. `POST /stop` menghentikan suara dan menahan musik idle (`idleDijeda`) sampai suara berikutnya. `POST /volume v=N` langsung mengubah volume DFPlayer dan menyimpannya ke flash. `/data` mengirim `sndFile` (nomor file terakhir), `jeda`, dan `file` (6 nomor file); `/set` menerima `file0`–`file5`.
+10. Halaman web tidak memakai password. Siapa pun yang tersambung ke hotspot yang sama bisa membukanya.
 
 ## Cara pakai (sama seperti asli)
 - Nyalakan alat tanpa beban di load cell; titik nol sensor diambil otomatis.
@@ -133,7 +136,7 @@ File dibagi menjadi 12 bagian berurutan. Setiap fungsi ditulis sebelum dipakai, 
 | 8 | Sensor: `bacaSensor()` (nilai asli → `kalibrasi()` → nilai sensor, + cek kabel), penghalus (`simpanKePenghalus`, `rataTerakhir`), `nolkanSensor()`, `adaPukulan()`, `ambilNilaiPuncak()`, kalibrasi otomatis (`mulaiKalibrasi`, `jalankanKalibrasi`, `akhirTahapDiam`, `selesaiKalibrasi`) | `PEMBAGI_SENSOR` dan waktu di Bagian 2 |
 | 9 | Tampilan hasil: `kilatanPutih()`, `meteranNaik()`, `kedipHasil()`, `tampilkanHasil()` | Urutan tampilan dan suara hasil |
 | 10 | Serial Monitor: `tampilMonitorSerial()` (baris data tiap 0,5 detik), perintah `s` / `t` / `k` | Format baris monitor |
-| 11 | WiFi & halaman web: `mulaiWifi()`, `cekWifi()`, handler `/`, `/data`, `/set`, `/tare`, `/kalibrasi`, `/reset`, `/default` | Tampilan halaman (`HALAMAN_WEB`) |
+| 11 | WiFi & halaman web: `mulaiWifi()`, `cekWifi()`, handler `/`, `/data`, `/set`, `/tare`, `/kalibrasi`, `/reset`, `/default`, `/putar`, `/stop`, `/volume` | Tampilan halaman (`HALAMAN_WEB`) |
 | 12 | `setup()` dan `loop()` | – |
 
 `loop()` hanya berisi alur utama: layani web → cek WiFi → cek sensor → jika sedang kalibrasi, jalankan kalibrasi (pukulan tidak dideteksi); jika ada pukulan, tampilkan hasil; jika tidak, animasi idle → jaga musik idle + perintah Serial + baris monitor.

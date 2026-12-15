@@ -16,12 +16,12 @@ Format: MP3 128 kbps, 44,1 kHz, mono, tanpa tag ID3. Kerasnya sudah disamakan; m
 Semua suara dibuat dari nol oleh [`../buat_suara.py`](../buat_suara.py) (sintesis gelombang, tanpa sampel dari luar), jadi bebas dipakai.
 Untuk membuat ulang atau mengubah nada, tempo, atau lamanya: edit skrip itu lalu jalankan `python3 buat_suara.py` (butuh Python 3, numpy, dan ffmpeg).
 
-Mau pakai suara sendiri? Ganti saja file-nya dengan nama yang sama (`001.mp3` s.d. `006.mp3`).
+Mau pakai suara sendiri? Ganti file-nya dengan nama yang sama (`001.mp3` s.d. `006.mp3`), atau tambahkan file baru (`007.mp3`, `008.mp3`, dan seterusnya, maksimal `255.mp3`) lalu pilih nomornya di web, kartu **Suara**. Tombol ▶ di web memutar file untuk dicoba.
 
 Cara menyalin ke microSD:
 1. Format microSD sebagai **FAT32**.
 2. Salin **folder** `01` (bukan hanya isinya) ke root microSD, jadi jalurnya `01/001.mp3`, `01/002.mp3`, dan seterusnya.
 3. Salin file satu per satu sesuai urutan nomor jika DFPlayer memutar file yang salah. Beberapa modul DFPlayer mengikuti urutan salin, bukan nama file.
 
-`007.mp3` (dulu bip mode setting) tidak dipakai lagi; jika masih ada di SD card, boleh dibiarkan.
+`007.mp3` dari versi lama (bip mode setting) tidak dipakai bawaan. Nomornya boleh dipakai untuk lagu sendiri.
 File `README.md` ini boleh ikut tersalin ke SD card; DFPlayer akan mengabaikannya.
