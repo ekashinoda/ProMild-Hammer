@@ -23,4 +23,5 @@ jobs:
           sketch-paths: |
             - firmware/ProMild_Hammer
             - firmware/Test_HX711
+            - firmware/Test_DFPlayer
           enable-warnings-report: true

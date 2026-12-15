@@ -23,6 +23,7 @@ Load cell (HX711) membaca pukulan, dua strip LED WS2812B menampilkan hasilnya se
 ProMild-Hammer/
 ├── firmware/ProMild_Hammer/ProMild_Hammer.ino   ← program utama (satu file)
 ├── firmware/Test_HX711/Test_HX711.ino           ← sketch tes sensor HX711 + load cell
+├── firmware/Test_DFPlayer/Test_DFPlayer.ino     ← sketch tes DFPlayer + file suara di microSD
 ├── docs/
 │   ├── BOM_dan_Wiring.md     ← daftar komponen, koneksi pin, cara pasang sensor, panjang kabel
 │   └── CATATAN_TEKNIS.md     ← catatan hardware, audio, daftar perbaikan, struktur program
@@ -169,6 +170,37 @@ Nilai: 9 | Puncak: 95 | Mentah: -6081 | Selisih: 92
 - Muncul `SATURASI` / `MENTAH MEMBEKU` / `MENTAH MACET` → kabel load cell atau DT bermasalah.
 
 Jika muncul **"HX711 TIDAK TERDETEKSI"**, cek kabel DT, SCK, VCC, dan GND, lalu ketik `t` untuk nol-kan ulang.
+
+## Tes DFPlayer + microSD
+
+Untuk mengecek suara tanpa program utama, pakai [`firmware/Test_DFPlayer/Test_DFPlayer.ino`](firmware/Test_DFPlayer/Test_DFPlayer.ino). Sketch ini hanya butuh library DFRobotDFPlayerMini, dan wiring-nya sama (D5 → RX, D6 ← TX, D7 ← BUSY).
+
+Buka Serial Monitor **9600** (line ending *Newline*). Saat menyala, sketch:
+1. Mengecek apakah DFPlayer membalas, lalu menampilkan volume, jumlah file di microSD, dan jumlah file di folder `01` (harus 6).
+2. Memutar `001.mp3` s.d. `006.mp3` berurutan. Lama bunyi tiap file diukur dari pin BUSY:
+
+```
+01/001.mp3  Musik idle  OK, berbunyi 16,0 dtk
+01/002.mp3  Bunyi pukulan  OK, berbunyi 3,0 dtk
+...
+=== Hasil: 6 dari 6 file berbunyi ===
+```
+
+| Perintah | Fungsi |
+|---|---|
+| `1`–`6` | Putar `01/001.mp3` – `01/006.mp3` |
+| `a` | Tes otomatis 001 s.d. 006 (ketik apa saja untuk melewati satu file) |
+| `l` | Musik idle diulang terus, seperti program utama |
+| `s` | Stop |
+| `+` / `-` | Volume naik / turun |
+| `i` | Info DFPlayer & microSD |
+| `r` | Reset DFPlayer |
+
+Cara membaca hasilnya:
+- **DFPlayer TIDAK MEMBALAS:** kabel D5/D6 tertukar atau lepas. Ada juga modul tiruan yang memang tidak pernah membalas. Kalau suaranya tetap keluar, program utama tetap bisa dipakai.
+- **TIDAK BERBUNYI**, padahal speaker berbunyi: kabel BUSY (D7) bermasalah. Kalau speaker juga diam: file tidak ada atau salah nama, microSD bukan FAT32, atau speaker belum tersambung.
+- **File di folder 01 kurang dari 6:** salin ulang folder `sd-card/01`.
+- **Urutan suara salah:** salin file ke microSD satu per satu, mulai dari `001.mp3`.
 
 ## Serial Monitor
 
