@@ -26,7 +26,8 @@ ProMild-Hammer/
 ├── docs/
 │   ├── BOM_dan_Wiring.md     ← daftar komponen, koneksi pin, cara pasang sensor, panjang kabel
 │   └── CATATAN_TEKNIS.md     ← catatan hardware, audio, daftar perbaikan, struktur program
-├── sd-card/01/README.md      ← daftar file MP3 untuk microSD
+├── sd-card/01/               ← file MP3 siap salin ke microSD (001.mp3 s.d. 006.mp3)
+├── sd-card/buat_suara.py     ← pembuat file suara (bisa diubah & dijalankan ulang)
 ├── arsip/program_asli/       ← program awal sebelum diperbaiki (referensi)
 └── .github/workflows/        ← compile otomatis di GitHub Actions
 ```
@@ -42,7 +43,7 @@ ProMild-Hammer/
    - Driver USB: **CH340** (NodeMCU V3 LoLin) — pasang dulu jika port COM tidak muncul
    - Library: **HX711** (bogde), **Adafruit NeoPixel**, **DFRobotDFPlayerMini**
 3. **Isi nama & password hotspot HP** di Bagian 2 program (`WIFI_SSID`, `WIFI_PASSWORD`), lalu **upload** `firmware/ProMild_Hammer/ProMild_Hammer.ino`.
-4. **Isi microSD** sesuai [`sd-card/01/README.md`](sd-card/01/README.md).
+4. **Isi microSD:** format FAT32, lalu salin folder [`sd-card/01`](sd-card/01) (berisi `001.mp3` s.d. `006.mp3`) ke root microSD. Penjelasan tiap suara ada di [`sd-card/01/README.md`](sd-card/01/README.md).
 5. **Buka web alat** di browser HP, lalu tekan **Kalibrasi otomatis** (lihat [Kalibrasi nilai sensor](#kalibrasi-nilai-sensor)). Jika perlu, atur lagi batas bawah & batas atas (lihat [Mengatur batas bawah & batas atas](#mengatur-batas-bawah--batas-atas)).
 
 ## Kalibrasi nilai sensor
