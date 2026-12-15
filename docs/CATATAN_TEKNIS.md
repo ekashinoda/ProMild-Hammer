@@ -41,7 +41,7 @@ Alat uji kekuatan pukulan palu: load cell (HX711) membaca pukulan, lalu strip LE
 6. Tanpa DFPlayer: ubah `PAKAI_AUDIO` menjadi `0` di Bagian 2. Program berjalan seperti versi tanpa suara.
 
 ### Isi SD card
-microSD maksimal 32 GB, format **FAT32**. Buat folder `01` dan isi dengan file bernama nomor:
+microSD maksimal 32 GB, format **FAT32**. Salin folder `sd-card/01` dari repository (sudah berisi file MP3 buatan `sd-card/buat_suara.py`) ke root microSD:
 
 | File | Kapan diputar |
 |---|---|
