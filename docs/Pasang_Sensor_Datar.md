@@ -41,6 +41,10 @@ Sensor ini membaca **lenturan lidah tengah** (bagian U bagian dalam, yang berlub
 
 > **Kapasitas.** Sensor tipis seperti ini biasanya hanya untuk beberapa kg sampai puluhan kg. Cek kapasitasnya di toko. Penahan pada langkah 4 wajib untuk alat pukul palu.
 
+### File laser cutting
+
+Desain siap potong (dasar & landasan akrilik 5 mm + pelat besi 1 mm, DXF/SVG) ada di [`hardware/laser`](../hardware/laser/README.md). **Ukur sensor dulu** dan sesuaikan ukurannya di sana sebelum memotong.
+
 ## 3. Cek setelah dipasang
 
 1. Upload [`firmware/Test_HX711`](../firmware/Test_HX711/Test_HX711.ino), buka Serial Monitor.

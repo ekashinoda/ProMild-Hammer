@@ -28,6 +28,7 @@ ProMild-Hammer/
 │   ├── BOM_dan_Wiring.md     ← daftar komponen, koneksi pin, cara pasang sensor, panjang kabel
 │   ├── CATATAN_TEKNIS.md     ← catatan hardware, audio, daftar perbaikan, struktur program
 │   └── Pasang_Sensor_Datar.md ← wiring & cara pasang load cell pelat persegi tipis (bergambar)
+├── hardware/laser/          ← file laser cutting landasan akrilik 5 mm + besi 1 mm (DXF/SVG, bisa dibuat ulang)
 ├── sd-card/01/               ← file MP3 siap salin ke microSD (001.mp3 s.d. 006.mp3)
 ├── sd-card/buat_suara.py     ← pembuat file suara (bisa diubah & dijalankan ulang)
 ├── arsip/program_asli/       ← program awal sebelum diperbaiki (referensi)
