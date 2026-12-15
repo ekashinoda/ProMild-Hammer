@@ -173,33 +173,48 @@ Jika muncul **"HX711 TIDAK TERDETEKSI"**, cek kabel DT, SCK, VCC, dan GND, lalu 
 
 ## Tes DFPlayer + microSD
 
-Untuk mengecek suara tanpa program utama, pakai [`firmware/Test_DFPlayer/Test_DFPlayer.ino`](firmware/Test_DFPlayer/Test_DFPlayer.ino). Sketch ini hanya butuh library DFRobotDFPlayerMini, dan wiring-nya sama (D5 → RX, D6 ← TX, D7 ← BUSY).
+Untuk mengecek suara tanpa program utama, pakai [`firmware/Test_DFPlayer/Test_DFPlayer.ino`](firmware/Test_DFPlayer/Test_DFPlayer.ino). Sketch ini **tidak butuh library apa pun**: perintah dikirim langsung ke DFPlayer. Wiring-nya sama dengan program utama (D5 → RX, D6 ← TX, D7 ← BUSY).
 
-Buka Serial Monitor **9600** (line ending *Newline*). Saat menyala, sketch:
-1. Mengecek apakah DFPlayer membalas, lalu menampilkan volume, jumlah file di microSD, dan jumlah file di folder `01` (harus 6).
-2. Memutar `001.mp3` s.d. `006.mp3` berurutan. Lama bunyi tiap file diukur dari pin BUSY:
+Upload, lalu buka Serial Monitor **9600** (line ending *Newline*). Sketch langsung menjalankan 5 langkah tes, masing-masing ditandai `[ OK  ]` atau `[GAGAL]`:
+
+| Langkah | Yang dicek |
+|---|---|
+| 1 | Kabel BUSY (D7) normal saat diam |
+| 2 | DFPlayer membalas, dan microSD terdeteksi saat menyala |
+| 3 | Sumber suara microSD dipilih, volume diatur |
+| 4 | Jumlah file di microSD dan di folder `01` (harus 6) |
+| 5 | `01/001.mp3` diputar 4 detik dan benar berbunyi. Kalau gagal, file pertama di kartu dicoba tanpa folder |
+
+Setelah itu muncul **RINGKASAN**. Kalau semuanya lolos tertulis `SEMUA OK`. Kalau ada yang gagal, muncul bagian `YANG HARUS DICEK` berisi langkah perbaikan sesuai masalahnya, contohnya:
 
 ```
-01/001.mp3  Musik idle  OK, berbunyi 16,0 dtk
-01/002.mp3  Bunyi pukulan  OK, berbunyi 3,0 dtk
-...
-=== Hasil: 6 dari 6 file berbunyi ===
+ RINGKASAN
+  Kabel BUSY normal      : ya
+  DFPlayer membalas      : ya
+  microSD terbaca        : ya
+  File di folder 01      : 6
+  01/001.mp3 berbunyi    : ya
+
+  SEMUA OK. Pakai menu 'a' untuk mendengar 001-006.
 ```
+
+Pesan dari DFPlayer selalu diterjemahkan, misalnya `DFPlayer ERROR 6: FILE TIDAK DITEMUKAN (cek nama folder 01 / file 00x.mp3)`.
 
 | Perintah | Fungsi |
 |---|---|
 | `1`–`6` | Putar `01/001.mp3` – `01/006.mp3` |
-| `a` | Tes otomatis 001 s.d. 006 (ketik apa saja untuk melewati satu file) |
-| `l` | Musik idle diulang terus, seperti program utama |
-| `s` | Stop |
+| `a` | Putar 001 s.d. 006 berurutan dan ukur lama bunyinya (ketik apa saja untuk melewati satu file) |
+| `n` | Putar file pertama di kartu, tanpa folder (untuk cek kartu kalau folder `01` bermasalah) |
 | `+` / `-` | Volume naik / turun |
-| `i` | Info DFPlayer & microSD |
-| `r` | Reset DFPlayer |
+| `s` | Stop |
+| `t` | Ulangi tes 5 langkah |
+| `d` | Tampilkan/sembunyikan byte data yang dikirim dan diterima |
 
-Cara membaca hasilnya:
-- **DFPlayer TIDAK MEMBALAS:** kabel D5/D6 tertukar atau lepas. Ada juga modul tiruan yang memang tidak pernah membalas. Kalau suaranya tetap keluar, program utama tetap bisa dipakai.
-- **TIDAK BERBUNYI**, padahal speaker berbunyi: kabel BUSY (D7) bermasalah. Kalau speaker juga diam: file tidak ada atau salah nama, microSD bukan FAT32, atau speaker belum tersambung.
-- **File di folder 01 kurang dari 6:** salin ulang folder `sd-card/01`.
+Arti hasil yang paling sering muncul:
+- **Tidak ada balasan dari DFPlayer:** kabel D5/D6 tertukar atau lepas, atau DFPlayer belum dapat daya 5 V. Ada modul tiruan yang memang tidak membalas: kalau langkah 5 tetap berbunyi, program utama tetap bisa dipakai.
+- **microSD tidak terbaca:** format FAT32, pakai kartu maksimal 32 GB dengan satu partisi, dan pastikan kartu masuk sampai berbunyi klik.
+- **File tidak ditemukan / folder 01 berisi 0 file:** kartu terbaca, tapi folder `01` tidak ada di root kartu atau nama file salah. Salin ulang folder `sd-card/01`.
+- **Kartu terbaca tapi tidak berbunyi:** kalau speaker sebenarnya bunyi, kabel BUSY (D7) bermasalah. Kalau speaker diam, cek sambungan SPK_1 dan SPK_2.
 - **Urutan suara salah:** salin file ke microSD satu per satu, mulai dari `001.mp3`.
 
 ## Serial Monitor
