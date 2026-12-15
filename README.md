@@ -26,7 +26,8 @@ ProMild-Hammer/
 ├── firmware/Test_DFPlayer/Test_DFPlayer.ino     ← sketch tes DFPlayer + file suara di microSD
 ├── docs/
 │   ├── BOM_dan_Wiring.md     ← daftar komponen, koneksi pin, cara pasang sensor, panjang kabel
-│   └── CATATAN_TEKNIS.md     ← catatan hardware, audio, daftar perbaikan, struktur program
+│   ├── CATATAN_TEKNIS.md     ← catatan hardware, audio, daftar perbaikan, struktur program
+│   └── Pasang_Sensor_Datar.md ← wiring & cara pasang load cell pelat persegi tipis (bergambar)
 ├── sd-card/01/               ← file MP3 siap salin ke microSD (001.mp3 s.d. 006.mp3)
 ├── sd-card/buat_suara.py     ← pembuat file suara (bisa diubah & dijalankan ulang)
 ├── arsip/program_asli/       ← program awal sebelum diperbaiki (referensi)
@@ -35,7 +36,7 @@ ProMild-Hammer/
 
 ## Mulai cepat
 
-1. **Rakit hardware** sesuai [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md).
+1. **Rakit hardware** sesuai [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md). Pakai load cell pelat persegi tipis (celah U, 4 lubang sudut)? Ikuti [`docs/Pasang_Sensor_Datar.md`](docs/Pasang_Sensor_Datar.md).
    Cara pasang load cell + HX711, koneksi kabel, dan rekomendasi panjang kabel ada di bagian 6 dan 7.
    Wajib: kabel BUSY DFPlayer ke D7, dan daya 5 V masuk ke pin **VIN** (bukan VU). Tombol dan potensio **tidak dipakai lagi**.
 2. **Siapkan Arduino IDE:**
@@ -98,7 +99,7 @@ Kalibrasi hanya memperbesar angka. **Derau ikut membesar**, jadi sinyal yang ter
 - Pastikan panah di badan load cell **searah gaya pukulan**.
 - Tes cepat: pegang load cell, lalu tekan ujung bebasnya dengan tangan. Nilai asli harus melonjak ratusan atau lebih. Jika tetap kecil, cek kabel E+/E-/A+/A- atau load cell rusak.
 
-Detail pemasangan ada di bagian 6 [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md).
+Detail pemasangan ada di bagian 6 [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md); untuk load cell pelat persegi tipis lihat [`docs/Pasang_Sensor_Datar.md`](docs/Pasang_Sensor_Datar.md).
 
 ## Mengatur batas bawah & batas atas
 
