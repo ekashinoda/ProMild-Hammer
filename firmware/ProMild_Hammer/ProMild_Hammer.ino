@@ -163,12 +163,16 @@ const unsigned long JEDA_MONITOR_MS = 500; // jarak antar baris monitor
 // --- Audio (DFPlayer Mini) ---
 #define PAKAI_AUDIO        1       // 1 = pakai DFPlayer, 0 = tanpa suara
 const int  FOLDER_SUARA      = 1;   // folder "01" di SD card
-const int  SUARA_IDLE        = 1;   // 01/001.mp3
-const int  SUARA_PUKULAN     = 2;   // 01/002.mp3
-const int  SUARA_RENDAH      = 3;   // 01/003.mp3
-const int  SUARA_SEDANG      = 4;   // 01/004.mp3
-const int  SUARA_TINGGI      = 5;   // 01/005.mp3
-const int  SUARA_PENUH       = 6;   // 01/006.mp3
+// Kejadian yang punya suara. Nomor file MP3 untuk tiap kejadian bisa
+// diganti di web (bagian Suara); nilai awalnya 001-006.
+const int  SUARA_IDLE        = 1;   // awal: 01/001.mp3
+const int  SUARA_PUKULAN     = 2;   // awal: 01/002.mp3
+const int  SUARA_RENDAH      = 3;   // awal: 01/003.mp3
+const int  SUARA_SEDANG      = 4;   // awal: 01/004.mp3
+const int  SUARA_TINGGI      = 5;   // awal: 01/005.mp3
+const int  SUARA_PENUH       = 6;   // awal: 01/006.mp3
+const int  JUMLAH_SUARA      = 6;
+const int  FILE_MAKS         = 255; // DFPlayer: maksimal 255 file per folder
 const int  BATAS_SEDANG_PERSEN = 40; // hasil >= 40% batas atas -> sedang
 const int  BATAS_TINGGI_PERSEN = 80; // hasil >= 80% batas atas -> tinggi (100% = penuh)
 
@@ -190,6 +194,7 @@ SoftwareSerial      dfSerial(DFPLAYER_RX_PIN, DFPLAYER_TX_PIN);
 DFRobotDFPlayerMini dfPlayer;
 #endif
 unsigned long waktuPerintahAudio = 0;  // kapan perintah putar terakhir dikirim
+bool          idleDijeda = false;      // tombol Stop di web: musik idle berhenti sampai suara berikutnya
 
 // Pengaturan yang diubah lewat web, disimpan di flash (EEPROM).
 struct Pengaturan {
@@ -207,9 +212,13 @@ struct Pengaturan {
   // Kecepatan animasi (%), juga ditambahkan di AKHIR struct.
   int      kecepatanIdle;  // animasi meteor saat menunggu
   int      kecepatanPukul; // animasi saat pukulan
+  // Nomor file MP3 (di folder 01) untuk tiap kejadian, juga di AKHIR struct.
+  // fileSuara[0] = musik idle ... fileSuara[5] = nilai penuh.
+  uint8_t  fileSuara[JUMLAH_SUARA];
 };
-const uint32_t KODE_PENGATURAN      = 0x504D4805;   // ganti jika isi struct / nilai awal diubah
+const uint32_t KODE_PENGATURAN      = 0x504D4806;   // ganti jika isi struct / nilai awal diubah
 // Kode versi sebelumnya: isinya tetap dipakai, kolom yang belum ada diisi nilai awal.
+const uint32_t KODE_TANPA_FILE      = 0x504D4805;   // sudah ada kecepatan animasi, belum ada pilihan file suara
 const uint32_t KODE_TANPA_KECEPATAN = 0x504D4804;   // sudah ada kalibrasi, belum ada kecepatan animasi
 const uint32_t KODE_TANPA_KALIBRASI = 0x504D4803;   // belum ada kalibrasi & kecepatan animasi
 Pengaturan cfg;
@@ -263,7 +272,8 @@ unsigned long jumlahPukulan  = 0;
 int           riwayat[JUMLAH_RIWAYAT];   // pukulan terakhir, [0] = terbaru
 int           isiRiwayat     = 0;
 bool          sedangTampil   = false;    // true selama animasi hasil pukulan
-int           suaraTerakhir  = 0;        // nomor file suara terakhir diputar (0 = belum ada)
+int           suaraTerakhir  = 0;        // kejadian suara terakhir (SUARA_xxx, 0 = belum ada / tes dari web)
+int           fileTerakhir   = 0;        // nomor file MP3 terakhir diputar (0 = belum ada)
 
 #if PAKAI_WIFI
 ESP8266WebServer server(80);
@@ -359,24 +369,51 @@ const char* namaSuara(int nomor) {
   if (nomor == SUARA_SEDANG)  return "Hasil sedang";
   if (nomor == SUARA_TINGGI)  return "Hasil tinggi";
   if (nomor == SUARA_PENUH)   return "Nilai penuh";
+  if (nomor == 0)             return "Tes dari web";
   return "-";
 }
 
+// Nomor file MP3 untuk satu kejadian (diatur di web).
+int fileUntuk(int kejadian) {
+  if (kejadian < 1 || kejadian > JUMLAH_SUARA) return kejadian;
+  return cfg.fileSuara[kejadian - 1];
+}
+
 // Putar satu file dari folder suara. File baru menghentikan file lama.
+// kejadian = SUARA_xxx, atau 0 untuk tes file dari web.
 // Nama suara hanya dicetak jika berganti, supaya musik idle yang
 // diputar ulang tidak memenuhi Serial Monitor.
-void putarSuara(int nomorFile) {
+void putarFile(int kejadian, int nomorFile) {
 #if PAKAI_AUDIO
-  if (nomorFile != suaraTerakhir) {
-    Serial.print("Suara: ");
+  if (kejadian != suaraTerakhir || nomorFile != fileTerakhir) {
+    Serial.print("Suara: 01/");
+    if (nomorFile < 100) Serial.print('0');
+    if (nomorFile < 10)  Serial.print('0');
     Serial.print(nomorFile);
-    Serial.print(' ');
-    Serial.println(namaSuara(nomorFile));
+    Serial.print(".mp3 ");
+    Serial.println(kejadian ? namaSuara(kejadian) : "Tes dari web");
   }
   dfPlayer.playFolder(FOLDER_SUARA, nomorFile);
   waktuPerintahAudio = millis();
 #endif
-  suaraTerakhir = nomorFile;           // untuk ditampilkan di web
+  suaraTerakhir = kejadian;            // untuk ditampilkan di web
+  fileTerakhir  = nomorFile;
+  idleDijeda    = false;
+}
+
+// Putar suara untuk satu kejadian (SUARA_xxx), memakai file pilihan di web.
+void putarSuara(int kejadian) {
+  putarFile(kejadian, fileUntuk(kejadian));
+}
+
+// Hentikan suara (tombol Stop di web).
+// Musik idle juga berhenti sampai ada suara berikutnya (pukulan / tes).
+void hentikanSuara() {
+#if PAKAI_AUDIO
+  dfPlayer.stop();
+  waktuPerintahAudio = millis();
+#endif
+  idleDijeda = true;
 }
 
 // true jika DFPlayer sedang memutar.
@@ -394,7 +431,7 @@ bool audioSedangMain() {
 // Saat menunggu pukulan: jika tidak ada suara, putar (ulang) musik idle.
 // Suara hasil yang masih berbunyi dibiarkan selesai dulu.
 void jagaMusikIdle() {
-  if (cfg.musikIdle && !audioSedangMain()) {
+  if (cfg.musikIdle && !idleDijeda && !audioSedangMain()) {
     putarSuara(SUARA_IDLE);
   }
 }
@@ -502,6 +539,11 @@ void efekApi(int pendinginan, int percikan, int jeda) {
 //  BAGIAN 7 : PENGATURAN TERSIMPAN & RESET
 // =====================================================================
 
+// Nomor file suara awal: kejadian 1 = 001.mp3 ... kejadian 6 = 006.mp3.
+void fileSuaraDefault() {
+  for (int i = 0; i < JUMLAH_SUARA; i++) cfg.fileSuara[i] = i + 1;
+}
+
 // Isi pengaturan dengan nilai awal dari Bagian 2.
 void pengaturanDefault() {
   cfg.kode       = KODE_PENGATURAN;
@@ -515,6 +557,7 @@ void pengaturanDefault() {
   cfg.penghalus   = PENGHALUS_AWAL;
   cfg.kecepatanIdle  = KECEPATAN_IDLE_AWAL;
   cfg.kecepatanPukul = KECEPATAN_PUKUL_AWAL;
+  fileSuaraDefault();
 }
 
 // Jaga agar semua nilai masuk akal. Batas atas selalu di atas batas
@@ -531,25 +574,33 @@ void rapikanPengaturan() {
   cfg.penghalus   = constrain(cfg.penghalus, 1, MAKS_PENGHALUS);
   cfg.kecepatanIdle  = constrain(cfg.kecepatanIdle,  KECEPATAN_MIN, KECEPATAN_MAKS);
   cfg.kecepatanPukul = constrain(cfg.kecepatanPukul, KECEPATAN_MIN, KECEPATAN_MAKS);
+  for (int i = 0; i < JUMLAH_SUARA; i++) {
+    if (cfg.fileSuara[i] < 1) cfg.fileSuara[i] = i + 1;   // 0 tidak boleh
+  }
 }
 
 // Baca pengaturan dari flash. Jika belum pernah disimpan, pakai nilai awal.
 void muatPengaturan() {
   EEPROM.begin(sizeof(Pengaturan));
   EEPROM.get(0, cfg);
-  if (cfg.kode == KODE_TANPA_KALIBRASI || cfg.kode == KODE_TANPA_KECEPATAN) {
+  if (cfg.kode == KODE_TANPA_KALIBRASI || cfg.kode == KODE_TANPA_KECEPATAN ||
+      cfg.kode == KODE_TANPA_FILE) {
     // Disimpan versi sebelumnya: isi yang sudah ada tetap dipakai,
     // kolom yang belum ada di versi itu diisi nilai awal.
+    Serial.print("Pengaturan lama dipakai, nilai awal untuk:");
     if (cfg.kode == KODE_TANPA_KALIBRASI) {
-      Serial.println("Pengaturan lama dipakai, kalibrasi & kecepatan animasi = nilai awal");
+      Serial.print(" kalibrasi,");
       cfg.potongDerau = POTONG_DERAU_AWAL;
       cfg.pengali     = PENGALI_AWAL;
       cfg.penghalus   = PENGHALUS_AWAL;
-    } else {
-      Serial.println("Pengaturan lama dipakai, kecepatan animasi = nilai awal");
     }
-    cfg.kecepatanIdle  = KECEPATAN_IDLE_AWAL;
-    cfg.kecepatanPukul = KECEPATAN_PUKUL_AWAL;
+    if (cfg.kode != KODE_TANPA_FILE) {
+      Serial.print(" kecepatan animasi,");
+      cfg.kecepatanIdle  = KECEPATAN_IDLE_AWAL;
+      cfg.kecepatanPukul = KECEPATAN_PUKUL_AWAL;
+    }
+    Serial.println(" file suara");
+    fileSuaraDefault();
     cfg.kode = KODE_PENGATURAN;
   } else if (cfg.kode != KODE_PENGATURAN) {
     Serial.println("Pengaturan: pakai nilai awal");
@@ -1189,8 +1240,8 @@ void tampilMonitorSerial() {
   Serial.print(teksStatus());
   Serial.print("] [Suara ");
 #if PAKAI_AUDIO
-  if (suaraTerakhir) {
-    Serial.print(suaraTerakhir);
+  if (fileTerakhir) {
+    Serial.print(fileTerakhir);
     Serial.print(' ');
     Serial.print(namaSuara(suaraTerakhir));
   } else {
@@ -1245,6 +1296,9 @@ void cekPerintahSerial() {
 //    /kalibrasi mulai kalibrasi otomatis (POST)
 //    /reset   hapus rekor & riwayat (POST)
 //    /default kembalikan pengaturan awal (POST)
+//    /putar   putar satu file MP3 untuk tes, f = nomor file (POST)
+//    /stop    hentikan suara (POST)
+//    /volume  ubah volume langsung & simpan, v = 0-30 (POST)
 
 #if PAKAI_WIFI
 
@@ -1272,7 +1326,10 @@ button{padding:10px 14px;font-size:15px;border:0;border-radius:6px;margin:10px 6
 button.abu{background:#444;color:#eee}
 button:disabled{opacity:.5}
 .sub{margin-top:18px;padding-top:12px;border-top:1px solid #333;font-weight:bold}
-#pesan{color:#8f8;font-size:14px;min-height:18px;margin-top:8px}
+#pesan,#pesanSuara{color:#8f8;font-size:14px;min-height:18px;margin-top:8px}
+.baris{display:grid;grid-template-columns:1fr 84px 52px;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.baris input{padding:6px}
+.baris button{margin:0;padding:8px 0}
 </style></head><body>
 <h1>ProMild Hammer</h1>
 
@@ -1322,16 +1379,13 @@ button:disabled{opacity:.5}
  <input type="number" id="kali" min="0.001" step="any">
  <label>Penghalus <small>rata-rata beberapa bacaan, 1 = mati. 3&ndash;5 membuat nilai saat diam lebih tenang, tetapi pukulan yang sangat singkat terbaca lebih kecil</small></label>
  <input type="number" id="halus" min="1" max="10">
- <div class="sub">Lampu &amp; suara</div>
+ <div class="sub">Lampu</div>
  <label>Kecerahan LED: <span id="vbr"></span></label>
  <input type="range" id="br" min="5" max="255">
  <label>Kecepatan animasi LED (menunggu): <span id="vcIdle"></span>% <small>animasi meteor saat menunggu pukulan. 100 = normal, 200 = 2&times; lebih cepat, 50 = 2&times; lebih lambat</small></label>
  <input type="range" id="cIdle" min="25" max="400" step="5">
  <label>Kecepatan animasi pukulan: <span id="vcPukul"></span>% <small>kilatan, meteran naik, dan kedip setelah pukulan</small></label>
  <input type="range" id="cPukul" min="25" max="400" step="5">
- <label>Volume suara: <span id="vvol"></span></label>
- <input type="range" id="vol" min="0" max="30">
- <label><input type="checkbox" id="musik"> Musik idle saat menunggu</label>
  <button onclick="simpan()">Simpan</button>
  <button class="abu" onclick="perintah('/tare','Sensor di-nol-kan')">Nol-kan sensor</button>
  <button class="abu" onclick="perintah('/reset','Rekor &amp; riwayat dihapus')">Hapus rekor</button>
@@ -1344,8 +1398,28 @@ button:disabled{opacity:.5}
  Tekan <b>Nol-kan sensor</b> jika nilai asli saat diam terus naik.</div>
 </div>
 
+<div class="kartu">
+ <b>Suara</b>
+ <div class="ket" style="text-align:left;margin-top:4px">Sedang diputar: <b id="sndNow" style="color:#eee">-</b></div>
+ <label>Volume: <span id="vvol"></span> <small>dari 30. Langsung terdengar &amp; tersimpan saat slider dilepas</small></label>
+ <input type="range" id="vol" min="0" max="30">
+ <label><input type="checkbox" id="musik"> Musik idle saat menunggu pukulan</label>
+ <div class="sub">File MP3 untuk tiap kejadian</div>
+ <div class="ket" style="text-align:left">Isi nomor file di folder <b>01</b> microSD (1 = 001.mp3, 12 = 012.mp3, maksimal 255). Tekan &#9654; untuk mendengar.</div>
+ <div id="daftarFile"></div>
+ <div class="sub">Tes file lain</div>
+ <div class="baris"><span>Nomor file</span><input type="number" id="fTes" min="1" max="255" value="1"><button onclick="putar($('fTes').value)">&#9654;</button></div>
+ <button onclick="simpan()">Simpan</button>
+ <button class="abu" onclick="stopSuara()">&#9632; Stop</button>
+ <div id="pesanSuara"></div>
+ <div class="ket" style="text-align:left;margin-top:8px">Menambah lagu sendiri: salin file ke folder <b>01</b> microSD lewat komputer, beri nama 3 angka berurutan (mis. <b>007.mp3</b>, <b>008.mp3</b>), lalu isi nomornya di atas dan tekan <b>Simpan</b>. File MP3 tidak bisa dikirim lewat web ini karena microSD terpasang di DFPlayer, bukan di NodeMCU.</div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
+const NAMA_SUARA=['Musik idle','Bunyi pukulan','Hasil rendah','Hasil sedang','Hasil tinggi','Nilai penuh'];
+const tiga=n=>String(n).padStart(3,'0');
+$('daftarFile').innerHTML=NAMA_SUARA.map((n,i)=>'<div class="baris"><span>'+n+'</span><input type="number" id="file'+i+'" min="1" max="255"><button onclick="putar($(\'file'+i+'\').value)">&#9654;</button></div>').join('');
 let isiForm=true;
 let kalTadi=0;           // tahap kalibrasi pada data sebelumnya
 const data=[];           // nilai sensor untuk grafik
@@ -1363,6 +1437,8 @@ function gambar(bawah,atas){
 }
 $('br').oninput=()=>$('vbr').textContent=$('br').value;
 $('vol').oninput=()=>$('vvol').textContent=$('vol').value;
+$('vol').onchange=()=>fetch('/volume',{method:'POST',body:new URLSearchParams({v:$('vol').value})})
+ .then(r=>pesanS(r.ok?'Volume '+$('vol').value+' tersimpan':'Gagal mengubah volume')).catch(()=>pesanS('Gagal mengubah volume'));
 $('cIdle').oninput=()=>$('vcIdle').textContent=$('cIdle').value;
 $('cPukul').oninput=()=>$('vcPukul').textContent=$('cPukul').value;
 function tampil(d){
@@ -1377,7 +1453,8 @@ function tampil(d){
  $('bar').style.width=Math.min(d.pct,100)+'%';
  $('atasTeks').textContent=d.atas; $('best').textContent=d.best;
  $('cnt').textContent=d.count; $('st').textContent=d.status;
- $('snd').textContent=d.audio?(d.snd?d.snd+'. '+d.sndNama:'-'):'audio mati';
+ $('snd').textContent=d.audio?(d.sndFile?tiga(d.sndFile)+' '+d.sndNama:'-'):'audio mati';
+ $('sndNow').textContent=!d.audio?'audio mati':(d.main&&d.sndFile?'01/'+tiga(d.sndFile)+'.mp3 ('+d.sndNama+')':(d.jeda?'diam (dihentikan)':'diam'));
  $('sndSt').textContent=d.audio?(d.main?'sedang bunyi':'diam'):'';
  $('hist').textContent=d.hist.length?d.hist.join('  ·  '):'-';
  if(d.kal){
@@ -1397,7 +1474,9 @@ function tampil(d){
   $('br').value=d.br; $('vbr').textContent=d.br; $('vol').value=d.vol; $('vvol').textContent=d.vol;
   $('cIdle').value=d.cIdle; $('vcIdle').textContent=d.cIdle;
   $('cPukul').value=d.cPukul; $('vcPukul').textContent=d.cPukul;
-  $('musik').checked=d.musik; isiForm=false;
+  $('musik').checked=d.musik;
+  d.file.forEach((f,i)=>$('file'+i).value=f);
+  isiForm=false;
  }
 }
 function ambil(){
@@ -1405,12 +1484,23 @@ function ambil(){
   .catch(()=>{$('st').textContent='terputus'})
   .finally(()=>setTimeout(ambil,700));
 }
-function pesan(t){$('pesan').textContent=t;setTimeout(()=>$('pesan').textContent='',3000);}
+function pesan(t){$('pesan').textContent=t;$('pesanSuara').textContent=t;setTimeout(()=>{$('pesan').textContent='';$('pesanSuara').textContent='';},3000);}
+function pesanS(t){$('pesanSuara').textContent=t;setTimeout(()=>$('pesanSuara').textContent='',3000);}
+function putar(f){
+ f=parseInt(f);
+ if(!(f>=1&&f<=255)){pesanS('Nomor file harus 1 sampai 255');return;}
+ fetch('/putar',{method:'POST',body:new URLSearchParams({f})})
+  .then(r=>r.text().then(t=>pesanS(r.ok?'Memutar 01/'+tiga(f)+'.mp3':t))).catch(()=>pesanS('Gagal'));
+}
+function stopSuara(){
+ fetch('/stop',{method:'POST'}).then(r=>pesanS(r.ok?'Suara dihentikan':'Gagal')).catch(()=>pesanS('Gagal'));
+}
 function simpan(){
  const p=new URLSearchParams({bawah:$('bawah').value,atas:$('atas').value,
   potong:$('potong').value,kali:$('kali').value,halus:$('halus').value,
   br:$('br').value,cIdle:$('cIdle').value,cPukul:$('cPukul').value,
   vol:$('vol').value,musik:$('musik').checked?1:0});
+ NAMA_SUARA.forEach((n,i)=>p.append('file'+i,$('file'+i).value));
  fetch('/set',{method:'POST',body:p})
   .then(r=>{pesan(r.ok?'Tersimpan':'Gagal menyimpan');isiForm=true;})
   .catch(()=>pesan('Gagal menyimpan'));
@@ -1440,7 +1530,7 @@ void webHalaman() {
 // singkat tetap terlihat di angka dan grafik. "asli" = nilai asli terbesar.
 void webData() {
   String j;
-  j.reserve(760);
+  j.reserve(860);
   j += F("{\"now\":");    j += puncakWeb;
   puncakWeb = nilaiSensor;              // mulai hitung puncak baru
   j += F(",\"asli\":");   j += asliWeb;
@@ -1452,6 +1542,8 @@ void webData() {
   j += F(",\"status\":\""); j += teksStatus(); j += '"';
   j += F(",\"pesan\":\""); j += pesanSensor; j += '"';
   j += F(",\"snd\":");    j += suaraTerakhir;
+  j += F(",\"sndFile\":"); j += fileTerakhir;
+  j += F(",\"jeda\":");   j += idleDijeda ? F("true") : F("false");
   j += F(",\"sndNama\":\""); j += namaSuara(suaraTerakhir); j += '"';
   j += F(",\"main\":");   j += audioSedangMain() ? F("true") : F("false");
   j += F(",\"audio\":");  j += PAKAI_AUDIO ? F("true") : F("false");
@@ -1467,6 +1559,12 @@ void webData() {
   j += F(",\"cPukul\":"); j += cfg.kecepatanPukul;
   j += F(",\"vol\":");    j += cfg.volume;
   j += F(",\"musik\":");  j += cfg.musikIdle ? F("true") : F("false");
+  j += F(",\"file\":[");
+  for (int i = 0; i < JUMLAH_SUARA; i++) {
+    if (i) j += ',';
+    j += cfg.fileSuara[i];
+  }
+  j += ']';
   j += F(",\"potong\":"); j += String(cfg.potongDerau, 2);
   j += F(",\"kali\":");   j += String(cfg.pengali, 4);
   j += F(",\"halus\":");  j += cfg.penghalus;
@@ -1509,6 +1607,13 @@ void webSimpan() {
   desimalDariWeb("kali",   cfg.pengali);
   angkaDariWeb("halus",    cfg.penghalus);
   if (server.hasArg("musik")) cfg.musikIdle = server.arg("musik") == "1";
+  for (int i = 0; i < JUMLAH_SUARA; i++) {
+    char nama[] = "file0";
+    nama[4] = '0' + i;
+    int nomor = cfg.fileSuara[i];
+    angkaDariWeb(nama, nomor);
+    cfg.fileSuara[i] = constrain(nomor, 1, FILE_MAKS);
+  }
   rapikanPengaturan();
   terapkanPengaturan();
   simpanPengaturan();
@@ -1541,6 +1646,46 @@ void webResetRekor() {
   server.send(200, "text/plain", "ok");
 }
 
+// Putar satu file MP3 untuk tes (tidak saat animasi pukulan / kalibrasi).
+void webPutar() {
+  int nomor = server.arg("f").toInt();
+  if (nomor < 1 || nomor > FILE_MAKS) {
+    server.send(400, "text/plain", "Nomor file harus 1 sampai 255");
+    return;
+  }
+  if (!PAKAI_AUDIO) {
+    server.send(503, "text/plain", "Audio dimatikan di program (PAKAI_AUDIO 0)");
+    return;
+  }
+  if (sedangTampil || tahapKalibrasi) {
+    server.send(409, "text/plain", "Alat sedang sibuk, coba lagi sebentar lagi");
+    return;
+  }
+  putarFile(0, nomor);
+  server.send(200, "text/plain", "ok");
+}
+
+// Hentikan suara. Musik idle menunggu sampai ada suara berikutnya.
+void webStop() {
+  hentikanSuara();
+  server.send(200, "text/plain", "ok");
+}
+
+// Ubah volume langsung, lalu simpan.
+void webVolume() {
+  if (!server.hasArg("v")) {
+    server.send(400, "text/plain", "v kosong");
+    return;
+  }
+  angkaDariWeb("v", cfg.volume);
+  rapikanPengaturan();
+#if PAKAI_AUDIO
+  dfPlayer.volume(cfg.volume);
+#endif
+  simpanPengaturan();
+  server.send(200, "text/plain", "ok");
+}
+
 // Kembalikan pengaturan awal dari Bagian 2.
 void webDefault() {
   pengaturanDefault();
@@ -1570,6 +1715,9 @@ void mulaiWifi() {
   server.on("/kalibrasi", HTTP_POST, webKalibrasi);
   server.on("/reset",   HTTP_POST, webResetRekor);
   server.on("/default", HTTP_POST, webDefault);
+  server.on("/putar",   HTTP_POST, webPutar);
+  server.on("/stop",    HTTP_POST, webStop);
+  server.on("/volume",  HTTP_POST, webVolume);
   server.onNotFound([]() { server.send(404, "text/plain", "Tidak ada"); });
   server.begin();
 #endif
