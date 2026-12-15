@@ -1419,7 +1419,8 @@ button:disabled{opacity:.5}
 const $=id=>document.getElementById(id);
 const NAMA_SUARA=['Musik idle','Bunyi pukulan','Hasil rendah','Hasil sedang','Hasil tinggi','Nilai penuh'];
 const tiga=n=>String(n).padStart(3,'0');
-$('daftarFile').innerHTML=NAMA_SUARA.map((n,i)=>'<div class="baris"><span>'+n+'</span><input type="number" id="file'+i+'" min="1" max="255"><button onclick="putar($(\'file'+i+'\').value)">&#9654;</button></div>').join('');
+$('daftarFile').innerHTML=NAMA_SUARA.map((n,i)=>'<div class="baris"><span>'+n+'</span><input type="number" id="file'+i+'" min="1" max="255"><button onclick="putarBaris('+i+')">&#9654;</button></div>').join('');
+function putarBaris(i){putar($('file'+i).value);}
 let isiForm=true;
 let kalTadi=0;           // tahap kalibrasi pada data sebelumnya
 const data=[];           // nilai sensor untuk grafik
