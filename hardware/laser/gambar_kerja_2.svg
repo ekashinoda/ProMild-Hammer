@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<rect width="420" height="297" fill="#fff"/>
+<rect x="8.00" y="8.00" width="404.00" height="281.00" fill="none" stroke="#000" stroke-width="0.7"/>
+<text x="14.00" y="27.00" font-size="3.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">DAFTAR BAGIAN</text>
+<rect x="14.00" y="30.00" width="10.00" height="5.60" fill="#e8e8e8" stroke="#000" stroke-width="0.35"/>
+<text x="15.50" y="33.90" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">No</text>
+<rect x="24.00" y="30.00" width="52.00" height="5.60" fill="#e8e8e8" stroke="#000" stroke-width="0.35"/>
+<text x="25.50" y="33.90" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">Bagian</text>
+<rect x="76.00" y="30.00" width="44.00" height="5.60" fill="#e8e8e8" stroke="#000" stroke-width="0.35"/>
+<text x="77.50" y="33.90" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">Bahan / ukuran</text>
+<rect x="120.00" y="30.00" width="12.00" height="5.60" fill="#e8e8e8" stroke="#000" stroke-width="0.35"/>
+<text x="121.50" y="33.90" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">Jml</text>
+<rect x="132.00" y="30.00" width="104.00" height="5.60" fill="#e8e8e8" stroke="#000" stroke-width="0.35"/>
+<text x="133.50" y="33.90" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">Keterangan</text>
+<rect x="14.00" y="35.60" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="39.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">1</text>
+<rect x="24.00" y="35.60" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="39.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Dasar</text>
+<rect x="76.00" y="35.60" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="39.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Akrilik 5, Ø120</text>
+<rect x="120.00" y="35.60" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="39.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">1</text>
+<rect x="132.00" y="35.60" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="39.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">file akrilik_5mm</text>
+<rect x="14.00" y="41.20" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="45.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">2</text>
+<rect x="24.00" y="41.20" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="45.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Spacer sudut</text>
+<rect x="76.00" y="41.20" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="45.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Akrilik 5, Ø7</text>
+<rect x="120.00" y="41.20" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="45.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">4</text>
+<rect x="132.00" y="41.20" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="45.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">di bawah 4 sudut sensor</text>
+<rect x="14.00" y="46.80" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="50.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">3</text>
+<rect x="24.00" y="46.80" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="50.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Sensor datar (load cell)</text>
+<rect x="76.00" y="46.80" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="50.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">34×34×2</text>
+<rect x="120.00" y="46.80" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="50.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">1</text>
+<rect x="132.00" y="46.80" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="50.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">bingkai luar ke dasar, lidah tengah ke landasan</text>
+<rect x="14.00" y="52.40" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="56.30" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">4</text>
+<rect x="24.00" y="52.40" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="56.30" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Spacer tengah</text>
+<rect x="76.00" y="52.40" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="56.30" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Akrilik 5, Ø9</text>
+<rect x="120.00" y="52.40" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="56.30" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">1</text>
+<rect x="132.00" y="52.40" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="56.30" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">hanya menyentuh lidah tengah</text>
+<rect x="14.00" y="58.00" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="61.90" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">5</text>
+<rect x="24.00" y="58.00" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="61.90" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Penguat tengah</text>
+<rect x="76.00" y="58.00" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="61.90" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Besi 1, Ø22</text>
+<rect x="120.00" y="58.00" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="61.90" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">1</text>
+<rect x="132.00" y="58.00" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="61.90" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">file besi_1mm</text>
+<rect x="14.00" y="63.60" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="67.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">6</text>
+<rect x="24.00" y="63.60" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="67.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Landasan</text>
+<rect x="76.00" y="63.60" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="67.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Akrilik 5, Ø100</text>
+<rect x="120.00" y="63.60" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="67.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">1</text>
+<rect x="132.00" y="63.60" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="67.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">tepi tidak boleh menyentuh bingkai sensor</text>
+<rect x="14.00" y="69.20" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="73.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">7</text>
+<rect x="24.00" y="69.20" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="73.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Pelat atas</text>
+<rect x="76.00" y="69.20" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="73.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Besi 1, Ø100</text>
+<rect x="120.00" y="69.20" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="73.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">1</text>
+<rect x="132.00" y="69.20" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="73.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">ditempel double tape + 4 baut M3×10 (13)</text>
+<rect x="14.00" y="74.80" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="78.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">8</text>
+<rect x="24.00" y="74.80" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="78.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Karet / foam</text>
+<rect x="76.00" y="74.80" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="78.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">5–10, Ø96</text>
+<rect x="120.00" y="74.80" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="78.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">1</text>
+<rect x="132.00" y="74.80" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="78.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">permukaan yang dipukul</text>
+<rect x="14.00" y="80.40" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="84.30" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">9</text>
+<rect x="24.00" y="80.40" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="84.30" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Baut sensor</text>
+<rect x="76.00" y="80.40" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="84.30" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">M3×16 + mur</text>
+<rect x="120.00" y="80.40" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="84.30" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">4</text>
+<rect x="132.00" y="80.40" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="84.30" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">kepala di atas sensor, mur di bawah dasar</text>
+<rect x="14.00" y="86.00" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="89.90" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">10</text>
+<rect x="24.00" y="86.00" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="89.90" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Baut tengah</text>
+<rect x="76.00" y="86.00" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="89.90" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">M3×20 + mur + ring</text>
+<rect x="120.00" y="86.00" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="89.90" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">1</text>
+<rect x="132.00" y="86.00" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="89.90" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">mur di bawah lidah, masuk lubang Ø14</text>
+<rect x="14.00" y="91.60" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="95.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">11</text>
+<rect x="24.00" y="91.60" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="95.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Stopper</text>
+<rect x="76.00" y="91.60" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="95.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">M4×25 + 2 mur + karet</text>
+<rect x="120.00" y="91.60" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="95.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">4</text>
+<rect x="132.00" y="91.60" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="95.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">setel celah 0,75 mm (0,5–1) ke landasan</text>
+<rect x="14.00" y="97.20" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="101.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">12</text>
+<rect x="24.00" y="97.20" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="101.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Kaki</text>
+<rect x="76.00" y="97.20" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="101.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">karet/spacer M4 ≥10</text>
+<rect x="120.00" y="97.20" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="101.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">4</text>
+<rect x="132.00" y="97.20" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="101.10" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">ruang untuk mur baut tengah</text>
+<rect x="14.00" y="102.80" width="10.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="15.50" y="106.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">13</text>
+<rect x="24.00" y="102.80" width="52.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="25.50" y="106.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Baut pelat</text>
+<rect x="76.00" y="102.80" width="44.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="77.50" y="106.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">M3×10 + mur</text>
+<rect x="120.00" y="102.80" width="12.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="121.50" y="106.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">4</text>
+<rect x="132.00" y="102.80" width="104.00" height="5.60" fill="none" stroke="#000" stroke-width="0.25"/>
+<text x="133.50" y="106.70" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">penyatu (6)+(7), tidak tampak di potongan</text>
+<text x="14.00" y="126.00" font-size="3.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">LANGKAH PEMASANGAN</text>
+<text x="14.00" y="134.00" font-size="3.4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">1. (2) di atas 4 lubang sensor (1), lalu (3) di atasnya, sisi kabel ke</text>
+<text x="19.00" y="140.00" font-size="3.4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">tulisan "kabel". Kunci dengan (9). Lidah tengah harus bebas.</text>
+<text x="14.00" y="146.00" font-size="3.4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">2. Satukan (7) + (6) dengan double tape, kunci dengan (13).</text>
+<text x="14.00" y="152.00" font-size="3.4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">3. (10) dari atas: (7) → (6) → (5) → (4) → lidah (3) → mur.</text>
+<text x="19.00" y="158.00" font-size="3.4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Kencangkan secukupnya (akrilik bisa retak).</text>
+<text x="14.00" y="164.00" font-size="3.4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">4. Cek: landasan hanya menyentuh (4), tidak menyentuh bingkai</text>
+<text x="19.00" y="170.00" font-size="3.4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">sensor maupun kepala (9).</text>
+<text x="14.00" y="176.00" font-size="3.4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">5. (11) dari bawah, setel celah 0,75 mm (0,5–1) ke landasan, kunci mur.</text>
+<text x="14.00" y="182.00" font-size="3.4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">6. Pasang (12), lalu tempel (8). Ikat kabel ke lubang cable ties.</text>
+<text x="14.00" y="188.00" font-size="3.4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">7. Test_HX711: tekan landasan, nilai harus naik ratusan atau lebih.</text>
+<text x="19.00" y="194.00" font-size="3.4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Di web: Nol-kan sensor → Kalibrasi otomatis.</text>
+<rect x="252.00" y="244.00" width="160.00" height="45.00" fill="none" stroke="#000" stroke-width="0.6"/>
+<line x1="252.00" y1="257.00" x2="412.00" y2="257.00" stroke="#000" stroke-width="0.35"/>
+<line x1="252.00" y1="266.00" x2="412.00" y2="266.00" stroke="#000" stroke-width="0.35"/>
+<line x1="310.00" y1="257.00" x2="310.00" y2="266.00" stroke="#000" stroke-width="0.35"/>
+<line x1="364.00" y1="257.00" x2="364.00" y2="266.00" stroke="#000" stroke-width="0.35"/>
+<text x="255.00" y="250.00" font-size="4.2" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">ProMild Hammer</text>
+<text x="255.00" y="255.00" font-size="3.0" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Gambar kerja pemasangan landasan bulat + sensor datar</text>
+<text x="255.00" y="262.50" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Satuan: mm   Kertas: A3</text>
+<text x="313.00" y="262.50" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Tgl: 15-12-2026</text>
+<text x="367.00" y="262.50" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">Lembar 2/2</text>
+<text x="255.00" y="271.00" font-size="2.5" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Skala: tampak atas 1:1, potongan 2:1 (cetak A3 ukuran asli / 100%).</text>
+<text x="255.00" y="274.90" font-size="2.5" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Ukuran sensor masih PERKIRAAN: ukur dulu, ubah buat_laser.py,</text>
+<text x="255.00" y="278.80" font-size="2.5" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">lalu jalankan buat_laser.py dan gambar_kerja.py lagi.</text>
+<text x="255.00" y="282.70" font-size="2.5" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Tinggi susunan: kaki 10 + dasar 5 + spacer 5 + sensor 2 + spacer 5</text>
+<text x="255.00" y="286.60" font-size="2.5" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">+ besi 1 + akrilik 5 + besi 1 + karet 5 = 39 mm.</text>
+</svg>

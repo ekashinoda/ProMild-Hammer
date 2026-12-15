@@ -28,6 +28,19 @@ Ukuran terbesar **Ø120 mm (12 cm)**: dasar. Landasan Ø100 supaya stopper dan k
 >
 > Paling aman: cetak `akrilik_5mm.svg` di kertas skala 100%, lalu tempel sensor di kotak biru dan cek apakah 4 lubangnya pas.
 
+## Gambar kerja pemasangan
+
+[`gambar_kerja.pdf`](gambar_kerja.pdf): 2 lembar A3, cetak ukuran asli (100%).
+
+| Lembar | Isi |
+|---|---|
+| [1](gambar_kerja_1.png) | Potongan A-A skala 2:1 (semua lapisan, baut, stopper, celah 0,75 mm, tinggi total), tampak atas dasar skala 1:1 dengan ukuran lubang, keterangan nomor |
+| [2](gambar_kerja_2.png) | Daftar bagian (13 item: bahan, ukuran, jumlah) dan langkah pemasangan |
+
+![Gambar kerja lembar 1](gambar_kerja_1.png)
+
+Dibuat oleh `gambar_kerja.py` dari ukuran di `buat_laser.py`. Setelah ukuran sensor diubah, jalankan `python3 buat_laser.py` lalu `python3 gambar_kerja.py` supaya gambar ikut berubah (PDF/PNG dibuat ulang dari SVG-nya, misalnya dengan mencetak SVG ke PDF di browser).
+
 ## Susunan (dari atas ke bawah)
 
 ```

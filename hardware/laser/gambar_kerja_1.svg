@@ -1,0 +1,692 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<rect width="420" height="297" fill="#fff"/>
+<rect x="8.00" y="8.00" width="404.00" height="281.00" fill="none" stroke="#000" stroke-width="0.7"/>
+<text x="14.00" y="152.00" font-size="4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">TAMPAK ATAS DASAR  (skala 1:1)</text>
+<text x="14.00" y="157.00" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#444">garis putus-putus = posisi sensor &amp; landasan di atasnya</text>
+<circle cx="114.00" cy="222.00" r="60.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="114.00" cy="222.00" r="50.00" fill="none" stroke="#666" stroke-width="0.25" stroke-dasharray="4 2"/>
+<line x1="50.00" y1="222.00" x2="178.00" y2="222.00" stroke="#000" stroke-width="0.18" stroke-dasharray="8 1.5 1.5 1.5"/>
+<line x1="114.00" y1="158.00" x2="114.00" y2="286.00" stroke="#000" stroke-width="0.18" stroke-dasharray="8 1.5 1.5 1.5"/>
+<circle cx="114.00" cy="222.00" r="40.00" fill="none" stroke="#000" stroke-width="0.18" stroke-dasharray="8 1.5 1.5 1.5"/>
+<circle cx="114.00" cy="222.00" r="52.00" fill="none" stroke="#000" stroke-width="0.18" stroke-dasharray="8 1.5 1.5 1.5"/>
+<circle cx="114.00" cy="222.00" r="7.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<rect x="97.00" y="205.00" width="34.00" height="34.00" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="3 1.5"/>
+<circle cx="100.00" cy="236.00" r="1.70" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="100.00" cy="208.00" r="1.70" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="128.00" cy="236.00" r="1.70" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="128.00" cy="208.00" r="1.70" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="85.72" cy="250.28" r="2.15" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="85.72" cy="193.72" r="2.15" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="142.28" cy="250.28" r="2.15" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="142.28" cy="193.72" r="2.15" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="77.23" cy="258.77" r="2.15" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="77.23" cy="185.23" r="2.15" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="150.77" cy="258.77" r="2.15" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="150.77" cy="185.23" r="2.15" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="157.00" cy="222.00" r="1.70" fill="none" stroke="#666" stroke-width="0.25" stroke-dasharray="1.5 1"/>
+<circle cx="71.00" cy="222.00" r="1.70" fill="none" stroke="#666" stroke-width="0.25" stroke-dasharray="1.5 1"/>
+<circle cx="114.00" cy="179.00" r="1.70" fill="none" stroke="#666" stroke-width="0.25" stroke-dasharray="1.5 1"/>
+<circle cx="114.00" cy="265.00" r="1.70" fill="none" stroke="#666" stroke-width="0.25" stroke-dasharray="1.5 1"/>
+<circle cx="109.00" cy="193.00" r="1.60" fill="none" stroke="#000" stroke-width="0.5"/>
+<circle cx="119.00" cy="193.00" r="1.60" fill="none" stroke="#000" stroke-width="0.5"/>
+<line x1="114.00" y1="162.00" x2="211.50" y2="162.00" stroke="#000" stroke-width="0.25"/>
+<line x1="114.00" y1="282.00" x2="211.50" y2="282.00" stroke="#000" stroke-width="0.25"/>
+<line x1="210.00" y1="162.00" x2="210.00" y2="282.00" stroke="#000" stroke-width="0.25"/>
+<path d="M210.00,162.00 L210.75,164.07 L209.25,164.07 Z" fill="#000"/>
+<path d="M210.00,282.00 L209.25,279.93 L210.75,279.93 Z" fill="#000"/>
+<text x="208.80" y="222.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" transform="rotate(-90 208.80 222.00)">Ø120 dasar</text>
+<line x1="100.00" y1="236.00" x2="100.00" y2="243.50" stroke="#000" stroke-width="0.25"/>
+<line x1="128.00" y1="236.00" x2="128.00" y2="243.50" stroke="#000" stroke-width="0.25"/>
+<line x1="100.00" y1="242.00" x2="128.00" y2="242.00" stroke="#000" stroke-width="0.25"/>
+<path d="M100.00,242.00 L102.07,241.25 L102.07,242.75 Z" fill="#000"/>
+<path d="M128.00,242.00 L125.93,242.75 L125.93,241.25 Z" fill="#000"/>
+<text x="114.00" y="241.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000">28</text>
+<line x1="100.00" y1="208.00" x2="95.50" y2="208.00" stroke="#000" stroke-width="0.25"/>
+<line x1="100.00" y1="236.00" x2="95.50" y2="236.00" stroke="#000" stroke-width="0.25"/>
+<line x1="94.00" y1="208.00" x2="94.00" y2="236.00" stroke="#000" stroke-width="0.25"/>
+<path d="M94.00,208.00 L94.75,210.07 L93.25,210.07 Z" fill="#000"/>
+<path d="M94.00,236.00 L93.25,233.93 L94.75,233.93 Z" fill="#000"/>
+<text x="92.80" y="222.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" transform="rotate(-90 92.80 222.00)">28</text>
+<line x1="142.28" y1="193.72" x2="164.00" y2="178.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="142.28" cy="193.72" r="0.50" fill="#000" stroke="#000" stroke-width="0"/>
+<text x="165.00" y="179.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">4× Ø4.3 stopper M4, PCD Ø80</text>
+<line x1="150.77" y1="258.77" x2="164.00" y2="270.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="150.77" cy="258.77" r="0.50" fill="#000" stroke="#000" stroke-width="0"/>
+<text x="165.00" y="271.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">4× Ø4.3 kaki M4, PCD Ø104</text>
+<line x1="100.00" y1="208.00" x2="56.00" y2="178.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="100.00" cy="208.00" r="0.50" fill="#000" stroke="#000" stroke-width="0"/>
+<text x="55.00" y="179.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#000">4× Ø3.4 baut sensor M3</text>
+<line x1="118.90" y1="226.90" x2="134.00" y2="231.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="118.90" cy="226.90" r="0.50" fill="#000" stroke="#000" stroke-width="0"/>
+<text x="135.00" y="232.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Ø14 lubang mur</text>
+<line x1="109.00" y1="193.00" x2="56.00" y2="189.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="109.00" cy="193.00" r="0.50" fill="#000" stroke="#000" stroke-width="0"/>
+<text x="55.00" y="190.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#000">2× Ø3.2 cable ties, jarak 10</text>
+<line x1="78.50" y1="257.50" x2="56.00" y2="276.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="78.50" cy="257.50" r="0.50" fill="#000" stroke="#000" stroke-width="0"/>
+<text x="55.00" y="277.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#000">landasan Ø100 (di atas)</text>
+<line x1="71.00" y1="222.00" x2="48.00" y2="212.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="71.00" cy="222.00" r="0.50" fill="#000" stroke="#000" stroke-width="0"/>
+<text x="47.00" y="213.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#000">4× Ø3.4 baut pelat</text>
+<text x="48.00" y="215.50" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#444">(di landasan, PCD Ø86)</text>
+<line x1="97.00" y1="239.00" x2="52.00" y2="248.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="97.00" cy="239.00" r="0.50" fill="#000" stroke="#000" stroke-width="0"/>
+<text x="51.00" y="249.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#000">sensor 34×34</text>
+<text x="117.00" y="188.50" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#444">kabel</text>
+<line x1="67.33" y1="268.67" x2="160.67" y2="175.33" stroke="#000" stroke-width="0.35" stroke-dasharray="10 2 2 2"/>
+<line x1="67.33" y1="268.67" x2="64.50" y2="265.84" stroke="#000" stroke-width="0.6"/>
+<path d="M64.50,265.84 L66.68,266.85 L65.52,268.02 Z" fill="#000"/>
+<text x="59.33" y="263.67" font-size="4.5" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">A</text>
+<line x1="160.67" y1="175.33" x2="157.84" y2="172.50" stroke="#000" stroke-width="0.6"/>
+<path d="M157.84,172.50 L160.02,173.52 L158.85,174.68 Z" fill="#000"/>
+<text x="152.67" y="170.33" font-size="4.5" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">A</text>
+<text x="200.00" y="16.00" font-size="4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">POTONGAN A-A  (skala 2:1)</text>
+<text x="200.00" y="21.00" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#444">dipotong lewat diagonal: baut sensor, stopper, kaki</text>
+<line x1="68.00" y1="128.00" x2="332.00" y2="128.00" stroke="#000" stroke-width="0.35"/>
+<text x="68.00" y="132.00" font-size="2.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">meja</text>
+<clipPath id="c86"><rect x="80.00" y="98.00" width="11.70" height="10.00"/></clipPath>
+<g clip-path="url(#c86)">
+<line x1="70.00" y1="108.00" x2="80.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="71.60" y1="108.00" x2="81.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="73.20" y1="108.00" x2="83.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="74.80" y1="108.00" x2="84.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="76.40" y1="108.00" x2="86.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="78.00" y1="108.00" x2="88.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="79.60" y1="108.00" x2="89.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="81.20" y1="108.00" x2="91.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="82.80" y1="108.00" x2="92.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="84.40" y1="108.00" x2="94.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="86.00" y1="108.00" x2="96.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="87.60" y1="108.00" x2="97.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="89.20" y1="108.00" x2="99.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="90.80" y1="108.00" x2="100.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="92.40" y1="108.00" x2="102.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="80.00" y="98.00" width="11.70" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c105"><rect x="100.30" y="98.00" width="15.40" height="10.00"/></clipPath>
+<g clip-path="url(#c105)">
+<line x1="90.30" y1="108.00" x2="100.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="91.90" y1="108.00" x2="101.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="93.50" y1="108.00" x2="103.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="95.10" y1="108.00" x2="105.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="96.70" y1="108.00" x2="106.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="98.30" y1="108.00" x2="108.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="99.90" y1="108.00" x2="109.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="101.50" y1="108.00" x2="111.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="103.10" y1="108.00" x2="113.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="104.70" y1="108.00" x2="114.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="106.30" y1="108.00" x2="116.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="107.90" y1="108.00" x2="117.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="109.50" y1="108.00" x2="119.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="111.10" y1="108.00" x2="121.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="112.70" y1="108.00" x2="122.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="114.30" y1="108.00" x2="124.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="115.90" y1="108.00" x2="125.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="100.30" y="98.00" width="15.40" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c126"><rect x="124.30" y="98.00" width="32.70" height="10.00"/></clipPath>
+<g clip-path="url(#c126)">
+<line x1="114.30" y1="108.00" x2="124.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="115.90" y1="108.00" x2="125.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="117.50" y1="108.00" x2="127.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="119.10" y1="108.00" x2="129.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="120.70" y1="108.00" x2="130.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="122.30" y1="108.00" x2="132.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="123.90" y1="108.00" x2="133.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="125.50" y1="108.00" x2="135.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="127.10" y1="108.00" x2="137.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="128.70" y1="108.00" x2="138.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="130.30" y1="108.00" x2="140.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="131.90" y1="108.00" x2="141.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="133.50" y1="108.00" x2="143.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="135.10" y1="108.00" x2="145.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="136.70" y1="108.00" x2="146.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="138.30" y1="108.00" x2="148.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="139.90" y1="108.00" x2="149.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="141.50" y1="108.00" x2="151.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="143.10" y1="108.00" x2="153.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="144.70" y1="108.00" x2="154.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="146.30" y1="108.00" x2="156.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="147.90" y1="108.00" x2="157.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="149.50" y1="108.00" x2="159.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="151.10" y1="108.00" x2="161.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="152.70" y1="108.00" x2="162.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="154.30" y1="108.00" x2="164.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="155.90" y1="108.00" x2="165.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="157.50" y1="108.00" x2="167.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="124.30" y="98.00" width="32.70" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c158"><rect x="163.80" y="98.00" width="22.20" height="10.00"/></clipPath>
+<g clip-path="url(#c158)">
+<line x1="153.80" y1="108.00" x2="163.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="155.40" y1="108.00" x2="165.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="157.00" y1="108.00" x2="167.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="158.60" y1="108.00" x2="168.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="160.20" y1="108.00" x2="170.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="161.80" y1="108.00" x2="171.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="163.40" y1="108.00" x2="173.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="165.00" y1="108.00" x2="175.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="166.60" y1="108.00" x2="176.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="168.20" y1="108.00" x2="178.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="169.80" y1="108.00" x2="179.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="171.40" y1="108.00" x2="181.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="173.00" y1="108.00" x2="183.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="174.60" y1="108.00" x2="184.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="176.20" y1="108.00" x2="186.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="177.80" y1="108.00" x2="187.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="179.40" y1="108.00" x2="189.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="181.00" y1="108.00" x2="191.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="182.60" y1="108.00" x2="192.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="184.20" y1="108.00" x2="194.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="185.80" y1="108.00" x2="195.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="187.40" y1="108.00" x2="197.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="163.80" y="98.00" width="22.20" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c184"><rect x="214.00" y="98.00" width="22.20" height="10.00"/></clipPath>
+<g clip-path="url(#c184)">
+<line x1="204.00" y1="108.00" x2="214.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="205.60" y1="108.00" x2="215.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="207.20" y1="108.00" x2="217.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="208.80" y1="108.00" x2="218.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="210.40" y1="108.00" x2="220.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="212.00" y1="108.00" x2="222.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="213.60" y1="108.00" x2="223.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="215.20" y1="108.00" x2="225.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="216.80" y1="108.00" x2="226.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="218.40" y1="108.00" x2="228.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="220.00" y1="108.00" x2="230.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="221.60" y1="108.00" x2="231.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="223.20" y1="108.00" x2="233.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="224.80" y1="108.00" x2="234.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="226.40" y1="108.00" x2="236.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="228.00" y1="108.00" x2="238.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="229.60" y1="108.00" x2="239.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="231.20" y1="108.00" x2="241.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="232.80" y1="108.00" x2="242.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="234.40" y1="108.00" x2="244.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="236.00" y1="108.00" x2="246.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="237.60" y1="108.00" x2="247.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="214.00" y="98.00" width="22.20" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c210"><rect x="243.00" y="98.00" width="32.70" height="10.00"/></clipPath>
+<g clip-path="url(#c210)">
+<line x1="233.00" y1="108.00" x2="243.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="234.60" y1="108.00" x2="244.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="236.20" y1="108.00" x2="246.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="237.80" y1="108.00" x2="247.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="239.40" y1="108.00" x2="249.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="241.00" y1="108.00" x2="251.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="242.60" y1="108.00" x2="252.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="244.20" y1="108.00" x2="254.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="245.80" y1="108.00" x2="255.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="247.40" y1="108.00" x2="257.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="249.00" y1="108.00" x2="259.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="250.60" y1="108.00" x2="260.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="252.20" y1="108.00" x2="262.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="253.80" y1="108.00" x2="263.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="255.40" y1="108.00" x2="265.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="257.00" y1="108.00" x2="267.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="258.60" y1="108.00" x2="268.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="260.20" y1="108.00" x2="270.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="261.80" y1="108.00" x2="271.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="263.40" y1="108.00" x2="273.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="265.00" y1="108.00" x2="275.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="266.60" y1="108.00" x2="276.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="268.20" y1="108.00" x2="278.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="269.80" y1="108.00" x2="279.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="271.40" y1="108.00" x2="281.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="273.00" y1="108.00" x2="283.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="274.60" y1="108.00" x2="284.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="276.20" y1="108.00" x2="286.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="243.00" y="98.00" width="32.70" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c242"><rect x="284.30" y="98.00" width="15.40" height="10.00"/></clipPath>
+<g clip-path="url(#c242)">
+<line x1="274.30" y1="108.00" x2="284.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="275.90" y1="108.00" x2="285.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="277.50" y1="108.00" x2="287.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="279.10" y1="108.00" x2="289.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="280.70" y1="108.00" x2="290.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="282.30" y1="108.00" x2="292.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="283.90" y1="108.00" x2="293.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="285.50" y1="108.00" x2="295.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="287.10" y1="108.00" x2="297.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="288.70" y1="108.00" x2="298.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="290.30" y1="108.00" x2="300.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="291.90" y1="108.00" x2="301.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="293.50" y1="108.00" x2="303.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="295.10" y1="108.00" x2="305.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="296.70" y1="108.00" x2="306.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="298.30" y1="108.00" x2="308.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="299.90" y1="108.00" x2="309.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="284.30" y="98.00" width="15.40" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c263"><rect x="308.30" y="98.00" width="11.70" height="10.00"/></clipPath>
+<g clip-path="url(#c263)">
+<line x1="298.30" y1="108.00" x2="308.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="299.90" y1="108.00" x2="309.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="301.50" y1="108.00" x2="311.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="303.10" y1="108.00" x2="313.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="304.70" y1="108.00" x2="314.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="306.30" y1="108.00" x2="316.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="307.90" y1="108.00" x2="317.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="309.50" y1="108.00" x2="319.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="311.10" y1="108.00" x2="321.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="312.70" y1="108.00" x2="322.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="314.30" y1="108.00" x2="324.30" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="315.90" y1="108.00" x2="325.90" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="317.50" y1="108.00" x2="327.50" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="319.10" y1="108.00" x2="329.10" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="320.70" y1="108.00" x2="330.70" y2="98.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="308.30" y="98.00" width="11.70" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<rect x="88.00" y="108.00" width="16.00" height="20.00" fill="#555" stroke="#000" stroke-width="0.5"/>
+<rect x="296.00" y="108.00" width="16.00" height="20.00" fill="#555" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c284"><rect x="153.40" y="88.00" width="3.60" height="10.00"/></clipPath>
+<g clip-path="url(#c284)">
+<line x1="143.40" y1="88.00" x2="153.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="144.60" y1="88.00" x2="154.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="145.80" y1="88.00" x2="155.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="147.00" y1="88.00" x2="157.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="148.20" y1="88.00" x2="158.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="149.40" y1="88.00" x2="159.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="150.60" y1="88.00" x2="160.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="151.80" y1="88.00" x2="161.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="153.00" y1="88.00" x2="163.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="154.20" y1="88.00" x2="164.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="155.40" y1="88.00" x2="165.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="156.60" y1="88.00" x2="166.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="157.80" y1="88.00" x2="167.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="153.40" y="88.00" width="3.60" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c301"><rect x="163.80" y="88.00" width="3.60" height="10.00"/></clipPath>
+<g clip-path="url(#c301)">
+<line x1="153.80" y1="88.00" x2="163.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="155.00" y1="88.00" x2="165.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="156.20" y1="88.00" x2="166.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="157.40" y1="88.00" x2="167.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="158.60" y1="88.00" x2="168.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="159.80" y1="88.00" x2="169.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="161.00" y1="88.00" x2="171.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="162.20" y1="88.00" x2="172.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="163.40" y1="88.00" x2="173.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="164.60" y1="88.00" x2="174.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="165.80" y1="88.00" x2="175.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="167.00" y1="88.00" x2="177.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="168.20" y1="88.00" x2="178.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="163.80" y="88.00" width="3.60" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c318"><rect x="232.60" y="88.00" width="3.60" height="10.00"/></clipPath>
+<g clip-path="url(#c318)">
+<line x1="222.60" y1="88.00" x2="232.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="223.80" y1="88.00" x2="233.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="225.00" y1="88.00" x2="235.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="226.20" y1="88.00" x2="236.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="227.40" y1="88.00" x2="237.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="228.60" y1="88.00" x2="238.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="229.80" y1="88.00" x2="239.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="231.00" y1="88.00" x2="241.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="232.20" y1="88.00" x2="242.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="233.40" y1="88.00" x2="243.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="234.60" y1="88.00" x2="244.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="235.80" y1="88.00" x2="245.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="237.00" y1="88.00" x2="247.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="232.60" y="88.00" width="3.60" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c335"><rect x="243.00" y="88.00" width="3.60" height="10.00"/></clipPath>
+<g clip-path="url(#c335)">
+<line x1="233.00" y1="88.00" x2="243.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="234.20" y1="88.00" x2="244.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="235.40" y1="88.00" x2="245.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="236.60" y1="88.00" x2="246.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="237.80" y1="88.00" x2="247.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="239.00" y1="88.00" x2="249.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="240.20" y1="88.00" x2="250.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="241.40" y1="88.00" x2="251.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="242.60" y1="88.00" x2="252.60" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="243.80" y1="88.00" x2="253.80" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="245.00" y1="88.00" x2="255.00" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="246.20" y1="88.00" x2="256.20" y2="98.00" stroke="#000" stroke-width="0.15"/>
+<line x1="247.40" y1="88.00" x2="257.40" y2="98.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="243.00" y="88.00" width="3.60" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<rect x="151.92" y="84.00" width="5.09" height="4.00" fill="#9aa3ad" stroke="#000" stroke-width="0.5"/>
+<rect x="163.80" y="84.00" width="17.20" height="4.00" fill="#9aa3ad" stroke="#000" stroke-width="0.5"/>
+<rect x="219.00" y="84.00" width="17.20" height="4.00" fill="#9aa3ad" stroke="#000" stroke-width="0.5"/>
+<rect x="243.00" y="84.00" width="5.09" height="4.00" fill="#9aa3ad" stroke="#000" stroke-width="0.5"/>
+<rect x="185.00" y="84.00" width="11.60" height="4.00" fill="#9aa3ad" stroke="#000" stroke-width="0.5"/>
+<rect x="203.40" y="84.00" width="11.60" height="4.00" fill="#9aa3ad" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c358"><rect x="191.00" y="74.00" width="5.60" height="10.00"/></clipPath>
+<g clip-path="url(#c358)">
+<line x1="181.00" y1="74.00" x2="191.00" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="182.20" y1="74.00" x2="192.20" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="183.40" y1="74.00" x2="193.40" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="184.60" y1="74.00" x2="194.60" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="185.80" y1="74.00" x2="195.80" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="187.00" y1="74.00" x2="197.00" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="188.20" y1="74.00" x2="198.20" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="189.40" y1="74.00" x2="199.40" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="190.60" y1="74.00" x2="200.60" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="191.80" y1="74.00" x2="201.80" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="193.00" y1="74.00" x2="203.00" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="194.20" y1="74.00" x2="204.20" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="195.40" y1="74.00" x2="205.40" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="196.60" y1="74.00" x2="206.60" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="197.80" y1="74.00" x2="207.80" y2="84.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="191.00" y="74.00" width="5.60" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c377"><rect x="203.40" y="74.00" width="5.60" height="10.00"/></clipPath>
+<g clip-path="url(#c377)">
+<line x1="193.40" y1="74.00" x2="203.40" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="194.60" y1="74.00" x2="204.60" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="195.80" y1="74.00" x2="205.80" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="197.00" y1="74.00" x2="207.00" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="198.20" y1="74.00" x2="208.20" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="199.40" y1="74.00" x2="209.40" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="200.60" y1="74.00" x2="210.60" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="201.80" y1="74.00" x2="211.80" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="203.00" y1="74.00" x2="213.00" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="204.20" y1="74.00" x2="214.20" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="205.40" y1="74.00" x2="215.40" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="206.60" y1="74.00" x2="216.60" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="207.80" y1="74.00" x2="217.80" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="209.00" y1="74.00" x2="219.00" y2="84.00" stroke="#000" stroke-width="0.15"/>
+<line x1="210.20" y1="74.00" x2="220.20" y2="84.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="203.40" y="74.00" width="5.60" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<rect x="178.00" y="72.00" width="18.60" height="2.00" fill="#333" stroke="#000" stroke-width="0.5"/>
+<rect x="203.40" y="72.00" width="18.60" height="2.00" fill="#333" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c398"><rect x="100.00" y="62.00" width="96.60" height="10.00"/></clipPath>
+<g clip-path="url(#c398)">
+<line x1="90.00" y1="72.00" x2="100.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="91.60" y1="72.00" x2="101.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="93.20" y1="72.00" x2="103.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="94.80" y1="72.00" x2="104.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="96.40" y1="72.00" x2="106.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="98.00" y1="72.00" x2="108.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="99.60" y1="72.00" x2="109.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="101.20" y1="72.00" x2="111.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="102.80" y1="72.00" x2="112.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="104.40" y1="72.00" x2="114.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="106.00" y1="72.00" x2="116.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="107.60" y1="72.00" x2="117.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="109.20" y1="72.00" x2="119.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="110.80" y1="72.00" x2="120.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="112.40" y1="72.00" x2="122.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="114.00" y1="72.00" x2="124.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="115.60" y1="72.00" x2="125.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="117.20" y1="72.00" x2="127.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="118.80" y1="72.00" x2="128.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="120.40" y1="72.00" x2="130.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="122.00" y1="72.00" x2="132.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="123.60" y1="72.00" x2="133.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="125.20" y1="72.00" x2="135.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="126.80" y1="72.00" x2="136.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="128.40" y1="72.00" x2="138.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="130.00" y1="72.00" x2="140.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="131.60" y1="72.00" x2="141.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="133.20" y1="72.00" x2="143.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="134.80" y1="72.00" x2="144.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="136.40" y1="72.00" x2="146.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="138.00" y1="72.00" x2="148.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="139.60" y1="72.00" x2="149.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="141.20" y1="72.00" x2="151.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="142.80" y1="72.00" x2="152.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="144.40" y1="72.00" x2="154.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="146.00" y1="72.00" x2="156.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="147.60" y1="72.00" x2="157.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="149.20" y1="72.00" x2="159.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="150.80" y1="72.00" x2="160.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="152.40" y1="72.00" x2="162.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="154.00" y1="72.00" x2="164.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="155.60" y1="72.00" x2="165.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="157.20" y1="72.00" x2="167.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="158.80" y1="72.00" x2="168.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="160.40" y1="72.00" x2="170.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="162.00" y1="72.00" x2="172.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="163.60" y1="72.00" x2="173.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="165.20" y1="72.00" x2="175.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="166.80" y1="72.00" x2="176.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="168.40" y1="72.00" x2="178.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="170.00" y1="72.00" x2="180.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="171.60" y1="72.00" x2="181.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="173.20" y1="72.00" x2="183.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="174.80" y1="72.00" x2="184.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="176.40" y1="72.00" x2="186.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="178.00" y1="72.00" x2="188.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="179.60" y1="72.00" x2="189.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="181.20" y1="72.00" x2="191.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="182.80" y1="72.00" x2="192.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="184.40" y1="72.00" x2="194.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="186.00" y1="72.00" x2="196.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="187.60" y1="72.00" x2="197.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="189.20" y1="72.00" x2="199.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="190.80" y1="72.00" x2="200.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="192.40" y1="72.00" x2="202.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="194.00" y1="72.00" x2="204.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="195.60" y1="72.00" x2="205.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="197.20" y1="72.00" x2="207.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="100.00" y="62.00" width="96.60" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<rect x="100.00" y="60.00" width="96.60" height="2.00" fill="#333" stroke="#000" stroke-width="0.5"/>
+<clipPath id="c471"><rect x="203.40" y="62.00" width="96.60" height="10.00"/></clipPath>
+<g clip-path="url(#c471)">
+<line x1="193.40" y1="72.00" x2="203.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="195.00" y1="72.00" x2="205.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="196.60" y1="72.00" x2="206.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="198.20" y1="72.00" x2="208.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="199.80" y1="72.00" x2="209.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="201.40" y1="72.00" x2="211.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="203.00" y1="72.00" x2="213.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="204.60" y1="72.00" x2="214.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="206.20" y1="72.00" x2="216.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="207.80" y1="72.00" x2="217.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="209.40" y1="72.00" x2="219.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="211.00" y1="72.00" x2="221.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="212.60" y1="72.00" x2="222.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="214.20" y1="72.00" x2="224.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="215.80" y1="72.00" x2="225.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="217.40" y1="72.00" x2="227.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="219.00" y1="72.00" x2="229.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="220.60" y1="72.00" x2="230.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="222.20" y1="72.00" x2="232.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="223.80" y1="72.00" x2="233.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="225.40" y1="72.00" x2="235.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="227.00" y1="72.00" x2="237.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="228.60" y1="72.00" x2="238.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="230.20" y1="72.00" x2="240.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="231.80" y1="72.00" x2="241.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="233.40" y1="72.00" x2="243.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="235.00" y1="72.00" x2="245.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="236.60" y1="72.00" x2="246.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="238.20" y1="72.00" x2="248.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="239.80" y1="72.00" x2="249.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="241.40" y1="72.00" x2="251.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="243.00" y1="72.00" x2="253.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="244.60" y1="72.00" x2="254.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="246.20" y1="72.00" x2="256.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="247.80" y1="72.00" x2="257.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="249.40" y1="72.00" x2="259.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="251.00" y1="72.00" x2="261.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="252.60" y1="72.00" x2="262.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="254.20" y1="72.00" x2="264.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="255.80" y1="72.00" x2="265.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="257.40" y1="72.00" x2="267.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="259.00" y1="72.00" x2="269.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="260.60" y1="72.00" x2="270.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="262.20" y1="72.00" x2="272.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="263.80" y1="72.00" x2="273.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="265.40" y1="72.00" x2="275.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="267.00" y1="72.00" x2="277.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="268.60" y1="72.00" x2="278.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="270.20" y1="72.00" x2="280.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="271.80" y1="72.00" x2="281.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="273.40" y1="72.00" x2="283.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="275.00" y1="72.00" x2="285.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="276.60" y1="72.00" x2="286.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="278.20" y1="72.00" x2="288.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="279.80" y1="72.00" x2="289.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="281.40" y1="72.00" x2="291.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="283.00" y1="72.00" x2="293.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="284.60" y1="72.00" x2="294.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="286.20" y1="72.00" x2="296.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="287.80" y1="72.00" x2="297.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="289.40" y1="72.00" x2="299.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="291.00" y1="72.00" x2="301.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="292.60" y1="72.00" x2="302.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="294.20" y1="72.00" x2="304.20" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="295.80" y1="72.00" x2="305.80" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="297.40" y1="72.00" x2="307.40" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="299.00" y1="72.00" x2="309.00" y2="62.00" stroke="#000" stroke-width="0.15"/>
+<line x1="300.60" y1="72.00" x2="310.60" y2="62.00" stroke="#000" stroke-width="0.15"/>
+</g>
+<rect x="203.40" y="62.00" width="96.60" height="10.00" fill="none" stroke="#000" stroke-width="0.5"/>
+<rect x="203.40" y="60.00" width="96.60" height="2.00" fill="#333" stroke="#000" stroke-width="0.5"/>
+<rect x="104.00" y="50.00" width="192.00" height="10.00" fill="#222" stroke="#000" stroke-width="0.5"/>
+<rect x="194.50" y="56.00" width="11.00" height="4.00" fill="#777" stroke="#000" stroke-width="0.3"/>
+<rect x="197.00" y="60.00" width="6.00" height="40.00" fill="#bbb" stroke="#000" stroke-width="0.3"/>
+<rect x="194.50" y="88.00" width="11.00" height="4.80" fill="#777" stroke="#000" stroke-width="0.3"/>
+<rect x="154.90" y="80.00" width="11.00" height="4.00" fill="#777" stroke="#000" stroke-width="0.3"/>
+<rect x="157.40" y="84.00" width="6.00" height="32.00" fill="#bbb" stroke="#000" stroke-width="0.3"/>
+<rect x="154.90" y="108.00" width="11.00" height="4.80" fill="#777" stroke="#000" stroke-width="0.3"/>
+<rect x="234.10" y="80.00" width="11.00" height="4.00" fill="#777" stroke="#000" stroke-width="0.3"/>
+<rect x="236.60" y="84.00" width="6.00" height="32.00" fill="#bbb" stroke="#000" stroke-width="0.3"/>
+<rect x="234.10" y="108.00" width="11.00" height="4.80" fill="#777" stroke="#000" stroke-width="0.3"/>
+<rect x="116.00" y="75.50" width="8.00" height="38.10" fill="#bbb" stroke="#000" stroke-width="0.3"/>
+<rect x="113.00" y="108.00" width="14.00" height="5.60" fill="#777" stroke="#000" stroke-width="0.3"/>
+<rect x="113.00" y="91.60" width="14.00" height="6.40" fill="#777" stroke="#000" stroke-width="0.3"/>
+<rect x="115.00" y="73.50" width="10.00" height="2.00" fill="#222" stroke="#000" stroke-width="0.3"/>
+<rect x="276.00" y="75.50" width="8.00" height="38.10" fill="#bbb" stroke="#000" stroke-width="0.3"/>
+<rect x="273.00" y="108.00" width="14.00" height="5.60" fill="#777" stroke="#000" stroke-width="0.3"/>
+<rect x="273.00" y="91.60" width="14.00" height="6.40" fill="#777" stroke="#000" stroke-width="0.3"/>
+<rect x="275.00" y="73.50" width="10.00" height="2.00" fill="#222" stroke="#000" stroke-width="0.3"/>
+<line x1="200.00" y1="130.00" x2="200.00" y2="38.00" stroke="#000" stroke-width="0.18" stroke-dasharray="8 1.5 1.5 1.5"/>
+<text x="200.00" y="36.50" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#c00">▼ titik pukul</text>
+<line x1="90.00" y1="103.00" x2="70.00" y2="120.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="90.00" cy="103.00" r="0.45" fill="#000" stroke="#000" stroke-width="0"/>
+<circle cx="70.00" cy="120.00" r="3.00" fill="#fff" stroke="#000" stroke-width="0.35"/>
+<text x="70.00" y="121.10" font-size="3.2" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">1</text>
+<line x1="160.40" y1="93.00" x2="132.00" y2="140.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="160.40" cy="93.00" r="0.45" fill="#000" stroke="#000" stroke-width="0"/>
+<circle cx="132.00" cy="140.00" r="3.00" fill="#fff" stroke="#000" stroke-width="0.35"/>
+<text x="132.00" y="141.10" font-size="3.2" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">2</text>
+<line x1="155.92" y1="86.00" x2="80.00" y2="70.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="155.92" cy="86.00" r="0.45" fill="#000" stroke="#000" stroke-width="0"/>
+<circle cx="80.00" cy="70.00" r="3.00" fill="#fff" stroke="#000" stroke-width="0.35"/>
+<text x="80.00" y="71.10" font-size="3.2" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">3</text>
+<line x1="207.00" y1="79.00" x2="228.00" y2="140.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="207.00" cy="79.00" r="0.45" fill="#000" stroke="#000" stroke-width="0"/>
+<circle cx="228.00" cy="140.00" r="3.00" fill="#fff" stroke="#000" stroke-width="0.35"/>
+<text x="228.00" y="141.10" font-size="3.2" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">4</text>
+<line x1="220.00" y1="73.00" x2="252.00" y2="40.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="220.00" cy="73.00" r="0.45" fill="#000" stroke="#000" stroke-width="0"/>
+<circle cx="252.00" cy="40.00" r="3.00" fill="#fff" stroke="#000" stroke-width="0.35"/>
+<text x="252.00" y="41.10" font-size="3.2" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">5</text>
+<line x1="270.00" y1="67.00" x2="280.00" y2="40.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="270.00" cy="67.00" r="0.45" fill="#000" stroke="#000" stroke-width="0"/>
+<circle cx="280.00" cy="40.00" r="3.00" fill="#fff" stroke="#000" stroke-width="0.35"/>
+<text x="280.00" y="41.10" font-size="3.2" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">6</text>
+<line x1="288.00" y1="59.00" x2="308.00" y2="40.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="288.00" cy="59.00" r="0.45" fill="#000" stroke="#000" stroke-width="0"/>
+<circle cx="308.00" cy="40.00" r="3.00" fill="#fff" stroke="#000" stroke-width="0.35"/>
+<text x="308.00" y="41.10" font-size="3.2" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">7</text>
+<line x1="140.00" y1="52.00" x2="140.00" y2="40.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="140.00" cy="52.00" r="0.45" fill="#000" stroke="#000" stroke-width="0"/>
+<circle cx="140.00" cy="40.00" r="3.00" fill="#fff" stroke="#000" stroke-width="0.35"/>
+<text x="140.00" y="41.10" font-size="3.2" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">8</text>
+<line x1="239.60" y1="82.00" x2="252.00" y2="140.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="239.60" cy="82.00" r="0.45" fill="#000" stroke="#000" stroke-width="0"/>
+<circle cx="252.00" cy="140.00" r="3.00" fill="#fff" stroke="#000" stroke-width="0.35"/>
+<text x="252.00" y="141.10" font-size="3.2" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">9</text>
+<line x1="200.00" y1="70.00" x2="172.00" y2="40.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="200.00" cy="70.00" r="0.45" fill="#000" stroke="#000" stroke-width="0"/>
+<circle cx="172.00" cy="40.00" r="3.00" fill="#fff" stroke="#000" stroke-width="0.35"/>
+<text x="172.00" y="41.10" font-size="3.2" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">10</text>
+<line x1="280.00" y1="86.00" x2="304.00" y2="140.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="280.00" cy="86.00" r="0.45" fill="#000" stroke="#000" stroke-width="0"/>
+<circle cx="304.00" cy="140.00" r="3.00" fill="#fff" stroke="#000" stroke-width="0.35"/>
+<text x="304.00" y="141.10" font-size="3.2" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">11</text>
+<line x1="96.00" y1="118.00" x2="84.00" y2="140.00" stroke="#000" stroke-width="0.25"/>
+<circle cx="96.00" cy="118.00" r="0.45" fill="#000" stroke="#000" stroke-width="0"/>
+<circle cx="84.00" cy="140.00" r="3.00" fill="#fff" stroke="#000" stroke-width="0.35"/>
+<text x="84.00" y="141.10" font-size="3.2" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">12</text>
+<line x1="285.00" y1="72.00" x2="349.50" y2="72.00" stroke="#000" stroke-width="0.25"/>
+<line x1="285.00" y1="73.50" x2="349.50" y2="73.50" stroke="#000" stroke-width="0.25"/>
+<line x1="348.00" y1="72.00" x2="348.00" y2="73.50" stroke="#000" stroke-width="0.25"/>
+<path d="M348.00,72.00 L348.75,74.07 L347.25,74.07 Z" fill="#000"/>
+<path d="M348.00,73.50 L347.25,71.43 L348.75,71.43 Z" fill="#000"/>
+<text x="346.80" y="72.75" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" transform="rotate(-90 346.80 72.75)">celah 0,75</text>
+<line x1="300.00" y1="60.00" x2="329.50" y2="60.00" stroke="#000" stroke-width="0.25"/>
+<line x1="300.00" y1="128.00" x2="329.50" y2="128.00" stroke="#000" stroke-width="0.25"/>
+<line x1="328.00" y1="60.00" x2="328.00" y2="128.00" stroke="#000" stroke-width="0.25"/>
+<path d="M328.00,60.00 L328.75,62.07 L327.25,62.07 Z" fill="#000"/>
+<path d="M328.00,128.00 L327.25,125.93 L328.75,125.93 Z" fill="#000"/>
+<text x="326.80" y="94.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" transform="rotate(-90 326.80 94.00)">34</text>
+<line x1="312.00" y1="108.00" x2="321.50" y2="108.00" stroke="#000" stroke-width="0.25"/>
+<line x1="312.00" y1="128.00" x2="321.50" y2="128.00" stroke="#000" stroke-width="0.25"/>
+<line x1="320.00" y1="108.00" x2="320.00" y2="128.00" stroke="#000" stroke-width="0.25"/>
+<path d="M320.00,108.00 L320.75,110.07 L319.25,110.07 Z" fill="#000"/>
+<path d="M320.00,128.00 L319.25,125.93 L320.75,125.93 Z" fill="#000"/>
+<text x="318.80" y="118.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" transform="rotate(-90 318.80 118.00)">10</text>
+<line x1="100.00" y1="60.00" x2="100.00" y2="26.50" stroke="#000" stroke-width="0.25"/>
+<line x1="300.00" y1="60.00" x2="300.00" y2="26.50" stroke="#000" stroke-width="0.25"/>
+<line x1="100.00" y1="28.00" x2="300.00" y2="28.00" stroke="#000" stroke-width="0.25"/>
+<path d="M100.00,28.00 L102.07,27.25 L102.07,28.75 Z" fill="#000"/>
+<path d="M300.00,28.00 L297.93,28.75 L297.93,27.25 Z" fill="#000"/>
+<text x="200.00" y="27.00" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000">Ø100 landasan</text>
+<text x="258.00" y="152.00" font-size="3.6" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">KETERANGAN NOMOR</text>
+<circle cx="262.00" cy="158.00" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="262.00" y="159.00" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">1</text>
+<text x="266.00" y="159.00" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Dasar akrilik 5</text>
+<circle cx="262.00" cy="163.60" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="262.00" y="164.60" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">2</text>
+<text x="266.00" y="164.60" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Spacer sudut akrilik</text>
+<circle cx="262.00" cy="169.20" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="262.00" y="170.20" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">3</text>
+<text x="266.00" y="170.20" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Sensor datar</text>
+<circle cx="262.00" cy="174.80" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="262.00" y="175.80" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">4</text>
+<text x="266.00" y="175.80" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Spacer tengah akrilik</text>
+<circle cx="262.00" cy="180.40" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="262.00" y="181.40" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">5</text>
+<text x="266.00" y="181.40" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Penguat besi 1</text>
+<circle cx="262.00" cy="186.00" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="262.00" y="187.00" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">6</text>
+<text x="266.00" y="187.00" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Landasan akrilik 5</text>
+<circle cx="262.00" cy="191.60" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="262.00" y="192.60" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">7</text>
+<text x="266.00" y="192.60" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Pelat atas besi 1</text>
+<circle cx="340.00" cy="158.00" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="340.00" y="159.00" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">8</text>
+<text x="344.00" y="159.00" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Karet / foam</text>
+<circle cx="340.00" cy="163.60" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="340.00" y="164.60" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">9</text>
+<text x="344.00" y="164.60" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Baut sensor M3×16</text>
+<circle cx="340.00" cy="169.20" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="340.00" y="170.20" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">10</text>
+<text x="344.00" y="170.20" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Baut tengah M3×20</text>
+<circle cx="340.00" cy="174.80" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="340.00" y="175.80" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">11</text>
+<text x="344.00" y="175.80" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Stopper M4×25</text>
+<circle cx="340.00" cy="180.40" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="340.00" y="181.40" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">12</text>
+<text x="344.00" y="181.40" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Kaki</text>
+<circle cx="340.00" cy="186.00" r="2.30" fill="none" stroke="#000" stroke-width="0.3"/>
+<text x="340.00" y="187.00" font-size="2.4" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" font-weight="bold">13</text>
+<text x="344.00" y="187.00" font-size="2.7" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Baut pelat M3×10 (tidak tampak)</text>
+<rect x="252.00" y="244.00" width="160.00" height="45.00" fill="none" stroke="#000" stroke-width="0.6"/>
+<line x1="252.00" y1="257.00" x2="412.00" y2="257.00" stroke="#000" stroke-width="0.35"/>
+<line x1="252.00" y1="266.00" x2="412.00" y2="266.00" stroke="#000" stroke-width="0.35"/>
+<line x1="310.00" y1="257.00" x2="310.00" y2="266.00" stroke="#000" stroke-width="0.35"/>
+<line x1="364.00" y1="257.00" x2="364.00" y2="266.00" stroke="#000" stroke-width="0.35"/>
+<text x="255.00" y="250.00" font-size="4.2" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">ProMild Hammer</text>
+<text x="255.00" y="255.00" font-size="3.0" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Gambar kerja pemasangan landasan bulat + sensor datar</text>
+<text x="255.00" y="262.50" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Satuan: mm   Kertas: A3</text>
+<text x="313.00" y="262.50" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Tgl: 15-12-2026</text>
+<text x="367.00" y="262.50" font-size="2.8" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000" font-weight="bold">Lembar 1/2</text>
+<text x="255.00" y="271.00" font-size="2.5" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Skala: tampak atas 1:1, potongan 2:1 (cetak A3 ukuran asli / 100%).</text>
+<text x="255.00" y="274.90" font-size="2.5" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Ukuran sensor masih PERKIRAAN: ukur dulu, ubah buat_laser.py,</text>
+<text x="255.00" y="278.80" font-size="2.5" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">lalu jalankan buat_laser.py dan gambar_kerja.py lagi.</text>
+<text x="255.00" y="282.70" font-size="2.5" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">Tinggi susunan: kaki 10 + dasar 5 + spacer 5 + sensor 2 + spacer 5</text>
+<text x="255.00" y="286.60" font-size="2.5" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#000">+ besi 1 + akrilik 5 + besi 1 + karet 5 = 39 mm.</text>
+</svg>
