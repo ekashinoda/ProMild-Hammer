@@ -1,22 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="152.000mm" height="124.000mm" viewBox="0 0 152.000 124.000">
+<svg xmlns="http://www.w3.org/2000/svg" width="132.000mm" height="104.000mm" viewBox="0 0 132.000 104.000">
 <g id="GRAVIR" fill="none" stroke="#0000FF" stroke-width="0.1">
-<text x="10.000" y="116.000" font-size="4" font-family="Arial" fill="#0000FF" stroke="none">pelat besi atas</text>
+<text x="36.000" y="82.000" font-size="4" font-family="Arial" fill="#0000FF" stroke="none">pelat besi atas</text>
 </g>
 <g id="POTONG" fill="none" stroke="#FF0000" stroke-width="0.1">
-<line x1="12.000" y1="122.000" x2="112.000" y2="122.000"/>
-<line x1="122.000" y1="112.000" x2="122.000" y2="12.000"/>
-<line x1="112.000" y1="2.000" x2="12.000" y2="2.000"/>
-<line x1="2.000" y1="12.000" x2="2.000" y2="112.000"/>
-<path d="M112.000,122.000 A10.000,10.000 0 0 0 122.000,112.000"/>
-<path d="M122.000,12.000 A10.000,10.000 0 0 0 112.000,2.000"/>
-<path d="M12.000,2.000 A10.000,10.000 0 0 0 2.000,12.000"/>
-<path d="M2.000,112.000 A10.000,10.000 0 0 0 12.000,122.000"/>
-<circle cx="62.000" cy="62.000" r="1.700"/>
-<circle cx="112.000" cy="62.000" r="1.700"/>
-<circle cx="12.000" cy="62.000" r="1.700"/>
-<circle cx="62.000" cy="12.000" r="1.700"/>
-<circle cx="62.000" cy="112.000" r="1.700"/>
-<circle cx="139.000" cy="111.000" r="11.000"/>
-<circle cx="139.000" cy="111.000" r="1.700"/>
+<circle cx="52.000" cy="52.000" r="50.000"/>
+<circle cx="52.000" cy="52.000" r="1.700"/>
+<circle cx="95.000" cy="52.000" r="1.700"/>
+<circle cx="9.000" cy="52.000" r="1.700"/>
+<circle cx="52.000" cy="9.000" r="1.700"/>
+<circle cx="52.000" cy="95.000" r="1.700"/>
+<circle cx="119.000" cy="91.000" r="11.000"/>
+<circle cx="119.000" cy="91.000" r="1.700"/>
 </g>
 </svg>

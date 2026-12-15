@@ -1,11 +1,13 @@
-# File laser cutting landasan (akrilik 5 mm + besi 1 mm)
+# File laser cutting landasan bulat (akrilik 5 mm + besi 1 mm)
 
 Desain landasan untuk **sensor datar** (load cell pelat persegi tipis, celah U, 4 lubang sudut), sama seperti di [docs/Pasang_Sensor_Datar.md](../../docs/Pasang_Sensor_Datar.md).
 
 | File | Bahan | Isi | Ukuran lembar |
 |---|---|---|---|
-| [`akrilik_5mm.dxf`](akrilik_5mm.dxf) / [`.svg`](akrilik_5mm.svg) | Akrilik 5 mm (laser CO2) | dasar 160×160, landasan 120×120, 2 spacer tengah Ø9, 5 spacer sudut Ø7 | ± 286 × 160 mm |
-| [`besi_1mm.dxf`](besi_1mm.dxf) / [`.svg`](besi_1mm.svg) | Pelat besi 1 mm | pelat atas 120×120, penguat bulat Ø22 | ± 148 × 120 mm |
+| [`akrilik_5mm.dxf`](akrilik_5mm.dxf) / [`.svg`](akrilik_5mm.svg) | Akrilik 5 mm (laser CO2) | dasar bulat Ø120, landasan bulat Ø100, 2 spacer tengah Ø9, 5 spacer sudut Ø7 | ± 235 × 120 mm |
+| [`besi_1mm.dxf`](besi_1mm.dxf) / [`.svg`](besi_1mm.svg) | Pelat besi 1 mm | pelat atas bulat Ø100, penguat bulat Ø22 | ± 128 × 100 mm |
+
+Ukuran terbesar **Ø120 mm (12 cm)**: dasar. Landasan Ø100 supaya stopper dan kaki muat di bawah/di luar landasan. Diameter bisa diubah di `buat_laser.py` (`DASAR`, `LANDASAN`); skrip menolak dasar di atas 12 cm dan memeriksa semua lubang tetap muat.
 
 - Satuan **mm**, skala 1:1.
 - Layer **POTONG** (merah) = garis potong. Layer **GRAVIR** (biru) = garis bantu posisi sensor dan tulisan; boleh dimatikan.
@@ -30,16 +32,16 @@ Desain landasan untuk **sensor datar** (load cell pelat persegi tipis, celah U, 
 
 ```
   ▼ palu
-  ═══════════════════  karet / foam 5–10 mm (tidak dipotong laser)
-  ───────────────────  pelat besi atas 1 mm          ┐ disatukan 4 baut M3
-  ███████████████████  landasan akrilik 5 mm         ┘ + double tape busa
+  ═══════════════════  karet / foam 5–10 mm, Ø100 (tidak dipotong laser)
+  ───────────────────  pelat besi atas Ø100, 1 mm   ┐ disatukan 4 baut M3
+  ███████████████████  landasan akrilik Ø100, 5 mm  ┘ + double tape busa
          ▄▄▄           penguat besi Ø22 (1 mm)
          ▐█▌           spacer tengah akrilik Ø9 (5 mm)
    ── sensor ──        lidah tengah dibaut ke atas, bingkai luar ke bawah
    ▐▌         ▐▌       spacer sudut akrilik Ø7 (5 mm) × 4
-  ███████████████████  dasar akrilik 5 mm  (lubang Ø14 di bawah lubang tengah)
-   ▌  stopper M4  ▐    4 baut M4 dari bawah, celah 0,5–1 mm ke landasan
-   ▀ kaki ≥10 mm  ▀    4 kaki di sudut dasar
+  ███████████████████  dasar akrilik Ø120, 5 mm (lubang Ø14 di bawah lubang tengah)
+   ▌  stopper M4  ▐    4 baut M4 dari bawah (lingkaran dalam), celah 0,5–1 mm ke landasan
+   ▀ kaki ≥10 mm  ▀    4 kaki (lingkaran luar)
 ```
 
 ## Baut & bahan lain
@@ -51,7 +53,7 @@ Desain landasan untuk **sensor datar** (load cell pelat persegi tipis, celah U, 
 | Baut M3 × 10 + mur | 4 | Penyatu pelat besi dan landasan akrilik |
 | Baut M4 × 25 + 2 mur | 4 | Stopper yang bisa disetel tingginya |
 | Kaki karet berbaut M4 / spacer M4 ≥ 10 mm | 4 | Kaki dasar (ruang untuk mur baut tengah) |
-| Karet / foam 5–10 mm, ± 120 × 120 | 1 | Lapisan atas yang dipukul |
+| Karet / foam 5–10 mm, Ø100 | 1 | Lapisan atas yang dipukul |
 | Karet tipis kecil | 4 | Ditempel di ujung atas stopper |
 | Double tape busa tipis | secukupnya | Menempel pelat besi ke akrilik |
 
@@ -64,13 +66,13 @@ Ukuran panjang baut adalah perkiraan; sesuaikan dengan tebal sensormu.
 3. **Landasan.** Tempel pelat besi ke akrilik landasan dengan double tape, lalu kunci dengan 4 baut M3 × 10.
 4. **Baut tengah.** Masukkan baut M3 × 20 dari atas: pelat besi → akrilik → penguat besi Ø22 → spacer tengah Ø9 → lidah sensor → mur di bawah lidah (mur masuk ke lubang Ø14 di dasar). Kencangkan secukupnya; terlalu kencang bisa meretakkan akrilik.
 5. **Cek:** landasan hanya menempel pada spacer tengah. Tepinya tidak boleh menyentuh bingkai luar sensor maupun kepala baut sudut.
-6. **Stopper.** Baut M4 dari bawah dasar, mur di atas dasar sebagai pengunci. Putar sampai ujung atasnya (diberi karet tipis) berjarak **0,5–1 mm** di bawah landasan, lalu kunci murnya.
-7. **Kaki** di 4 sudut, supaya mur baut tengah tidak menyentuh meja.
+6. **Stopper.** Di 4 lubang lingkaran dalam dasar (yang tertutup landasan): baut M4 dari bawah dasar, mur di atas dasar sebagai pengunci. Putar sampai ujung atasnya (diberi karet tipis) berjarak **0,5–1 mm** di bawah landasan, lalu kunci murnya.
+7. **Kaki** di 4 lubang lingkaran luar dasar, supaya mur baut tengah tidak menyentuh meja.
 8. Tempel **karet/foam** di atas pelat besi.
 9. Tes dengan `Test_HX711`: tekan landasan dengan tangan, nilai harus naik **ratusan atau lebih**. Lalu upload program utama, di web **Nol-kan sensor** → **Kalibrasi otomatis**.
 
 ## Catatan akrilik
 
-- Akrilik getas: tepi dan sudut sudah dibuat membulat, jangan memukul akrilik langsung tanpa besi dan karet.
+- Akrilik getas: jangan memukul akrilik langsung tanpa besi dan karet.
 - Saat mengencangkan baut, pakai ring di sisi akrilik.
 - Mau lebih kuat: potong landasan akrilik **2 lembar** (10 mm) dan tumpuk, atau ganti dengan polikarbonat 5 mm (gambar sama).

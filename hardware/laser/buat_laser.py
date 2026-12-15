@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Pembuat file laser cutting landasan ProMild Hammer (sensor datar / load cell
-pelat persegi tipis). Hanya butuh Python 3, tanpa library tambahan.
+Pembuat file laser cutting landasan BULAT ProMild Hammer (sensor datar /
+load cell pelat persegi tipis). Dasar maksimal diameter 12 cm. Hanya butuh Python 3, tanpa library tambahan.
 
     python3 buat_laser.py
 
@@ -27,17 +27,15 @@ D_LUBANG_SUDUT      = 3.4   # lubang sudut di dasar (3.4 = baut M3)
 GESER_LUBANG_TENGAH = 0.0   # jarak pusat lubang tengah dari pusat sensor (+ = ke arah sisi kabel)
 D_BAUT_TENGAH       = 3.4   # lubang baut tengah di landasan & pelat besi (3.4 = M3, 4.4 = M4)
 
-# ---------------------------------------------------------------- UKURAN ALAT
-DASAR          = 160.0  # dasar persegi
-R_DASAR        = 8.0    # jari-jari sudut dasar
-LANDASAN       = 120.0  # landasan persegi (akrilik & besi sama)
-R_LANDASAN     = 10.0
+# ---------------------------------------------------------------- UKURAN ALAT (bulat)
+DASAR          = 120.0  # diameter dasar (maksimal 12 cm)
+LANDASAN       = 100.0  # diameter landasan (akrilik & besi sama)
 D_LUBANG_MUR   = 14.0   # lubang tembus di dasar, di bawah lubang tengah (ruang mur & ujung baut)
-POS_STOPPER    = 45.0   # 4 stopper di (+-POS, +-POS) dari pusat, di bawah landasan
+R_STOPPER      = 40.0   # 4 stopper pada jari-jari ini, arah diagonal (45, 135, 225, 315 derajat)
 D_STOPPER      = 4.3    # baut M4 sebagai stopper yang bisa disetel
-POS_KAKI       = 70.0   # 4 kaki di sudut dasar
+R_KAKI         = 52.0   # 4 kaki pada jari-jari ini, arah diagonal
 D_KAKI         = 4.3    # baut M4 / kaki karet berbaut
-POS_BAUT_PELAT = 50.0   # 4 baut penyatu besi + akrilik landasan, di (+-POS,0) dan (0,+-POS)
+R_BAUT_PELAT   = 43.0   # 4 baut penyatu besi + akrilik landasan, arah atas/bawah/kiri/kanan
 D_BAUT_PELAT   = 3.4    # M3
 D_SPACER_TENGAH = 9.0   # cincin akrilik di atas lidah tengah (harus muat di lidah, tidak menyentuh celah U)
 D_SPACER_SUDUT  = 7.0   # cincin akrilik di bawah 4 sudut sensor
@@ -131,29 +129,36 @@ def sudut_sensor():
     cy = -GESER_LUBANG_TENGAH     # pusat sensor
     return [(sx * h, cy + sy * h) for sx in (-1, 1) for sy in (-1, 1)]
 
+def diagonal(r):
+    k = r / math.sqrt(2)
+    return [(sx * k, sy * k) for sx in (-1, 1) for sy in (-1, 1)]
+
+def sumbu(r):
+    return [(r, 0), (-r, 0), (0, r), (0, -r)]
+
 def dasar(g, ox, oy):
-    g.kotak_bulat(ox, oy, DASAR, DASAR, R_DASAR)
+    g.lingkaran(ox, oy, DASAR)
     for x, y in sudut_sensor():
         g.lingkaran(ox + x, oy + y, D_LUBANG_SUDUT)
     g.lingkaran(ox, oy, D_LUBANG_MUR)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            g.lingkaran(ox + sx * POS_STOPPER, oy + sy * POS_STOPPER, D_STOPPER)
-            g.lingkaran(ox + sx * POS_KAKI, oy + sy * POS_KAKI, D_KAKI)
+    for x, y in diagonal(R_STOPPER):
+        g.lingkaran(ox + x, oy + y, D_STOPPER)
+    for x, y in diagonal(R_KAKI):
+        g.lingkaran(ox + x, oy + y, D_KAKI)
     # cable ties di sisi kabel (+y)
     yk = oy - GESER_LUBANG_TENGAH + SENSOR_LEBAR / 2 + 12
     g.lingkaran(ox - 5, yk, D_LUBANG_TIES); g.lingkaran(ox + 5, yk, D_LUBANG_TIES)
     # bantu posisi sensor (gravir)
     g.kotak_bulat(ox, oy - GESER_LUBANG_TENGAH, SENSOR_LEBAR, SENSOR_LEBAR, 0, layer="GRAVIR")
     g.teks(ox - 9, yk + 4, "kabel", 3.5)
-    g.teks(ox - 22, oy - DASAR / 2 + 8, "ProMild Hammer - dasar", 4)
+    g.teks(ox - 22, oy - 42, "ProMild Hammer - dasar", 4)
 
 def landasan(g, ox, oy, judul):
-    g.kotak_bulat(ox, oy, LANDASAN, LANDASAN, R_LANDASAN)
+    g.lingkaran(ox, oy, LANDASAN)
     g.lingkaran(ox, oy, D_BAUT_TENGAH)
-    for x, y in ((POS_BAUT_PELAT, 0), (-POS_BAUT_PELAT, 0), (0, POS_BAUT_PELAT), (0, -POS_BAUT_PELAT)):
+    for x, y in sumbu(R_BAUT_PELAT):
         g.lingkaran(ox + x, oy + y, D_BAUT_PELAT)
-    g.teks(ox - LANDASAN / 2 + 8, oy - LANDASAN / 2 + 6, judul, 4)
+    g.teks(ox - 16, oy - 30, judul, 4)
 
 def cincin(g, x, y, d_luar, d_dalam):
     g.lingkaran(x, y, d_luar); g.lingkaran(x, y, d_dalam)
@@ -165,12 +170,23 @@ def cek_ukuran():
         salah.append("spacer tengah terlalu besar dibanding jarak ke lubang sudut")
     if D_PENGUAT / 2 + 3 > r_sudut:
         salah.append("penguat besi bisa menyentuh kepala baut sudut: kecilkan D_PENGUAT")
-    if POS_STOPPER + D_STOPPER > LANDASAN / 2:
-        salah.append("stopper di luar landasan: kecilkan POS_STOPPER")
-    if POS_STOPPER - D_STOPPER < SENSOR_LEBAR / 2 + abs(GESER_LUBANG_TENGAH) + 3:
-        salah.append("stopper terlalu dekat sensor: besarkan POS_STOPPER")
-    if POS_KAKI + D_KAKI > DASAR / 2:
-        salah.append("kaki di luar dasar")
+    if DASAR > 120:
+        salah.append("dasar lebih dari 12 cm")
+    h = SENSOR_LEBAR / 2
+    r_sensor = math.hypot(h, h + abs(GESER_LUBANG_TENGAH))     # sudut sensor terjauh dari (0,0)
+    if R_STOPPER + D_STOPPER / 2 + 2 > LANDASAN / 2:
+        salah.append("stopper tidak di bawah landasan: kecilkan R_STOPPER")
+    if R_STOPPER - D_STOPPER / 2 < r_sensor + 3:
+        salah.append("stopper terlalu dekat sensor: besarkan R_STOPPER atau LANDASAN")
+    if R_KAKI + D_KAKI / 2 + 2 > DASAR / 2:
+        salah.append("kaki terlalu dekat tepi dasar")
+    if R_KAKI - R_STOPPER < D_KAKI + 3:
+        salah.append("kaki terlalu dekat stopper")
+    if R_BAUT_PELAT + D_BAUT_PELAT / 2 + 3 > LANDASAN / 2:
+        salah.append("baut pelat terlalu dekat tepi landasan")
+    yk = -GESER_LUBANG_TENGAH + h + 12
+    if yk + 6 > DASAR / 2:
+        salah.append("lubang cable ties di luar dasar")
     if D_LUBANG_MUR / 2 + 1 > r_sudut - D_LUBANG_SUDUT / 2:
         salah.append("lubang mur terlalu besar: kena lubang sudut")
     return salah
@@ -185,11 +201,11 @@ def main():
     a = Gambar()                                   # ---- akrilik 5 mm
     dasar(a, DASAR / 2, DASAR / 2)
     lx = DASAR + j + LANDASAN / 2
-    landasan(a, lx, LANDASAN / 2, "landasan akrilik")
+    landasan(a, lx, DASAR - LANDASAN / 2, "landasan akrilik")
     # spacer di bawah landasan
-    y = LANDASAN + j
+    y = 0
     n_t, n_s = 1 + JUMLAH_CADANGAN, 4 + JUMLAH_CADANGAN
-    x = DASAR + j + D_SPACER_TENGAH / 2
+    x = DASAR + j + LANDASAN / 2 - 30 + D_SPACER_TENGAH / 2
     for i in range(n_t):
         cincin(a, x, y + D_SPACER_TENGAH / 2, D_SPACER_TENGAH, D_BAUT_TENGAH); x += D_SPACER_TENGAH + j
     for i in range(n_s):
