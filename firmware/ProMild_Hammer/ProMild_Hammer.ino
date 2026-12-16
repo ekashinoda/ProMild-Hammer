@@ -38,7 +38,10 @@
  *    6. Serial Monitor (9600): satu baris setiap 0,5 detik berisi nilai
  *       sensor, nilai asli, batas bawah, batas atas, status, dan suara.
  *       Ketik 's' untuk hidup/mati monitor, 't' untuk nol-kan sensor,
- *       'k' untuk kalibrasi otomatis.
+ *       'k' untuk kalibrasi otomatis, 'a' untuk masuk/keluar mode aman.
+ *    8. MODE AMAN: jika sensor terpicu terus, HX711 error, atau listrik
+ *       dicabut-colok 3x cepat, pukulan & musik dimatikan, strip berkedip
+ *       kuning, dan hotspot cadangan langsung menyala. Lihat Bagian 9B.
  *    7. Suara dari DFPlayer Mini (microSD): musik idle, bunyi pukulan,
  *       bunyi hasil (rendah/sedang/tinggi/penuh).
  *
@@ -150,6 +153,26 @@ const int MAKS_PENGHALUS_OTOMATIS = 5;         // penghalus terbesar yang dipili
 const unsigned long JENDELA_PUNCAK_MS = 250;  // lama mencari nilai puncak pukulan
 const float LAJU_TITIK_NOL = 0.02;            // seberapa cepat titik nol mengikuti drift saat diam
 const unsigned long LAMA_TERTAHAN_MS = 3000;  // tidak tenang > 3 dtk setelah pukulan -> titik nol diulang
+
+// --- MODE AMAN (darurat) ---
+// Alat masuk mode aman jika:
+//   1. listrik dicabut-colok / tombol RST ditekan NYALA_CEPAT_AMAN kali,
+//      masing-masing kurang dari NYALA_NORMAL_MS setelah menyala;
+//   2. sensor terpicu sendiri: AMAN_TIDAK_TENANG kali berturut-turut tidak
+//      kembali tenang setelah "pukulan", atau AMAN_PICU_CEPAT "pukulan"
+//      berturut-turut muncul kurang dari PICU_CEPAT_MS setelah sensor siap lagi;
+//   3. SENSOR ERROR lebih dari AMAN_SENSOR_ERROR_MS (keluar sendiri saat normal).
+// Saat mode aman: pukulan mati, musik mati, strip berkuning, hotspot cadangan
+// langsung menyala (jika belum tersambung ke hotspot HP), derau diukur dan
+// potong derau dinaikkan SEMENTARA (tidak disimpan). Keluar lewat web
+// (Keluar mode aman / Kalibrasi otomatis berhasil) atau ketik 'a' di Serial.
+const int  NYALA_CEPAT_AMAN    = 3;
+const unsigned long NYALA_NORMAL_MS      = 10000;
+const int  AMAN_TIDAK_TENANG   = 3;
+const int  AMAN_PICU_CEPAT     = 6;
+const unsigned long PICU_CEPAT_MS        = 800;
+const unsigned long AMAN_SENSOR_ERROR_MS = 10000;
+const unsigned long UKUR_DERAU_AMAN_MS   = 3000;
 
 // --- Waktu animasi (pada kecepatan 100%) ---
 // Semua jeda di bawah dibagi kecepatan animasi dari web:
@@ -292,6 +315,19 @@ bool          sedangTampil   = false;    // true selama animasi hasil pukulan
 int           suaraTerakhir  = 0;        // kejadian suara terakhir (SUARA_xxx, 0 = belum ada / tes dari web)
 int           fileTerakhir   = 0;        // nomor file MP3 terakhir diputar (0 = belum ada)
 
+// Mode aman
+enum { AMAN_TIDAK, AMAN_NYALA_CEPAT, AMAN_TERPICU, AMAN_SENSOR, AMAN_MANUAL };
+int           modeAman       = AMAN_TIDAK;   // alasan mode aman (AMAN_TIDAK = normal)
+String        pesanAman      = "";           // penjelasan untuk web & Serial
+int           jumlahTidakTenang = 0;         // "pukulan" berturut-turut yang tidak kembali tenang
+int           jumlahPicuCepat   = 0;         // "pukulan" berturut-turut tepat setelah sensor siap
+unsigned long waktuSiap          = 0;        // kapan sensor terakhir menjadi siap dipukul
+unsigned long waktuMulaiError    = 0;        // kapan sensor mulai error (0 = tidak error)
+unsigned long waktuSensorNormal  = 0;        // kapan sensor kembali normal saat mode aman
+unsigned long waktuUkurAman      = 0;        // mulai ukur derau mode aman (0 = tidak mengukur)
+float         derauAman          = 0;        // nilai asli terbesar saat ukur derau
+bool          potongSementara    = false;    // potong derau dinaikkan mode aman, belum disimpan
+
 #if PAKAI_WIFI
 ESP8266WebServer server(80);
 #endif
@@ -301,6 +337,10 @@ int           modeWifi       = WIFI_MENYAMBUNG;
 unsigned long waktuModeWifi  = 0;        // kapan modeWifi terakhir berubah
 bool          wifiDiganti    = false;    // true: sambung ulang dengan nama/password baru
 unsigned long waktuWifiDiganti = 0;
+
+// Fungsi mode aman (Bagian 9B) yang dipakai lebih awal
+void masukModeAman(int alasan, const char* ket);
+void keluarModeAman(const char* sebab);
 
 // posisi animasi meteor
 int           posisiMeteor     = 0;
@@ -634,8 +674,14 @@ const size_t POSISI_CEK_TANPA_WIFI = (offsetof(Pengaturan, wifiSsid) + 3) & ~(si
 
 // Baca pengaturan dari flash. Jika belum pernah disimpan, atau datanya
 // rusak, pakai nilai awal.
+// Penghitung nyala cepat (mode aman), disimpan tepat SETELAH pengaturan.
+struct HitungNyala { uint32_t tanda; uint8_t jumlah; };
+const int      POSISI_HITUNG_NYALA = sizeof(Pengaturan);
+const uint32_t TANDA_HITUNG_NYALA  = 0x4E59414C;
+const int      UKURAN_EEPROM = sizeof(Pengaturan) + sizeof(HitungNyala);
+
 void muatPengaturan() {
-  EEPROM.begin(sizeof(Pengaturan));
+  EEPROM.begin(UKURAN_EEPROM);
   EEPROM.get(0, cfg);
   bool simpanUlang = false;
   if (cfg.kode == KODE_PENGATURAN) {
@@ -716,6 +762,7 @@ void cetakPengaturan() {
 // Simpan pengaturan ke flash, lalu baca ulang untuk memastikan.
 // false jika flash gagal ditulis.
 bool simpanPengaturan() {
+  potongSementara = false;               // potong derau sementara ikut tersimpan
   cfg.kode    = KODE_PENGATURAN;
   cfg.cekData = hitungCek(cfg);
   EEPROM.put(0, cfg);
@@ -853,6 +900,7 @@ bool nolkanSensor() {
   nilaiAsli   = 0;
   nilaiSensor = 0;
   siapPukul   = true;
+  waktuSiap = millis();
   waktuSensorAkhir = millis();
   Serial.print("Sensor di-nol-kan (bacaan HX711 saat diam: ");
   Serial.print(lroundf(titikNol));
@@ -954,14 +1002,18 @@ bool adaPukulan() {
   if (!siapPukul) {
     if (nilaiSensor < cfg.batasBawah / 2.0) {
       siapPukul = true;                  // sudah tenang, siap pukulan berikutnya
+      waktuSiap = millis();
+      jumlahTidakTenang = 0;
     } else if (millis() - waktuTidakTenang > LAMA_TERTAHAN_MS) {
       Serial.println("Sensor tidak kembali tenang -> titik nol diambil ulang");
+      jumlahTidakTenang++;
       if (!adaNolLama) {                 // ingat titik nol tanpa beban
         titikNolLama = titikNol;
         adaNolLama   = true;
       }
       titikNol  = bacaanHalus;
       siapPukul = true;
+      waktuSiap = millis();
     }
     return false;
   }
@@ -986,6 +1038,11 @@ bool adaPukulan() {
     adaNolLama = false;
     return false;
   }
+
+  // Terpicu tepat setelah sensor siap lagi: kemungkinan derau, bukan palu
+  // (orang perlu waktu untuk mengangkat & mengayunkan palu).
+  if (millis() - waktuSiap < PICU_CEPAT_MS) jumlahPicuCepat++;
+  else                                               jumlahPicuCepat = 0;
 
   Serial.print("PUKULAN! nilai sensor ");
   Serial.print(nilaiPemicu);
@@ -1171,6 +1228,8 @@ void selesaiKalibrasi() {
   Serial.print("KALIBRASI ");
   Serial.println(pesanKalibrasi);
   kedipKalibrasi(kalibrasiBerhasil);
+  if (kalibrasiBerhasil) potongSementara = false;   // potong derau sudah tersimpan
+  if (kalibrasiBerhasil && modeAman) keluarModeAman("kalibrasi berhasil");
 }
 
 // Dipanggil dari loop() selama kalibrasi (pengganti deteksi pukulan).
@@ -1296,11 +1355,165 @@ void tampilkanHasil() {
 
 
 // =====================================================================
+//  BAGIAN 9B : MODE AMAN (DARURAT)
+// =====================================================================
+//  Lihat penjelasan & pengaturan di Bagian 2 (--- MODE AMAN ---).
+
+#if PAKAI_WIFI
+void mulaiCadangan();   // Bagian 11
+#endif
+
+// Masuk mode aman. 'alasan' = AMAN_xxx, 'ket' = penjelasan singkat.
+void masukModeAman(int alasan, const char* ket) {
+  if (modeAman) return;
+  modeAman = alasan;
+  pesanAman = ket;
+  tahapKalibrasi = 0;
+  hentikanSuara();
+  matikanSemua();
+  Serial.print("=== MODE AMAN: ");
+  Serial.print(ket);
+  Serial.println(" ===");
+  Serial.println("Pukulan dimatikan. Atur lewat web, lalu tekan 'Keluar mode aman' (atau ketik a).");
+  // Mulai ukur derau (bukan untuk sensor error: bacaannya tidak bisa dipakai).
+  if (alasan != AMAN_SENSOR && nolkanSensor()) {
+    waktuUkurAman = millis();
+    if (waktuUkurAman == 0) waktuUkurAman = 1;
+    derauAman = 0;
+  }
+#if PAKAI_WIFI
+  // Pastikan web bisa dibuka: hotspot cadangan langsung, tanpa menunggu.
+  if (modeWifi != WIFI_TERSAMBUNG && modeWifi != WIFI_CADANGAN) mulaiCadangan();
+#endif
+}
+
+// Keluar mode aman, kembali normal.
+void keluarModeAman(const char* sebab) {
+  if (!modeAman) return;
+  modeAman = AMAN_TIDAK;
+  waktuUkurAman = 0;
+  jumlahTidakTenang = 0;
+  jumlahPicuCepat = 0;
+  waktuMulaiError = 0;
+  matikanSemua();
+  Serial.print("Mode aman selesai (");
+  Serial.print(sebab);
+  Serial.println(")");
+  if (sensorOk) nolkanSensor();
+  siapPukul = false;                     // tunggu tenang dulu sebelum pukulan pertama
+  waktuTidakTenang = millis();
+}
+
+// Cek pemicu mode aman otomatis (dipanggil dari loop saat normal).
+void cekPemicuAman() {
+  if (jumlahTidakTenang >= AMAN_TIDAK_TENANG) {
+    masukModeAman(AMAN_TERPICU, "sensor terpicu terus dan tidak kembali tenang");
+  } else if (jumlahPicuCepat >= AMAN_PICU_CEPAT) {
+    masukModeAman(AMAN_TERPICU, "sensor terpicu berulang tanpa pukulan (derau)");
+  }
+  if (!sensorOk) {
+    if (waktuMulaiError == 0) waktuMulaiError = millis() ? millis() : 1;
+    else if (millis() - waktuMulaiError > AMAN_SENSOR_ERROR_MS) {
+      String t = F("SENSOR ERROR: ");
+      t += pesanSensor;
+      masukModeAman(AMAN_SENSOR, "SENSOR ERROR");
+      pesanAman = t;
+    }
+  } else {
+    waktuMulaiError = 0;
+  }
+}
+
+// Selesai ukur derau: naikkan potong derau SEMENTARA jika perlu.
+void selesaiUkurDerauAman() {
+  waktuUkurAman = 0;
+  float baru = ceilf(derauAman * 1.5f);
+  if (baru > cfg.potongDerau) {
+    cfg.potongDerau = baru;
+    rapikanPengaturan();
+    potongSementara = true;
+    pesanAman += F(". Derau diam ");
+    pesanAman += lroundf(derauAman);
+    pesanAman += F(": potong derau SEMENTARA dinaikkan ke ");
+    pesanAman += String(cfg.potongDerau, 0);
+    pesanAman += F(" (tekan Simpan agar tetap dipakai)");
+  } else {
+    pesanAman += F(". Derau diam ");
+    pesanAman += lroundf(derauAman);
+    pesanAman += F(": potong derau sudah cukup");
+  }
+  Serial.println(pesanAman);
+}
+
+// Isi loop() selama mode aman: sensor dibaca (untuk web) tapi tidak
+// memicu pukulan. Strip utama = nilai sensor (kuning) dengan batas bawah
+// (merah); strip kedua berkedip kuning pelan.
+void jalankanModeAman() {
+  if (scale.is_ready() && bacaSensor() && waktuUkurAman) {
+    if (nilaiAsli > derauAman) derauAman = nilaiAsli;
+  }
+  if (waktuUkurAman && millis() - waktuUkurAman >= UKUR_DERAU_AMAN_MS) selesaiUkurDerauAman();
+
+  // Sensor error: keluar sendiri setelah sensor normal 5 detik.
+  if (modeAman == AMAN_SENSOR) {
+    if (!sensorOk) waktuSensorNormal = 0;
+    else if (waktuSensorNormal == 0) waktuSensorNormal = millis() ? millis() : 1;
+    else if (millis() - waktuSensorNormal > 5000) { keluarModeAman("sensor normal kembali"); return; }
+  }
+
+  static unsigned long waktuAkhir = 0;
+  if (millis() - waktuAkhir < 100) return;
+  waktuAkhir = millis();
+  uint32_t kuning = stripUtama.Color(255, 140, 0);
+  int jumlah = map(constrain(nilaiSensor, 0, cfg.batasAtas), 0, cfg.batasAtas, 0, JUMLAH_LED);
+  int posBawah = map(cfg.batasBawah, 0, cfg.batasAtas, 0, JUMLAH_LED - 1);
+  stripUtama.clear();
+  isiStrip(stripUtama, kuning, jumlah);
+  stripUtama.setPixelColor(constrain(posBawah, 0, JUMLAH_LED - 1), stripUtama.Color(255, 0, 0));
+  stripUtama.show();
+  bool nyala = (millis() / 1000) % 2 == 0;
+  stripKedua.clear();
+  if (nyala) isiStrip(stripKedua, kuning, JUMLAH_LED);
+  stripKedua.show();
+}
+
+// Hitung nyala cepat (cabut-colok listrik / tombol RST). Dipanggil sekali
+// di setup() setelah pengaturan dimuat. true = masuk mode aman.
+bool cekNyalaCepat() {
+  HitungNyala h;
+  EEPROM.get(POSISI_HITUNG_NYALA, h);
+  if (h.tanda != TANDA_HITUNG_NYALA || h.jumlah > NYALA_CEPAT_AMAN) h.jumlah = 0;
+  h.tanda = TANDA_HITUNG_NYALA;
+  h.jumlah++;
+  bool aman = h.jumlah >= NYALA_CEPAT_AMAN;
+  if (aman) h.jumlah = 0;
+  EEPROM.put(POSISI_HITUNG_NYALA, h);
+  EEPROM.commit();
+  Serial.print("Nyala cepat ke-");
+  Serial.print(aman ? NYALA_CEPAT_AMAN : h.jumlah);
+  Serial.print(" dari ");
+  Serial.println(NYALA_CEPAT_AMAN);
+  return aman;
+}
+
+// Setelah menyala normal NYALA_NORMAL_MS, penghitung nyala cepat di-nol-kan.
+bool hitungNyalaDinolkan = false;
+void jagaHitungNyala() {
+  if (hitungNyalaDinolkan || millis() < NYALA_NORMAL_MS) return;
+  hitungNyalaDinolkan = true;
+  HitungNyala h = { TANDA_HITUNG_NYALA, 0 };
+  EEPROM.put(POSISI_HITUNG_NYALA, h);
+  EEPROM.commit();
+}
+
+
+// =====================================================================
 //  BAGIAN 10 : SERIAL MONITOR
 // =====================================================================
 
 // Status alat dalam kata-kata (untuk Serial Monitor dan web).
 const char* teksStatus() {
+  if (modeAman && tahapKalibrasi == 0) return "MODE AMAN";
   if (!sensorOk)           return "SENSOR ERROR";
   if (tahapKalibrasi == 1) return "kalibrasi: jangan sentuh";
   if (tahapKalibrasi == 2) return "kalibrasi: TEKAN";
@@ -1368,6 +1581,9 @@ void cekPerintahSerial() {
     nolkanSensor();
   } else if (huruf == 'k' || huruf == 'K') {
     if (tahapKalibrasi == 0) mulaiKalibrasi();
+  } else if (huruf == 'a' || huruf == 'A') {
+    if (modeAman) keluarModeAman("perintah Serial");
+    else          masukModeAman(AMAN_MANUAL, "dari Serial Monitor (ketik a)");
   }
 }
 
@@ -1390,6 +1606,7 @@ void cekPerintahSerial() {
 //    /putar   putar satu file MP3 untuk tes, f = nomor file (POST)
 //    /stop    hentikan suara (POST)
 //    /volume  ubah volume langsung & simpan, v = 0-30 (POST)
+//    /aman    mode aman: aksi = keluar / masuk (POST)
 
 #if PAKAI_WIFI
 
@@ -1417,12 +1634,26 @@ button{padding:10px 14px;font-size:15px;border:0;border-radius:6px;margin:10px 6
 button.abu{background:#444;color:#eee}
 button:disabled{opacity:.5}
 .sub{margin-top:18px;padding-top:12px;border-top:1px solid #333;font-weight:bold}
+#aman{display:none;background:#5a0d0d;border:2px solid #f44}
+#aman h2{margin:0 0 6px;font-size:18px;color:#fff}
+#pesanAman{color:#ff8;font-size:14px;min-height:18px;margin-top:8px}
 #pesan,#pesanSuara,#pesanWifi{color:#8f8;font-size:14px;min-height:18px;margin-top:8px}
 .baris{display:grid;grid-template-columns:1fr 84px 52px;gap:8px;align-items:center;margin-top:8px;font-size:14px}
 .baris input{padding:6px}
 .baris button{margin:0;padding:8px 0}
 </style></head><body>
 <h1>ProMild Hammer</h1>
+
+<div class="kartu" id="aman">
+ <h2>&#9888; MODE AMAN</h2>
+ <div id="amanAlasan" style="font-size:14px"></div>
+ <div style="font-size:13px;color:#ccc;margin-top:6px">Pukulan &amp; musik dimatikan, strip berkedip kuning. Perbaiki sensor atau pengaturan, lalu tekan Keluar mode aman. Kalibrasi otomatis yang berhasil juga mengakhiri mode aman.</div>
+ <button onclick="kalibrasi()">Kalibrasi otomatis</button>
+ <button class="abu" onclick="perintah('/tare','Sensor di-nol-kan')">Nol-kan sensor</button>
+ <button class="abu" onclick="if(confirm('Kembalikan semua pengaturan awal?'))perintah('/default','Pengaturan awal dipakai')">Default</button>
+ <button class="abu" onclick="aman('keluar')">Keluar mode aman</button>
+ <div id="pesanAman"></div>
+</div>
 
 <div class="kartu">
  <div class="ket">Pukulan terakhir</div>
@@ -1556,6 +1787,8 @@ function tampil(d){
  $('nowKet').textContent=d.now>=d.bawah?'≥ batas bawah ('+d.bawah+') → memicu pukulan':'di bawah batas bawah ('+d.bawah+')';
  $('asli').textContent=d.asli;
  $('err').textContent=d.pesan?('SENSOR ERROR: '+d.pesan):'';
+ $('aman').style.display=d.aman?'block':'none';
+ if(d.aman)$('amanAlasan').textContent='Alasan: '+d.amanPesan+(d.amanUkur?' (mengukur derau, jangan sentuh landasan…)':'');
  gambar(d.bawah,d.atas);
  $('hit').textContent=d.hit; $('pct').textContent=d.pct;
  $('bar').style.width=Math.min(d.pct,100)+'%';
@@ -1628,7 +1861,11 @@ function simpan(){
   .catch(()=>pesan('Gagal menyimpan'));
 }
 function perintah(url,ok){
- fetch(url,{method:'POST'}).then(r=>r.text().then(t=>{pesan(r.ok?ok:(t||'Gagal'));isiForm=true;})).catch(()=>pesan('Gagal'));
+ fetch(url,{method:'POST'}).then(r=>r.text().then(t=>{pesan(r.ok?ok:(t||'Gagal'));pesanA(r.ok?ok:(t||'Gagal'));isiForm=true;})).catch(()=>pesan('Gagal'));
+}
+function pesanA(t){$('pesanAman').textContent=t;setTimeout(()=>$('pesanAman').textContent='',4000);}
+function aman(a){
+ fetch('/aman',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'aksi='+a}).then(r=>r.text().then(t=>{pesanA(t);pesan(t);isiForm=true;})).catch(()=>pesanA('Gagal'));
 }
 function kalibrasi(){
  $('tombolKal').disabled=true;
@@ -1712,6 +1949,9 @@ void webData() {
   j += F(",\"ip\":\"");  j += (modeWifi == WIFI_CADANGAN ? WiFi.softAPIP() : WiFi.localIP()).toString(); j += '"';
   j += F(",\"apNama\":\""); j += AP_NAMA; j += '"';
   j += F(",\"apPass\":\""); j += AP_PASSWORD; j += '"';
+  j += F(",\"aman\":");  j += modeAman;
+  j += F(",\"amanPesan\":\""); j += jsonAman(pesanAman.c_str()); j += '"';
+  j += F(",\"amanUkur\":"); j += waktuUkurAman ? F("true") : F("false");
   j += '}';
   server.send(200, "application/json", j);
 }
@@ -1769,6 +2009,24 @@ void webSimpan() {
 void webTare() {
   if (nolkanSensor()) server.send(200, "text/plain", "ok");
   else                server.send(500, "text/plain", "HX711 tidak terdeteksi");
+}
+
+// Mode aman: aksi=keluar / masuk.
+void webAman() {
+  String a = server.arg("aksi");
+  if (a == "keluar") {
+    keluarModeAman("dari web");
+    server.send(200, "text/plain", "Mode aman selesai, alat kembali normal");
+  } else if (a == "masuk") {
+    if (sedangTampil || tahapKalibrasi) {
+      server.send(409, "text/plain", "Alat sedang sibuk, coba lagi sebentar lagi");
+      return;
+    }
+    masukModeAman(AMAN_MANUAL, "dari web");
+    server.send(200, "text/plain", "Mode aman aktif");
+  } else {
+    server.send(400, "text/plain", "aksi harus keluar atau masuk");
+  }
 }
 
 // Mulai kalibrasi otomatis. Kemajuan & hasilnya dibaca lewat /data.
@@ -1937,6 +2195,7 @@ void mulaiWifi() {
   server.on("/stop",    HTTP_POST, webStop);
   server.on("/volume",  HTTP_POST, webVolume);
   server.on("/wifi",    HTTP_POST, webWifi);
+  server.on("/aman",    HTTP_POST, webAman);
   server.onNotFound([]() { server.send(404, "text/plain", "Tidak ada"); });
   server.begin();
 #endif
@@ -1959,6 +2218,7 @@ void cekWifi() {
   }
   if (modeWifi == WIFI_CADANGAN) {
     if (WiFi.softAPgetStationNum() > 0) waktuModeWifi = millis();   // ada HP tersambung: tetap
+    else if (modeAman) waktuModeWifi = millis();   // mode aman: hotspot cadangan tetap
     else if (millis() - waktuModeWifi > AP_COBA_LAGI_MS) mulaiSambung();
     return;
   }
@@ -2007,6 +2267,7 @@ void setup() {
   muatPengaturan();
   Serial.print("Pengaturan: ");
   cetakPengaturan();
+  bool nyalaCepat = cekNyalaCepat();
 
   stripUtama.begin();
   stripKedua.begin();
@@ -2019,6 +2280,7 @@ void setup() {
   mulaiAudio();    // +-2 detik, sekalian memberi waktu HX711 stabil
   nolkanSensor();  // titik nol awal (tidak macet walau HX711 tidak tersambung)
   resetGame();
+  if (nyalaCepat) masukModeAman(AMAN_NYALA_CEPAT, "listrik dicabut-colok / RST ditekan 3 kali cepat");
 }
 
 void loop() {
@@ -2026,15 +2288,20 @@ void loop() {
   cekWifi();
   cekSensor();
 
+  jagaHitungNyala();
+
   if (tahapKalibrasi) {
     jalankanKalibrasi();             // selama kalibrasi pukulan tidak dideteksi
+  } else if (modeAman) {
+    jalankanModeAman();              // pukulan mati, web tetap jalan
   } else if (adaPukulan()) {
     tampilkanHasil();
     return;
   } else {
     animasiMeteor();
+    cekPemicuAman();
   }
-  jagaMusikIdle();
+  if (!modeAman) jagaMusikIdle();
   cekPerintahSerial();
   tampilMonitorSerial();
 }

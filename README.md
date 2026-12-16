@@ -15,6 +15,7 @@ Load cell (HX711) membaca pukulan, dua strip LED WS2812B menampilkan hasilnya se
 - Animasi meteor saat menunggu pukulan
 - **Kecepatan animasi** meteor dan animasi pukulan diatur di web (25–400%, 100% = normal)
 - **Suara:** musik idle, bunyi pukulan, suara hasil rendah/sedang/tinggi/penuh
+- **Mode Aman:** jika sensor terpicu terus, HX711 error, atau listrik dicabut-colok 3× cepat, pukulan & musik dimatikan dan web selalu bisa dibuka untuk memperbaiki pengaturan
 - **Semua pengaturan lewat web (hotspot HP):** batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, musik idle, pilihan file MP3 tiap suara, dan nama/password hotspot. Semua tersimpan di EEPROM. Tanpa potensio dan tanpa tombol
 
 ## Struktur repository
@@ -255,12 +256,12 @@ Buka Serial Monitor **9600**. Setiap 0,5 detik tercetak satu baris:
 | Sensor | **Nilai sensor** (sesudah kalibrasi): yang terbesar sejak baris sebelumnya, jadi pukulan singkat tetap terlihat |
 | asli | **Nilai asli** (sebelum kalibrasi): yang terbesar sejak baris sebelumnya |
 | Batas bawah / Batas atas | Pengaturan dari web |
-| Status | `siap`, `memukul` (animasi hasil), `tunggu tenang` (setelah pukulan), `kalibrasi: jangan sentuh` / `kalibrasi: TEKAN`, atau `SENSOR ERROR` diikuti penjelasannya |
+| Status | `siap`, `memukul` (animasi hasil), `tunggu tenang` (setelah pukulan), `kalibrasi: jangan sentuh` / `kalibrasi: TEKAN`, `MODE AMAN`, atau `SENSOR ERROR` diikuti penjelasannya |
 | Suara | Nomor + nama file terakhir yang diputar, dan apakah masih berbunyi |
 
 Saat ada pukulan tercetak, misalnya, `PUKULAN! nilai sensor 54 >= batas bawah 30` lalu `Hasil: 100 -> 8 LED (33% batas atas)`.
 
-Perintah (ketik lalu Enter): `s` = monitor hidup/mati, `t` = nol-kan sensor, `k` = kalibrasi otomatis.
+Perintah (ketik lalu Enter): `s` = monitor hidup/mati, `t` = nol-kan sensor, `k` = kalibrasi otomatis, `a` = masuk/keluar Mode Aman.
 Saat alat menyala dan setiap kali pengaturan disimpan, isi pengaturan dicetak, misalnya:
 `Pengaturan disimpan: batas bawah 30 | batas atas 300 | potong derau 12.00 | pengali 17.647 | penghalus 2`.
 Jeda baris diatur di `JEDA_MONITOR_MS` (Bagian 2).
@@ -332,6 +333,36 @@ Nama & password di Bagian 2 (`WIFI_SSID`, `WIFI_PASSWORD`) hanya nilai **awal**.
 Sambungkan HP ke hotspot itu, buka `http://192.168.4.1`, lalu perbaiki nama/password di kartu WiFi. Selama ada HP yang tersambung ke hotspot cadangan, hotspot itu tetap menyala. Tanpa HP tersambung, setiap 2 menit alat mencoba lagi hotspot HP. Nama/password hotspot cadangan dan lamanya menunggu bisa diubah di Bagian 2 (`AP_NAMA`, `AP_PASSWORD`, `WIFI_TUNGGU_MS`, `AP_COBA_LAGI_MS`).
 
 Alat tetap jalan normal walau hotspot mati atau belum tersambung. Tanpa WiFi sama sekali: ubah `PAKAI_WIFI` menjadi `0`; pengaturan lalu hanya bisa diubah lewat nilai awal di Bagian 2 (ganti juga `KODE_PENGATURAN` agar nilai lama di flash diabaikan). Kalibrasi otomatis tetap bisa lewat `k` di Serial Monitor.
+
+## Mode Aman (darurat)
+
+Kalau alat kacau saat dinyalakan, misalnya lampu terpicu terus padahal tidak dipukul, alat masuk **Mode Aman** supaya tetap bisa diatur lewat web.
+
+![Banner Mode Aman di web](docs/mode_aman.png)
+
+**Kapan masuk Mode Aman**
+
+| Penyebab | Kapan |
+|---|---|
+| **Cabut-colok listrik 3× cepat** (cara manual) | Nyalakan alat, matikan sebelum 10 detik, ulangi sampai nyala ke-3. Tombol RST di NodeMCU juga bisa dipakai. Cara ini selalu bisa dipakai, walaupun sensor atau WiFi kacau |
+| **Sensor terpicu terus** | 3× berturut-turut sensor tidak kembali tenang setelah "pukulan", atau 6× berturut-turut "pukulan" muncul kurang dari 0,8 detik setelah sensor siap (terlalu cepat untuk palu sungguhan) |
+| **HX711 error** | Sensor error lebih dari 10 detik (±12 detik setelah kabel lepas). Keluar sendiri setelah sensor normal 5 detik |
+| **Manual** | Ketik `a` di Serial Monitor |
+
+**Saat Mode Aman**
+- **Pukulan dan musik dimatikan.** Nilai sensor tetap tampil di web.
+- **Strip utama** menampilkan nilai sensor (kuning) dengan titik merah di posisi batas bawah. **Strip kedua** berkedip kuning pelan.
+- **Hotspot cadangan** `ProMild-Hammer` (password `promild123`) langsung menyala kalau alat belum tersambung ke hotspot HP, dan tetap menyala selama Mode Aman. Buka **http://192.168.4.1**.
+- **Derau diukur 3 detik** (kecuali karena HX711 error). Kalau derau lebih besar dari *potong derau*, potong derau dinaikkan **sementara** (1,5× derau) supaya lampu berhenti terpicu sendiri. Angka ini **belum disimpan**: tekan **Simpan** kalau mau dipakai terus, atau jalankan **Kalibrasi otomatis**.
+- Web menampilkan banner merah **MODE AMAN** beserta alasannya, dengan tombol *Kalibrasi otomatis*, *Nol-kan sensor*, *Default*, dan *Keluar mode aman*.
+
+**Cara keluar**
+- Tekan **Keluar mode aman** di web, atau ketik `a` di Serial Monitor.
+- **Kalibrasi otomatis yang berhasil** juga mengakhiri Mode Aman.
+- Mode Aman karena HX711 error berakhir sendiri setelah sensor normal kembali.
+- Mode Aman tidak tersimpan: nyalakan ulang alat secara normal (lebih dari 10 detik), alat kembali normal.
+
+Angka-angkanya (`NYALA_CEPAT_AMAN`, `AMAN_TIDAK_TENANG`, `AMAN_PICU_CEPAT`, `PICU_CEPAT_MS`, `AMAN_SENSOR_ERROR_MS`) ada di Bagian 2 program.
 
 ## Pemakaian pin
 
