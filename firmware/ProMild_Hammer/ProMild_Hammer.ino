@@ -215,9 +215,13 @@ struct Pengaturan {
   // Nomor file MP3 (di folder 01) untuk tiap kejadian, juga di AKHIR struct.
   // fileSuara[0] = musik idle ... fileSuara[5] = nilai penuh.
   uint8_t  fileSuara[JUMLAH_SUARA];
+  // Checksum (CRC32) semua isi di atas. Selalu kolom TERAKHIR: data yang
+  // rusak / tertulis setengah terdeteksi saat menyala, lalu diganti nilai awal.
+  uint32_t cekData;
 };
-const uint32_t KODE_PENGATURAN      = 0x504D4806;   // ganti jika isi struct / nilai awal diubah
+const uint32_t KODE_PENGATURAN      = 0x504D4807;   // ganti jika isi struct / nilai awal diubah
 // Kode versi sebelumnya: isinya tetap dipakai, kolom yang belum ada diisi nilai awal.
+const uint32_t KODE_TANPA_CEK       = 0x504D4806;   // sudah ada semua pengaturan, belum ada checksum
 const uint32_t KODE_TANPA_FILE      = 0x504D4805;   // sudah ada kecepatan animasi, belum ada pilihan file suara
 const uint32_t KODE_TANPA_KECEPATAN = 0x504D4804;   // sudah ada kalibrasi, belum ada kecepatan animasi
 const uint32_t KODE_TANPA_KALIBRASI = 0x504D4803;   // belum ada kalibrasi & kecepatan animasi
@@ -579,11 +583,39 @@ void rapikanPengaturan() {
   }
 }
 
-// Baca pengaturan dari flash. Jika belum pernah disimpan, pakai nilai awal.
+bool simpanPengaturan();   // didefinisikan di bawah, dipakai muatPengaturan()
+
+// CRC32 isi pengaturan (semua byte sebelum kolom cekData).
+uint32_t hitungCek(const Pengaturan &p) {
+  const uint8_t* b = (const uint8_t*)&p;
+  uint32_t crc = 0xFFFFFFFF;
+  for (size_t i = 0; i < offsetof(Pengaturan, cekData); i++) {
+    crc ^= b[i];
+    for (int k = 0; k < 8; k++) crc = (crc >> 1) ^ (0xEDB88320 & (0 - (crc & 1)));
+  }
+  return ~crc;
+}
+
+// Baca pengaturan dari flash. Jika belum pernah disimpan, atau datanya
+// rusak, pakai nilai awal.
 void muatPengaturan() {
   EEPROM.begin(sizeof(Pengaturan));
   EEPROM.get(0, cfg);
-  if (cfg.kode == KODE_TANPA_KALIBRASI || cfg.kode == KODE_TANPA_KECEPATAN ||
+  bool simpanUlang = false;
+  if (cfg.kode == KODE_PENGATURAN) {
+    if (cfg.cekData != hitungCek(cfg)) {
+      Serial.println("Pengaturan RUSAK (checksum salah): pakai nilai awal");
+      pengaturanDefault();
+      simpanUlang = true;
+    } else {
+      Serial.println("Pengaturan dimuat dari EEPROM (checksum OK)");
+    }
+  } else if (cfg.kode == KODE_TANPA_CEK) {
+    // Versi sebelumnya: isinya lengkap, hanya belum ada checksum.
+    Serial.println("Pengaturan lama dipakai (checksum ditambahkan)");
+    cfg.kode = KODE_PENGATURAN;
+    simpanUlang = true;
+  } else if (cfg.kode == KODE_TANPA_KALIBRASI || cfg.kode == KODE_TANPA_KECEPATAN ||
       cfg.kode == KODE_TANPA_FILE) {
     // Disimpan versi sebelumnya: isi yang sudah ada tetap dipakai,
     // kolom yang belum ada di versi itu diisi nilai awal.
@@ -602,11 +634,13 @@ void muatPengaturan() {
     Serial.println(" file suara");
     fileSuaraDefault();
     cfg.kode = KODE_PENGATURAN;
-  } else if (cfg.kode != KODE_PENGATURAN) {
-    Serial.println("Pengaturan: pakai nilai awal");
+    simpanUlang = true;
+  } else {
+    Serial.println("Pengaturan: belum pernah disimpan, pakai nilai awal");
     pengaturanDefault();
   }
   rapikanPengaturan();
+  if (simpanUlang) simpanPengaturan();
 }
 
 // Cetak pengaturan sensor & animasi ke Serial Monitor (satu baris).
@@ -628,13 +662,19 @@ void cetakPengaturan() {
   Serial.println("%");
 }
 
-// Simpan pengaturan ke flash.
-void simpanPengaturan() {
-  cfg.kode = KODE_PENGATURAN;
+// Simpan pengaturan ke flash, lalu baca ulang untuk memastikan.
+// false jika flash gagal ditulis.
+bool simpanPengaturan() {
+  cfg.kode    = KODE_PENGATURAN;
+  cfg.cekData = hitungCek(cfg);
   EEPROM.put(0, cfg);
-  EEPROM.commit();
-  Serial.print("Pengaturan disimpan: ");
+  bool ok = EEPROM.commit();
+  Pengaturan baca;
+  EEPROM.get(0, baca);
+  ok = ok && memcmp(&baca, &cfg, sizeof(Pengaturan)) == 0;
+  Serial.print(ok ? "Pengaturan disimpan: " : "GAGAL menyimpan pengaturan ke EEPROM! ");
   cetakPengaturan();
+  return ok;
 }
 
 // Terapkan pengaturan ke LED dan DFPlayer.
@@ -1439,7 +1479,7 @@ function gambar(bawah,atas){
 $('br').oninput=()=>$('vbr').textContent=$('br').value;
 $('vol').oninput=()=>$('vvol').textContent=$('vol').value;
 $('vol').onchange=()=>fetch('/volume',{method:'POST',body:new URLSearchParams({v:$('vol').value})})
- .then(r=>pesanS(r.ok?'Volume '+$('vol').value+' tersimpan':'Gagal mengubah volume')).catch(()=>pesanS('Gagal mengubah volume'));
+ .then(r=>r.text().then(t=>pesanS(r.ok?'Volume '+$('vol').value+' tersimpan':(t||'Gagal mengubah volume')))).catch(()=>pesanS('Gagal mengubah volume'));
 $('cIdle').oninput=()=>$('vcIdle').textContent=$('cIdle').value;
 $('cPukul').oninput=()=>$('vcPukul').textContent=$('cPukul').value;
 function tampil(d){
@@ -1503,11 +1543,11 @@ function simpan(){
   vol:$('vol').value,musik:$('musik').checked?1:0});
  NAMA_SUARA.forEach((n,i)=>p.append('file'+i,$('file'+i).value));
  fetch('/set',{method:'POST',body:p})
-  .then(r=>{pesan(r.ok?'Tersimpan':'Gagal menyimpan');isiForm=true;})
+  .then(r=>r.text().then(t=>{pesan(r.ok?'Tersimpan di EEPROM':(t||'Gagal menyimpan'));isiForm=true;}))
   .catch(()=>pesan('Gagal menyimpan'));
 }
 function perintah(url,ok){
- fetch(url,{method:'POST'}).then(r=>{pesan(r.ok?ok:'Gagal');isiForm=true;}).catch(()=>pesan('Gagal'));
+ fetch(url,{method:'POST'}).then(r=>r.text().then(t=>{pesan(r.ok?ok:(t||'Gagal'));isiForm=true;})).catch(()=>pesan('Gagal'));
 }
 function kalibrasi(){
  $('tombolKal').disabled=true;
@@ -1596,6 +1636,12 @@ void desimalDariWeb(const char* nama, float &tujuan) {
   if (akhir != teks.c_str()) tujuan = nilai;
 }
 
+// Simpan ke EEPROM lalu balas ke web: "ok", atau pesan gagal.
+void kirimHasilSimpan() {
+  if (simpanPengaturan()) server.send(200, "text/plain", "ok");
+  else server.send(500, "text/plain", "Pengaturan dipakai, tapi GAGAL disimpan ke EEPROM (hilang saat mati)");
+}
+
 // Simpan pengaturan yang dikirim dari halaman web.
 void webSimpan() {
   angkaDariWeb("bawah", cfg.batasBawah);
@@ -1617,8 +1663,7 @@ void webSimpan() {
   }
   rapikanPengaturan();
   terapkanPengaturan();
-  simpanPengaturan();
-  server.send(200, "text/plain", "ok");
+  kirimHasilSimpan();
 }
 
 // Nol-kan sensor (landasan harus diam).
@@ -1683,16 +1728,14 @@ void webVolume() {
 #if PAKAI_AUDIO
   dfPlayer.volume(cfg.volume);
 #endif
-  simpanPengaturan();
-  server.send(200, "text/plain", "ok");
+  kirimHasilSimpan();
 }
 
 // Kembalikan pengaturan awal dari Bagian 2.
 void webDefault() {
   pengaturanDefault();
   terapkanPengaturan();
-  simpanPengaturan();
-  server.send(200, "text/plain", "ok");
+  kirimHasilSimpan();
 }
 
 #endif  // PAKAI_WIFI

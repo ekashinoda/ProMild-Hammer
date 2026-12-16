@@ -287,6 +287,22 @@ Isi halaman (diperbarui otomatis setiap 0,7 detik):
 - **Nilai sensor:** satu angka langsung (merah jika ≥ batas bawah, artinya memicu pukulan), **nilai asli** (sebelum kalibrasi), dan **grafik** ± 40 detik terakhir dengan garis batas bawah (biru) dan batas atas (merah). Jika sensor bermasalah, muncul `SENSOR ERROR` beserta penjelasannya.
 - **Rekor, jumlah pukulan, status, suara yang diputar**, dan 10 pukulan terakhir.
 - **Pengaturan:** batas bawah, batas atas, **kalibrasi** (tombol *Kalibrasi otomatis*, potong derau, pengali, penghalus), kecerahan LED, **kecepatan animasi** (menunggu dan pukulan, lihat [Kecepatan animasi LED](#kecepatan-animasi-led)). Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
+
+#### Apa saja yang tersimpan di EEPROM
+Semua pengaturan dari web disimpan di EEPROM (flash) dan dimuat lagi setiap alat menyala:
+
+| Tersimpan | Kapan disimpan |
+|---|---|
+| Batas bawah, batas atas, kecerahan LED, kecepatan animasi (menunggu & pukulan) | tombol **Simpan** |
+| Kalibrasi: potong derau, pengali, penghalus | tombol **Simpan**, atau otomatis saat **Kalibrasi otomatis** berhasil |
+| Volume | langsung saat slider dilepas |
+| Musik idle hidup/mati, nomor file MP3 tiap kejadian | tombol **Simpan** |
+| Semua di atas kembali ke nilai awal | tombol **Default** |
+
+- Setelah menyimpan, data dibaca ulang. Halaman web menulis **Tersimpan di EEPROM**. Kalau flash gagal ditulis, muncul pesan *GAGAL disimpan ke EEPROM*: pengaturan tetap dipakai, tapi hilang saat alat dimatikan.
+- Data diberi **checksum**. Kalau isinya rusak (misalnya listrik putus tepat saat menyimpan), alat memakai nilai awal dan menulis Serial Monitor `Pengaturan RUSAK (checksum salah)`.
+- Saat menyala, Serial Monitor menulis `Pengaturan dimuat dari EEPROM (checksum OK)` lalu daftar nilainya.
+- **Tidak** disimpan, dan memang sengaja: titik nol sensor (diambil ulang tiap menyala karena berubah dengan suhu dan beban), rekor dan riwayat pukulan, serta nama/password hotspot (ditulis di program, `WIFI_SSID` / `WIFI_PASSWORD`).
 - **Suara:** volume, musik idle, nomor file MP3 untuk tiap kejadian dengan tombol ▶ untuk mendengar, tes file lain, dan Stop. Lihat [Suara: volume & file MP3](#suara-volume--file-mp3).
 - Tombol **Nol-kan sensor**, **Hapus rekor**, dan **Default** (kembali ke nilai awal Bagian 2).
 
