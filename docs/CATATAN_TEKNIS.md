@@ -59,11 +59,11 @@ microSD maksimal 32 GB, format **FAT32**. Salin folder `sd-card/01` dari reposit
 - Tabel di atas adalah nomor file **bawaan**. Jika diganti di web, kejadiannya tetap sama, hanya file MP3 yang diputar berubah.
 
 ### Catatan WiFi & web
-1. ESP tersambung ke hotspot HP sebagai *station* (mode STA). Nama dan password hotspot diisi di Bagian 2 (`WIFI_SSID`, `WIFI_PASSWORD`). Hotspot harus **2,4 GHz**.
+1. ESP tersambung ke hotspot HP sebagai *station* (mode STA). Nama dan password hotspot tersimpan di EEPROM (`cfg.wifiSsid`, `cfg.wifiPass`), diganti lewat `POST /wifi`; nilai awalnya `WIFI_SSID`, `WIFI_PASSWORD` di Bagian 2. Hotspot harus **2,4 GHz**. Gagal tersambung `WIFI_TUNGGU_MS` (30 dtk): mode AP `AP_NAMA` di 192.168.4.1. AP tanpa stasiun selama `AP_COBA_LAGI_MS` (2 mnt): kembali ke STA. AP dan STA tidak dinyalakan bersamaan karena STA yang terus mencari hotspot membuat kanal AP berpindah-pindah.
 2. Program **tidak menunggu** WiFi. Alat langsung bisa dipakai, dan WiFi tersambung sendiri di latar belakang (juga tersambung ulang otomatis jika terputus).
 3. Saat tersambung pertama kali, strip kedua berkedip hijau 3 kali dan IP dicetak di Serial Monitor.
 4. Selama animasi hasil, web tetap dilayani (memakai `tunggu()` sebagai pengganti `delay()`).
-5. Pengaturan web disimpan di flash (EEPROM emulasi). Jika isi `struct Pengaturan` diubah, ganti juga `KODE_PENGATURAN` agar data lama diabaikan.
+5. Pengaturan web disimpan di flash (EEPROM emulasi). Kolom terakhir `cekData` adalah CRC32 semua kolom sebelumnya; data dengan checksum salah diganti nilai awal. `simpanPengaturan()` membaca ulang hasil tulis dan mengembalikan `false` jika gagal (web membalas 500). Jika isi `struct Pengaturan` diubah, tambahkan kolom baru **sebelum** `cekData`, ganti `KODE_PENGATURAN`, dan tambahkan migrasi dari kode lama di `muatPengaturan()`.
    Versi kalibrasi menambah 3 kolom **di akhir** struct (`potongDerau`, `pengali`, `penghalus`) dan memakai kode `0x504D4804`. Data berkode lama `0x504D4803` tetap dibaca: batas bawah, batas atas, kecerahan, volume, dan musik idle dipertahankan, sedangkan kolom kalibrasi diisi nilai awal.
    Versi kecepatan animasi menambah 2 kolom lagi di akhir (`kecepatanIdle`, `kecepatanPukul`) dan memakai kode `0x504D4805`. Data berkode `0x504D4804` (kalibrasi tetap dipakai) dan `0x504D4803` tetap dibaca; kolom yang belum ada diisi nilai awal.
    Versi pilihan file suara menambah `fileSuara[6]` (nomor file 1–255 untuk tiap kejadian) di akhir dan memakai kode `0x504D4806`. Data berkode `0x504D4805`, `0x504D4804`, dan `0x504D4803` tetap dibaca; nomor file diisi `001`–`006`.

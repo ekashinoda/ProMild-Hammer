@@ -15,7 +15,7 @@ Load cell (HX711) membaca pukulan, dua strip LED WS2812B menampilkan hasilnya se
 - Animasi meteor saat menunggu pukulan
 - **Kecepatan animasi** meteor dan animasi pukulan diatur di web (25–400%, 100% = normal)
 - **Suara:** musik idle, bunyi pukulan, suara hasil rendah/sedang/tinggi/penuh
-- **Semua pengaturan lewat web (hotspot HP):** batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, musik idle, dan pilihan file MP3 tiap suara. Tanpa potensio dan tanpa tombol
+- **Semua pengaturan lewat web (hotspot HP):** batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, musik idle, pilihan file MP3 tiap suara, dan nama/password hotspot. Semua tersimpan di EEPROM. Tanpa potensio dan tanpa tombol
 
 ## Struktur repository
 
@@ -26,7 +26,9 @@ ProMild-Hammer/
 ├── firmware/Test_DFPlayer/Test_DFPlayer.ino     ← sketch tes DFPlayer + file suara di microSD
 ├── docs/
 │   ├── BOM_dan_Wiring.md     ← daftar komponen, koneksi pin, cara pasang sensor, panjang kabel
-│   └── CATATAN_TEKNIS.md     ← catatan hardware, audio, daftar perbaikan, struktur program
+│   ├── CATATAN_TEKNIS.md     ← catatan hardware, audio, daftar perbaikan, struktur program
+│   └── Pasang_Sensor_Datar.md ← wiring & cara pasang load cell pelat persegi tipis (bergambar)
+├── hardware/laser/          ← file laser cutting landasan akrilik 5 mm + besi 1 mm (DXF/SVG, bisa dibuat ulang)
 ├── sd-card/01/               ← file MP3 siap salin ke microSD (001.mp3 s.d. 006.mp3)
 ├── sd-card/buat_suara.py     ← pembuat file suara (bisa diubah & dijalankan ulang)
 ├── arsip/program_asli/       ← program awal sebelum diperbaiki (referensi)
@@ -35,7 +37,7 @@ ProMild-Hammer/
 
 ## Mulai cepat
 
-1. **Rakit hardware** sesuai [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md).
+1. **Rakit hardware** sesuai [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md). Pakai load cell pelat persegi tipis (celah U, 4 lubang sudut)? Ikuti [`docs/Pasang_Sensor_Datar.md`](docs/Pasang_Sensor_Datar.md).
    Cara pasang load cell + HX711, koneksi kabel, dan rekomendasi panjang kabel ada di bagian 6 dan 7.
    Wajib: kabel BUSY DFPlayer ke D7, dan daya 5 V masuk ke pin **VIN** (bukan VU). Tombol dan potensio **tidak dipakai lagi**.
 2. **Siapkan Arduino IDE:**
@@ -43,7 +45,7 @@ ProMild-Hammer/
    - Board: **NodeMCU 1.0 (ESP-12E Module)**, Upload Speed 115200 (turunkan jika upload gagal)
    - Driver USB: **CH340** (NodeMCU V3 LoLin) — pasang dulu jika port COM tidak muncul
    - Library: **HX711** (bogde), **Adafruit NeoPixel**, **DFRobotDFPlayerMini**
-3. **Isi nama & password hotspot HP** di Bagian 2 program (`WIFI_SSID`, `WIFI_PASSWORD`), lalu **upload** `firmware/ProMild_Hammer/ProMild_Hammer.ino`.
+3. **Isi nama & password hotspot HP** di Bagian 2 program (`WIFI_SSID`, `WIFI_PASSWORD`; nanti bisa diganti lewat web), lalu **upload** `firmware/ProMild_Hammer/ProMild_Hammer.ino`.
 4. **Isi microSD:** format FAT32, lalu salin folder [`sd-card/01`](sd-card/01) (berisi `001.mp3` s.d. `006.mp3`) ke root microSD. Penjelasan tiap suara ada di [`sd-card/01/README.md`](sd-card/01/README.md).
 5. **Buka web alat** di browser HP, lalu tekan **Kalibrasi otomatis** (lihat [Kalibrasi nilai sensor](#kalibrasi-nilai-sensor)). Jika perlu, atur lagi batas bawah & batas atas (lihat [Mengatur batas bawah & batas atas](#mengatur-batas-bawah--batas-atas)).
 
@@ -98,7 +100,7 @@ Kalibrasi hanya memperbesar angka. **Derau ikut membesar**, jadi sinyal yang ter
 - Pastikan panah di badan load cell **searah gaya pukulan**.
 - Tes cepat: pegang load cell, lalu tekan ujung bebasnya dengan tangan. Nilai asli harus melonjak ratusan atau lebih. Jika tetap kecil, cek kabel E+/E-/A+/A- atau load cell rusak.
 
-Detail pemasangan ada di bagian 6 [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md).
+Detail pemasangan ada di bagian 6 [`docs/BOM_dan_Wiring.md`](docs/BOM_dan_Wiring.md); untuk load cell pelat persegi tipis lihat [`docs/Pasang_Sensor_Datar.md`](docs/Pasang_Sensor_Datar.md).
 
 ## Mengatur batas bawah & batas atas
 
@@ -267,7 +269,7 @@ Jeda baris diatur di `JEDA_MONITOR_MS` (Bagian 2).
 
 ![Tampilan web](docs/tampilan_web.png)
 
-1. Di **Bagian 2** program, isi nama dan password hotspot HP:
+1. Di **Bagian 2** program, isi nama dan password hotspot HP (nilai awal; nanti bisa diganti lewat web, lihat [Ganti hotspot lewat web](#ganti-hotspot-lewat-web)):
    ```cpp
    const char* WIFI_SSID     = "HotspotHP";
    const char* WIFI_PASSWORD = "12345678";
@@ -286,7 +288,48 @@ Isi halaman (diperbarui otomatis setiap 0,7 detik):
 - **Rekor, jumlah pukulan, status, suara yang diputar**, dan 10 pukulan terakhir.
 - **Pengaturan:** batas bawah, batas atas, **kalibrasi** (tombol *Kalibrasi otomatis*, potong derau, pengali, penghalus), kecerahan LED, **kecepatan animasi** (menunggu dan pukulan, lihat [Kecepatan animasi LED](#kecepatan-animasi-led)). Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
 - **Suara:** volume, musik idle, nomor file MP3 untuk tiap kejadian dengan tombol ▶ untuk mendengar, tes file lain, dan Stop. Lihat [Suara: volume & file MP3](#suara-volume--file-mp3).
-- Tombol **Nol-kan sensor**, **Hapus rekor**, dan **Default** (kembali ke nilai awal Bagian 2).
+- **WiFi:** status sambungan, nama & password hotspot HP. Lihat [Ganti hotspot lewat web](#ganti-hotspot-lewat-web).
+- Tombol **Nol-kan sensor**, **Hapus rekor**, dan **Default** (kembali ke nilai awal Bagian 2, kecuali WiFi).
+
+#### Apa saja yang tersimpan di EEPROM
+Semua pengaturan dari web disimpan di EEPROM (flash) dan dimuat lagi setiap alat menyala:
+
+| Tersimpan | Kapan disimpan |
+|---|---|
+| Batas bawah, batas atas, kecerahan LED, kecepatan animasi (menunggu & pukulan) | tombol **Simpan** |
+| Kalibrasi: potong derau, pengali, penghalus | tombol **Simpan**, atau otomatis saat **Kalibrasi otomatis** berhasil |
+| Volume | langsung saat slider dilepas |
+| Musik idle hidup/mati, nomor file MP3 tiap kejadian | tombol **Simpan** |
+| Nama & password hotspot HP | tombol **Simpan WiFi** (kartu WiFi) |
+| Semua di atas **kecuali WiFi** kembali ke nilai awal | tombol **Default** |
+
+- Setelah menyimpan, data dibaca ulang. Halaman web menulis **Tersimpan di EEPROM**. Kalau flash gagal ditulis, muncul pesan *GAGAL disimpan ke EEPROM*: pengaturan tetap dipakai, tapi hilang saat alat dimatikan.
+- Data diberi **checksum**. Kalau isinya rusak (misalnya listrik putus tepat saat menyimpan), alat memakai nilai awal dan menulis Serial Monitor `Pengaturan RUSAK (checksum salah)`.
+- Saat menyala, Serial Monitor menulis `Pengaturan dimuat dari EEPROM (checksum OK)` lalu daftar nilainya.
+- **Tidak** disimpan, dan memang sengaja: titik nol sensor (diambil ulang tiap menyala karena berubah dengan suhu dan beban), serta rekor dan riwayat pukulan.
+
+### Ganti hotspot lewat web
+
+![Kartu WiFi](docs/kartu_wifi.png)
+
+Nama & password di Bagian 2 (`WIFI_SSID`, `WIFI_PASSWORD`) hanya nilai **awal**. Setelah diganti lewat web, yang dipakai adalah yang tersimpan di EEPROM.
+
+1. Buka web alat, gulir ke kartu **WiFi**.
+2. Isi **Nama hotspot HP** (huruf besar/kecil harus sama) dan **Password**.
+   - Password dikosongkan = password lama tetap dipakai.
+   - Centang **Hotspot tanpa password** untuk hotspot terbuka.
+3. Tekan **Simpan WiFi**, lalu **OK**. Alat langsung menyambung ke hotspot baru, jadi halaman bisa terputus.
+4. Sambungkan HP ke hotspot baru, lalu buka lagi web alat (IP di daftar *perangkat tersambung* atau Serial Monitor). Strip kedua berkedip **hijau** saat tersambung.
+
+**Kalau nama/password salah atau hotspot mati** lebih dari 30 detik, alat menyalakan **hotspot cadangan** sendiri dan strip kedua berkedip **biru**:
+
+| | |
+|---|---|
+| Nama hotspot | `ProMild-Hammer` |
+| Password | `promild123` |
+| Alamat web | `http://192.168.4.1` |
+
+Sambungkan HP ke hotspot itu, buka `http://192.168.4.1`, lalu perbaiki nama/password di kartu WiFi. Selama ada HP yang tersambung ke hotspot cadangan, hotspot itu tetap menyala. Tanpa HP tersambung, setiap 2 menit alat mencoba lagi hotspot HP. Nama/password hotspot cadangan dan lamanya menunggu bisa diubah di Bagian 2 (`AP_NAMA`, `AP_PASSWORD`, `WIFI_TUNGGU_MS`, `AP_COBA_LAGI_MS`).
 
 Alat tetap jalan normal walau hotspot mati atau belum tersambung. Tanpa WiFi sama sekali: ubah `PAKAI_WIFI` menjadi `0`; pengaturan lalu hanya bisa diubah lewat nilai awal di Bagian 2 (ganti juga `KODE_PENGATURAN` agar nilai lama di flash diabaikan). Kalibrasi otomatis tetap bisa lewat `k` di Serial Monitor.
 

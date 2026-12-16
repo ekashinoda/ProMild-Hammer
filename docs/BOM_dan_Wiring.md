@@ -232,6 +232,8 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
 
 ### 6.1 Pemasangan mekanik load cell
 
+> **Pakai load cell pelat persegi tipis (celah U, 4 lubang sudut)?** Lihat panduan bergambar [Pasang_Sensor_Datar.md](Pasang_Sensor_Datar.md). Langkah di bawah ini untuk load cell batang.
+
 **Load cell tipe bar (batang aluminium):**
 
 ```

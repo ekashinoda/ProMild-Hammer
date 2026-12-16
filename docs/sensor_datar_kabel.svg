@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="Arial, Helvetica, sans-serif">
+<rect width="1000" height="640" fill="#fff"/>
+<text x="500" y="38" font-size="26" font-weight="bold" text-anchor="middle" fill="#222">Wiring sensor datar (4 kabel) → HX711 → NodeMCU V3</text>
+<!-- sensor -->
+<g transform="translate(40,150)">
+  <rect x="0" y="0" width="210" height="210" rx="14" fill="#d9dde2" stroke="#666" stroke-width="2"/>
+  <circle cx="22" cy="22" r="9" fill="#fff" stroke="#666"/><circle cx="188" cy="22" r="9" fill="#fff" stroke="#666"/>
+  <circle cx="22" cy="188" r="9" fill="#fff" stroke="#666"/><circle cx="188" cy="188" r="9" fill="#fff" stroke="#666"/>
+  <path d="M48 70 V150 Q48 172 70 172 H140 Q162 172 162 150 V70" fill="none" stroke="#555" stroke-width="10" stroke-linecap="round"/>
+  <path d="M75 120 V95 Q75 75 105 75 Q135 75 135 95 V120" fill="none" stroke="#555" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="105" cy="108" r="13" fill="#fff" stroke="#555" stroke-width="2"/>
+  <text x="105" y="240" font-size="17" text-anchor="middle" fill="#222" font-weight="bold">Sensor datar (load cell)</text>
+  <text x="105" y="262" font-size="14" text-anchor="middle" fill="#555">pakai yang berlem putih dulu</text>
+</g>
+<!-- wires sensor -> hx711 -->
+<g stroke-width="6" fill="none" stroke-linecap="round">
+  <path d="M250 190 H430" stroke="#d62728"/>
+  <path d="M250 225 H430" stroke="#111"/>
+  <path d="M250 260 H430" stroke="#bbb"/>
+  <path d="M250 295 H430" stroke="#2ca02c"/>
+</g>
+<g font-size="15" fill="#222">
+  <text x="262" y="182">Merah</text><text x="262" y="217">Hitam</text><text x="262" y="252">Putih</text><text x="262" y="287">Hijau</text>
+</g>
+<!-- hx711 -->
+<g transform="translate(430,140)">
+  <rect x="0" y="0" width="200" height="260" rx="8" fill="#1f8a4c" stroke="#145c32" stroke-width="2"/>
+  <rect x="60" y="100" width="80" height="50" fill="#222"/>
+  <text x="100" y="130" font-size="14" fill="#ddd" text-anchor="middle">HX711</text>
+  <g font-size="15" fill="#fff" font-weight="bold">
+    <text x="14" y="55">E+</text><text x="14" y="90">E−</text><text x="14" y="125">A−</text><text x="14" y="160">A+</text>
+    <text x="14" y="195" fill="#9fd">B−  (kosong)</text><text x="14" y="230" fill="#9fd">B+  (kosong)</text>
+  </g>
+  <g fill="#e8c766"><circle cx="0" cy="50" r="6"/><circle cx="0" cy="85" r="6"/><circle cx="0" cy="120" r="6"/><circle cx="0" cy="155" r="6"/><circle cx="0" cy="190" r="6"/><circle cx="0" cy="225" r="6"/></g>
+  <g font-size="15" fill="#fff" font-weight="bold" text-anchor="end">
+    <text x="186" y="55">GND</text><text x="186" y="90">DT</text><text x="186" y="125">SCK</text><text x="186" y="160">VCC</text>
+  </g>
+  <g fill="#e8c766"><circle cx="200" cy="50" r="6"/><circle cx="200" cy="85" r="6"/><circle cx="200" cy="120" r="6"/><circle cx="200" cy="155" r="6"/></g>
+  <text x="100" y="290" font-size="17" text-anchor="middle" fill="#222" font-weight="bold">Modul HX711</text>
+</g>
+<!-- fix: sensor wire endpoints align with pins (y=190,225,260,295) -->
+<!-- hx711 -> nodemcu -->
+<g stroke-width="5" fill="none" stroke-linecap="round">
+  <path d="M630 190 H790" stroke="#111"/>
+  <path d="M630 225 H790" stroke="#1f77b4"/>
+  <path d="M630 260 H790" stroke="#ff7f0e"/>
+  <path d="M630 295 H790" stroke="#d62728"/>
+</g>
+<g transform="translate(790,120)">
+  <rect x="0" y="0" width="170" height="300" rx="8" fill="#2b2b2b" stroke="#000" stroke-width="2"/>
+  <rect x="45" y="18" width="80" height="55" fill="#bbb"/>
+  <text x="85" y="50" font-size="12" text-anchor="middle" fill="#222">ESP8266</text>
+  <g font-size="16" fill="#fff" font-weight="bold">
+    <text x="16" y="76">G</text><text x="16" y="111">D1</text><text x="16" y="146">D2</text><text x="16" y="181">3V</text>
+  </g>
+  <g fill="#e8c766"><circle cx="0" cy="70" r="6"/><circle cx="0" cy="105" r="6"/><circle cx="0" cy="140" r="6"/><circle cx="0" cy="175" r="6"/></g>
+  <text x="85" y="270" font-size="16" fill="#fff" text-anchor="middle" font-weight="bold">NodeMCU V3</text>
+</g>
+
+<!-- table -->
+<g transform="translate(40,470)" font-size="16" fill="#222">
+  <text x="0" y="0" font-weight="bold">Catatan penting</text>
+  <text x="0" y="28">• HX711 VCC ke <tspan font-weight="bold">3V</tspan>, bukan 5 V.  DT → D1,  SCK → D2.  Kapasitor 100 nF VCC↔GND dekat HX711.</text>
+  <text x="0" y="54">• Nilai turun saat ditekan? Tukar kabel <tspan font-weight="bold">putih ↔ hijau</tspan> (tidak wajib, program memakai nilai mutlak).</text>
+  <text x="0" y="80">• Warna kabel bisa beda antar pabrik: pasangan hambatan terbesar (multimeter) = E+ / E−.</text>
+  <text x="0" y="106">• Solder kabel langsung ke HX711, jangan jumper Dupont. Kabel sensor ↔ HX711 sependek mungkin.</text>
+  <text x="0" y="132">• Dua sensor sekaligus: warna sama digabung (merah+merah ke E+, dst.), tetap masuk kanal A.</text>
+</g>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1330" viewBox="0 0 1100 1330" font-family="Arial, Helvetica, sans-serif">
+<defs>
+  <marker id="p" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c00"/></marker>
+  <pattern id="kayu" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#c9a26b"/><path d="M0 12 L12 0" stroke="#b08850" stroke-width="2"/></pattern>
+  <style>.l{stroke:#444;stroke-width:1.5;fill:none}.t{font-size:15px;fill:#222}.b{font-weight:bold}</style>
+</defs>
+<rect width="1100" height="1330" fill="#fff"/>
+<text x="550" y="40" font-size="26" font-weight="bold" text-anchor="middle" fill="#222">Cara pasang sensor datar</text>
+<text x="550" y="70" font-size="18" text-anchor="middle" fill="#555">A. Tampak samping (dipotong lewat tengah)</text>
+
+<!-- hammer -->
+<path d="M550 90 V180" stroke="#c00" stroke-width="6" marker-end="url(#p)"/>
+<text x="572" y="135" font-size="18" fill="#c00" font-weight="bold">pukulan palu</text>
+
+<!-- base with recess -->
+<path d="M250 440 H440 V470 H660 V440 H850 V510 H250 Z" fill="url(#kayu)" stroke="#7a5a2a" stroke-width="1.5"/>
+<!-- stoppers -->
+<rect x="282" y="360" width="26" height="80" fill="#c55" stroke="#822"/>
+<rect x="792" y="360" width="26" height="80" fill="#c55" stroke="#822"/>
+<!-- corner spacers -->
+<rect x="340" y="404" width="44" height="36" fill="#e0b84a" stroke="#8a6d1c"/>
+<rect x="716" y="404" width="44" height="36" fill="#e0b84a" stroke="#8a6d1c"/>
+<!-- sensor plate: frame | tongue | frame -->
+<rect x="322" y="396" width="130" height="8" fill="#b8bec5" stroke="#555"/>
+<rect x="648" y="396" width="130" height="8" fill="#b8bec5" stroke="#555"/>
+<rect x="464" y="396" width="172" height="8" fill="#b8bec5" stroke="#555"/>
+<!-- corner bolts -->
+<rect x="355" y="380" width="14" height="80" fill="#666"/><rect x="348" y="374" width="28" height="8" fill="#444"/>
+<rect x="731" y="380" width="14" height="80" fill="#666"/><rect x="724" y="374" width="28" height="8" fill="#444"/>
+<!-- center spacer + bolt + nut -->
+<rect x="522" y="362" width="56" height="34" fill="#e0b84a" stroke="#8a6d1c"/>
+<rect x="543" y="352" width="14" height="80" fill="#666"/>
+<rect x="534" y="418" width="32" height="10" fill="#444"/>
+<!-- anvil + rubber -->
+<rect x="270" y="326" width="560" height="26" fill="#9aa3ad" stroke="#555"/>
+<rect x="300" y="306" width="500" height="20" rx="4" fill="#333"/>
+
+<!-- labels right -->
+<path class="l" d="M800 316 H890"/><text x="896" y="321" class="t">karet / foam 3–5 mm</text>
+<path class="l" d="M830 339 H890"/><text x="896" y="344" class="t b">pelat landasan 3–5 mm</text>
+<path class="l" d="M818 372 H890"/><text x="896" y="365" class="t b" fill="#a22">penahan (stopper)</text>
+<text x="896" y="384" class="t" fill="#a22">celah 0,5–1 mm ke landasan</text>
+<path class="l" d="M778 400 H890"/><text x="896" y="405" class="t">bingkai luar sensor</text>
+<path class="l" d="M760 425 H890"/><text x="896" y="430" class="t">ring/spacer 3 mm (4 sudut)</text>
+<path class="l" d="M850 490 H890"/><text x="896" y="495" class="t b">dasar alat</text>
+
+<!-- labels left -->
+<path class="l" d="M522 372 Q420 300 330 292"/><text x="40" y="262" class="t b">ring/spacer tengah 3 mm</text>
+<text x="40" y="281" class="t">satu-satunya yang menyentuh landasan</text>
+<path class="l" d="M490 404 Q420 470 230 560"/><text x="40" y="556" class="t b">lidah tengah sensor</text>
+<text x="40" y="575" class="t">harus bebas melentur</text>
+<path class="l" d="M600 460 Q640 560 650 580"/><text x="560" y="600" class="t">ceruk/lubang di dasar: baut &amp; mur tengah</text>
+<text x="560" y="619" class="t">tidak boleh menyentuh dasar</text>
+<path class="l" d="M282 400 H230"/><text x="40" y="395" class="t" fill="#a22">penahan</text><text x="40" y="414" class="t" fill="#a22">(stopper)</text>
+
+<!-- top view -->
+<text x="550" y="680" font-size="18" text-anchor="middle" fill="#555">B. Tampak atas sensor: lubang mana ke mana</text>
+<g transform="translate(410,700)">
+  <rect x="0" y="0" width="280" height="280" rx="18" fill="#d9dde2" stroke="#666" stroke-width="2"/>
+  <path d="M64 92 V200 Q64 230 94 230 H186 Q216 230 216 200 V92" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+  <path d="M100 160 V126 Q100 100 140 100 Q180 100 180 126 V160" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+  <path d="M64 92 V200 Q64 230 94 230 H186 Q216 230 216 200 V92" fill="none" stroke="#777" stroke-width="2" stroke-dasharray="4 3"/>
+  <circle cx="140" cy="144" r="17" fill="#e0b84a" stroke="#8a6d1c" stroke-width="3"/>
+  <g fill="#c9a26b" stroke="#7a5a2a" stroke-width="3">
+    <circle cx="30" cy="30" r="12"/><circle cx="250" cy="30" r="12"/><circle cx="30" cy="250" r="12"/><circle cx="250" cy="250" r="12"/>
+  </g>
+</g>
+<path class="l" d="M440 730 L330 760"/><path class="l" d="M440 950 L330 920"/>
+<text x="60" y="830" class="t b" fill="#7a5a2a">4 lubang sudut (bingkai luar)</text>
+<text x="60" y="852" class="t">→ dibaut ke DASAR alat,</text>
+<text x="60" y="874" class="t">ring 3 mm di BAWAH sensor</text>
+<path class="l" d="M567 844 L780 820"/>
+<text x="790" y="810" class="t b" fill="#8a6d1c">lubang tengah (lidah)</text>
+<text x="790" y="832" class="t">→ dibaut ke LANDASAN,</text>
+<text x="790" y="854" class="t">ring 3 mm di ATAS sensor</text>
+<text x="550" y="1005" font-size="14" text-anchor="middle" fill="#555">celah berbentuk U (putih) harus tetap kosong: jangan terisi lem, kabel, atau kotoran</text>
+
+<!-- steps -->
+<g transform="translate(60,1050)" font-size="17" fill="#222">
+  <text x="0" y="0" font-size="20" font-weight="bold">Langkah singkat</text>
+  <text x="0" y="32">1. Sensor dibaut ke dasar lewat 4 lubang sudut, dengan ring 3 mm di bawahnya.</text>
+  <text x="0" y="60">2. Lubang tengah: baut + ring 3 mm di atas sensor + mur di bawah. Dasar diberi ceruk/lubang untuk mur.</text>
+  <text x="0" y="88">3. Landasan dibaut ke baut tengah. Tepinya tidak menyentuh bingkai luar maupun baut sudut.</text>
+  <text x="0" y="116">4. Penahan di tepi landasan, celah 0,5–1 mm. Karet/foam di atas landasan.</text>
+  <text x="0" y="144">5. Kabel diikat ke dasar alat supaya tidak menarik sensor. Jangan sentuh lapisan putih (strain gauge).</text>
+  <text x="0" y="182" font-weight="bold">Cek: tekan landasan dengan tangan → di Test_HX711 nilai harus naik ratusan atau lebih.</text>
+  <text x="0" y="210">Naik cuma belasan = gaya lewat bingkai luar atau lidah tertahan. Lalu di web: Nol-kan sensor → Kalibrasi otomatis.</text>
+</g>
+</svg>
