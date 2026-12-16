@@ -15,7 +15,7 @@ Load cell (HX711) membaca pukulan, dua strip LED WS2812B menampilkan hasilnya se
 - Animasi meteor saat menunggu pukulan
 - **Kecepatan animasi** meteor dan animasi pukulan diatur di web (25–400%, 100% = normal)
 - **Suara:** musik idle, bunyi pukulan, suara hasil rendah/sedang/tinggi/penuh
-- **Semua pengaturan lewat web (hotspot HP):** batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, musik idle, dan pilihan file MP3 tiap suara. Tanpa potensio dan tanpa tombol
+- **Semua pengaturan lewat web (hotspot HP):** batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, musik idle, pilihan file MP3 tiap suara, dan nama/password hotspot. Semua tersimpan di EEPROM. Tanpa potensio dan tanpa tombol
 
 ## Struktur repository
 
@@ -45,7 +45,7 @@ ProMild-Hammer/
    - Board: **NodeMCU 1.0 (ESP-12E Module)**, Upload Speed 115200 (turunkan jika upload gagal)
    - Driver USB: **CH340** (NodeMCU V3 LoLin) — pasang dulu jika port COM tidak muncul
    - Library: **HX711** (bogde), **Adafruit NeoPixel**, **DFRobotDFPlayerMini**
-3. **Isi nama & password hotspot HP** di Bagian 2 program (`WIFI_SSID`, `WIFI_PASSWORD`), lalu **upload** `firmware/ProMild_Hammer/ProMild_Hammer.ino`.
+3. **Isi nama & password hotspot HP** di Bagian 2 program (`WIFI_SSID`, `WIFI_PASSWORD`; nanti bisa diganti lewat web), lalu **upload** `firmware/ProMild_Hammer/ProMild_Hammer.ino`.
 4. **Isi microSD:** format FAT32, lalu salin folder [`sd-card/01`](sd-card/01) (berisi `001.mp3` s.d. `006.mp3`) ke root microSD. Penjelasan tiap suara ada di [`sd-card/01/README.md`](sd-card/01/README.md).
 5. **Buka web alat** di browser HP, lalu tekan **Kalibrasi otomatis** (lihat [Kalibrasi nilai sensor](#kalibrasi-nilai-sensor)). Jika perlu, atur lagi batas bawah & batas atas (lihat [Mengatur batas bawah & batas atas](#mengatur-batas-bawah--batas-atas)).
 
@@ -269,7 +269,7 @@ Jeda baris diatur di `JEDA_MONITOR_MS` (Bagian 2).
 
 ![Tampilan web](docs/tampilan_web.png)
 
-1. Di **Bagian 2** program, isi nama dan password hotspot HP:
+1. Di **Bagian 2** program, isi nama dan password hotspot HP (nilai awal; nanti bisa diganti lewat web, lihat [Ganti hotspot lewat web](#ganti-hotspot-lewat-web)):
    ```cpp
    const char* WIFI_SSID     = "HotspotHP";
    const char* WIFI_PASSWORD = "12345678";
@@ -287,6 +287,9 @@ Isi halaman (diperbarui otomatis setiap 0,7 detik):
 - **Nilai sensor:** satu angka langsung (merah jika ≥ batas bawah, artinya memicu pukulan), **nilai asli** (sebelum kalibrasi), dan **grafik** ± 40 detik terakhir dengan garis batas bawah (biru) dan batas atas (merah). Jika sensor bermasalah, muncul `SENSOR ERROR` beserta penjelasannya.
 - **Rekor, jumlah pukulan, status, suara yang diputar**, dan 10 pukulan terakhir.
 - **Pengaturan:** batas bawah, batas atas, **kalibrasi** (tombol *Kalibrasi otomatis*, potong derau, pengali, penghalus), kecerahan LED, **kecepatan animasi** (menunggu dan pukulan, lihat [Kecepatan animasi LED](#kecepatan-animasi-led)). Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
+- **Suara:** volume, musik idle, nomor file MP3 untuk tiap kejadian dengan tombol ▶ untuk mendengar, tes file lain, dan Stop. Lihat [Suara: volume & file MP3](#suara-volume--file-mp3).
+- **WiFi:** status sambungan, nama & password hotspot HP. Lihat [Ganti hotspot lewat web](#ganti-hotspot-lewat-web).
+- Tombol **Nol-kan sensor**, **Hapus rekor**, dan **Default** (kembali ke nilai awal Bagian 2, kecuali WiFi).
 
 #### Apa saja yang tersimpan di EEPROM
 Semua pengaturan dari web disimpan di EEPROM (flash) dan dimuat lagi setiap alat menyala:
@@ -297,14 +300,36 @@ Semua pengaturan dari web disimpan di EEPROM (flash) dan dimuat lagi setiap alat
 | Kalibrasi: potong derau, pengali, penghalus | tombol **Simpan**, atau otomatis saat **Kalibrasi otomatis** berhasil |
 | Volume | langsung saat slider dilepas |
 | Musik idle hidup/mati, nomor file MP3 tiap kejadian | tombol **Simpan** |
-| Semua di atas kembali ke nilai awal | tombol **Default** |
+| Nama & password hotspot HP | tombol **Simpan WiFi** (kartu WiFi) |
+| Semua di atas **kecuali WiFi** kembali ke nilai awal | tombol **Default** |
 
 - Setelah menyimpan, data dibaca ulang. Halaman web menulis **Tersimpan di EEPROM**. Kalau flash gagal ditulis, muncul pesan *GAGAL disimpan ke EEPROM*: pengaturan tetap dipakai, tapi hilang saat alat dimatikan.
 - Data diberi **checksum**. Kalau isinya rusak (misalnya listrik putus tepat saat menyimpan), alat memakai nilai awal dan menulis Serial Monitor `Pengaturan RUSAK (checksum salah)`.
 - Saat menyala, Serial Monitor menulis `Pengaturan dimuat dari EEPROM (checksum OK)` lalu daftar nilainya.
-- **Tidak** disimpan, dan memang sengaja: titik nol sensor (diambil ulang tiap menyala karena berubah dengan suhu dan beban), rekor dan riwayat pukulan, serta nama/password hotspot (ditulis di program, `WIFI_SSID` / `WIFI_PASSWORD`).
-- **Suara:** volume, musik idle, nomor file MP3 untuk tiap kejadian dengan tombol ▶ untuk mendengar, tes file lain, dan Stop. Lihat [Suara: volume & file MP3](#suara-volume--file-mp3).
-- Tombol **Nol-kan sensor**, **Hapus rekor**, dan **Default** (kembali ke nilai awal Bagian 2).
+- **Tidak** disimpan, dan memang sengaja: titik nol sensor (diambil ulang tiap menyala karena berubah dengan suhu dan beban), serta rekor dan riwayat pukulan.
+
+### Ganti hotspot lewat web
+
+![Kartu WiFi](docs/kartu_wifi.png)
+
+Nama & password di Bagian 2 (`WIFI_SSID`, `WIFI_PASSWORD`) hanya nilai **awal**. Setelah diganti lewat web, yang dipakai adalah yang tersimpan di EEPROM.
+
+1. Buka web alat, gulir ke kartu **WiFi**.
+2. Isi **Nama hotspot HP** (huruf besar/kecil harus sama) dan **Password**.
+   - Password dikosongkan = password lama tetap dipakai.
+   - Centang **Hotspot tanpa password** untuk hotspot terbuka.
+3. Tekan **Simpan WiFi**, lalu **OK**. Alat langsung menyambung ke hotspot baru, jadi halaman bisa terputus.
+4. Sambungkan HP ke hotspot baru, lalu buka lagi web alat (IP di daftar *perangkat tersambung* atau Serial Monitor). Strip kedua berkedip **hijau** saat tersambung.
+
+**Kalau nama/password salah atau hotspot mati** lebih dari 30 detik, alat menyalakan **hotspot cadangan** sendiri dan strip kedua berkedip **biru**:
+
+| | |
+|---|---|
+| Nama hotspot | `ProMild-Hammer` |
+| Password | `promild123` |
+| Alamat web | `http://192.168.4.1` |
+
+Sambungkan HP ke hotspot itu, buka `http://192.168.4.1`, lalu perbaiki nama/password di kartu WiFi. Selama ada HP yang tersambung ke hotspot cadangan, hotspot itu tetap menyala. Tanpa HP tersambung, setiap 2 menit alat mencoba lagi hotspot HP. Nama/password hotspot cadangan dan lamanya menunggu bisa diubah di Bagian 2 (`AP_NAMA`, `AP_PASSWORD`, `WIFI_TUNGGU_MS`, `AP_COBA_LAGI_MS`).
 
 Alat tetap jalan normal walau hotspot mati atau belum tersambung. Tanpa WiFi sama sekali: ubah `PAKAI_WIFI` menjadi `0`; pengaturan lalu hanya bisa diubah lewat nilai awal di Bagian 2 (ganti juga `KODE_PENGATURAN` agar nilai lama di flash diabaikan). Kalibrasi otomatis tetap bisa lewat `k` di Serial Monitor.
 

@@ -59,7 +59,7 @@ microSD maksimal 32 GB, format **FAT32**. Salin folder `sd-card/01` dari reposit
 - Tabel di atas adalah nomor file **bawaan**. Jika diganti di web, kejadiannya tetap sama, hanya file MP3 yang diputar berubah.
 
 ### Catatan WiFi & web
-1. ESP tersambung ke hotspot HP sebagai *station* (mode STA). Nama dan password hotspot diisi di Bagian 2 (`WIFI_SSID`, `WIFI_PASSWORD`). Hotspot harus **2,4 GHz**.
+1. ESP tersambung ke hotspot HP sebagai *station* (mode STA). Nama dan password hotspot tersimpan di EEPROM (`cfg.wifiSsid`, `cfg.wifiPass`), diganti lewat `POST /wifi`; nilai awalnya `WIFI_SSID`, `WIFI_PASSWORD` di Bagian 2. Hotspot harus **2,4 GHz**. Gagal tersambung `WIFI_TUNGGU_MS` (30 dtk): mode AP `AP_NAMA` di 192.168.4.1. AP tanpa stasiun selama `AP_COBA_LAGI_MS` (2 mnt): kembali ke STA. AP dan STA tidak dinyalakan bersamaan karena STA yang terus mencari hotspot membuat kanal AP berpindah-pindah.
 2. Program **tidak menunggu** WiFi. Alat langsung bisa dipakai, dan WiFi tersambung sendiri di latar belakang (juga tersambung ulang otomatis jika terputus).
 3. Saat tersambung pertama kali, strip kedua berkedip hijau 3 kali dan IP dicetak di Serial Monitor.
 4. Selama animasi hasil, web tetap dilayani (memakai `tunggu()` sebagai pengganti `delay()`).

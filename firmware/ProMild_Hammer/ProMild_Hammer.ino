@@ -101,8 +101,17 @@
 
 // --- WiFi (hotspot HP) ---
 #define PAKAI_WIFI   1                         // 1 = pakai web, 0 = tanpa WiFi
+// Nama & password hotspot AWAL. Bisa diganti lewat web (kartu WiFi) dan
+// tersimpan di EEPROM; setelah itu nilai di EEPROM yang dipakai.
 const char* WIFI_SSID      = "HotspotHP";      // nama hotspot HP (huruf besar/kecil harus sama)
 const char* WIFI_PASSWORD  = "12345678";       // password hotspot HP
+// Hotspot CADANGAN dari alat sendiri: menyala jika hotspot HP gagal
+// tersambung, supaya web tetap bisa dibuka (http://192.168.4.1) untuk
+// memperbaiki nama/password hotspot.
+const char* AP_NAMA        = "ProMild-Hammer";
+const char* AP_PASSWORD    = "promild123";     // minimal 8 karakter
+const unsigned long WIFI_TUNGGU_MS  = 30000;   // gagal menyambung selama ini -> hotspot cadangan
+const unsigned long AP_COBA_LAGI_MS = 120000;  // hotspot cadangan tanpa HP tersambung -> coba hotspot HP lagi
 const char* NAMA_PERANGKAT = "promild";        // alamat http://promild.local (jika HP mendukung)
 
 // --- Nilai sensor ---
@@ -215,12 +224,16 @@ struct Pengaturan {
   // Nomor file MP3 (di folder 01) untuk tiap kejadian, juga di AKHIR struct.
   // fileSuara[0] = musik idle ... fileSuara[5] = nilai penuh.
   uint8_t  fileSuara[JUMLAH_SUARA];
+  // WiFi (hotspot HP), juga sebelum checksum.
+  char     wifiSsid[33];   // maksimal 32 karakter + penutup
+  char     wifiPass[65];   // maksimal 63 karakter + penutup ("" = tanpa password)
   // Checksum (CRC32) semua isi di atas. Selalu kolom TERAKHIR: data yang
   // rusak / tertulis setengah terdeteksi saat menyala, lalu diganti nilai awal.
   uint32_t cekData;
 };
-const uint32_t KODE_PENGATURAN      = 0x504D4807;   // ganti jika isi struct / nilai awal diubah
+const uint32_t KODE_PENGATURAN      = 0x504D4808;   // ganti jika isi struct / nilai awal diubah
 // Kode versi sebelumnya: isinya tetap dipakai, kolom yang belum ada diisi nilai awal.
+const uint32_t KODE_TANPA_WIFI      = 0x504D4807;   // sudah ada checksum, belum ada WiFi
 const uint32_t KODE_TANPA_CEK       = 0x504D4806;   // sudah ada semua pengaturan, belum ada checksum
 const uint32_t KODE_TANPA_FILE      = 0x504D4805;   // sudah ada kecepatan animasi, belum ada pilihan file suara
 const uint32_t KODE_TANPA_KECEPATAN = 0x504D4804;   // sudah ada kalibrasi, belum ada kecepatan animasi
@@ -282,6 +295,12 @@ int           fileTerakhir   = 0;        // nomor file MP3 terakhir diputar (0 =
 #if PAKAI_WIFI
 ESP8266WebServer server(80);
 #endif
+// Keadaan WiFi
+enum { WIFI_MENYAMBUNG, WIFI_TERSAMBUNG, WIFI_CADANGAN };
+int           modeWifi       = WIFI_MENYAMBUNG;
+unsigned long waktuModeWifi  = 0;        // kapan modeWifi terakhir berubah
+bool          wifiDiganti    = false;    // true: sambung ulang dengan nama/password baru
+unsigned long waktuWifiDiganti = 0;
 
 // posisi animasi meteor
 int           posisiMeteor     = 0;
@@ -548,6 +567,14 @@ void fileSuaraDefault() {
   for (int i = 0; i < JUMLAH_SUARA; i++) cfg.fileSuara[i] = i + 1;
 }
 
+// Nama & password hotspot awal dari Bagian 2.
+void wifiDefault() {
+  strncpy(cfg.wifiSsid, WIFI_SSID, sizeof(cfg.wifiSsid) - 1);
+  cfg.wifiSsid[sizeof(cfg.wifiSsid) - 1] = 0;
+  strncpy(cfg.wifiPass, WIFI_PASSWORD, sizeof(cfg.wifiPass) - 1);
+  cfg.wifiPass[sizeof(cfg.wifiPass) - 1] = 0;
+}
+
 // Isi pengaturan dengan nilai awal dari Bagian 2.
 void pengaturanDefault() {
   cfg.kode       = KODE_PENGATURAN;
@@ -562,6 +589,7 @@ void pengaturanDefault() {
   cfg.kecepatanIdle  = KECEPATAN_IDLE_AWAL;
   cfg.kecepatanPukul = KECEPATAN_PUKUL_AWAL;
   fileSuaraDefault();
+  wifiDefault();
 }
 
 // Jaga agar semua nilai masuk akal. Batas atas selalu di atas batas
@@ -581,20 +609,28 @@ void rapikanPengaturan() {
   for (int i = 0; i < JUMLAH_SUARA; i++) {
     if (cfg.fileSuara[i] < 1) cfg.fileSuara[i] = i + 1;   // 0 tidak boleh
   }
+  cfg.wifiSsid[sizeof(cfg.wifiSsid) - 1] = 0;
+  cfg.wifiPass[sizeof(cfg.wifiPass) - 1] = 0;
+  if (cfg.wifiSsid[0] == 0) wifiDefault();
 }
 
 bool simpanPengaturan();   // didefinisikan di bawah, dipakai muatPengaturan()
 
 // CRC32 isi pengaturan (semua byte sebelum kolom cekData).
-uint32_t hitungCek(const Pengaturan &p) {
-  const uint8_t* b = (const uint8_t*)&p;
+uint32_t crc32(const uint8_t* b, size_t n) {
   uint32_t crc = 0xFFFFFFFF;
-  for (size_t i = 0; i < offsetof(Pengaturan, cekData); i++) {
+  for (size_t i = 0; i < n; i++) {
     crc ^= b[i];
     for (int k = 0; k < 8; k++) crc = (crc >> 1) ^ (0xEDB88320 & (0 - (crc & 1)));
   }
   return ~crc;
 }
+uint32_t hitungCek(const Pengaturan &p) {
+  return crc32((const uint8_t*)&p, offsetof(Pengaturan, cekData));
+}
+// Versi 0x504D4807 (tanpa WiFi): checksum-nya ada di awal kolom wifiSsid
+// (dibulatkan ke kelipatan 4) dan menghitung semua byte sebelumnya.
+const size_t POSISI_CEK_TANPA_WIFI = (offsetof(Pengaturan, wifiSsid) + 3) & ~(size_t)3;
 
 // Baca pengaturan dari flash. Jika belum pernah disimpan, atau datanya
 // rusak, pakai nilai awal.
@@ -610,9 +646,23 @@ void muatPengaturan() {
     } else {
       Serial.println("Pengaturan dimuat dari EEPROM (checksum OK)");
     }
+  } else if (cfg.kode == KODE_TANPA_WIFI) {
+    // Versi sebelumnya: semua pengaturan + checksum, belum ada WiFi.
+    uint32_t cekLama;
+    EEPROM.get(POSISI_CEK_TANPA_WIFI, cekLama);
+    if (cekLama != crc32((const uint8_t*)&cfg, POSISI_CEK_TANPA_WIFI)) {
+      Serial.println("Pengaturan RUSAK (checksum salah): pakai nilai awal");
+      pengaturanDefault();
+    } else {
+      Serial.println("Pengaturan lama dipakai, WiFi dari program (WIFI_SSID)");
+      wifiDefault();
+    }
+    cfg.kode = KODE_PENGATURAN;
+    simpanUlang = true;
   } else if (cfg.kode == KODE_TANPA_CEK) {
-    // Versi sebelumnya: isinya lengkap, hanya belum ada checksum.
-    Serial.println("Pengaturan lama dipakai (checksum ditambahkan)");
+    // Versi sebelumnya: isinya lengkap, hanya belum ada checksum & WiFi.
+    Serial.println("Pengaturan lama dipakai (checksum ditambahkan, WiFi dari program)");
+    wifiDefault();
     cfg.kode = KODE_PENGATURAN;
     simpanUlang = true;
   } else if (cfg.kode == KODE_TANPA_KALIBRASI || cfg.kode == KODE_TANPA_KECEPATAN ||
@@ -631,8 +681,9 @@ void muatPengaturan() {
       cfg.kecepatanIdle  = KECEPATAN_IDLE_AWAL;
       cfg.kecepatanPukul = KECEPATAN_PUKUL_AWAL;
     }
-    Serial.println(" file suara");
+    Serial.println(" file suara, WiFi");
     fileSuaraDefault();
+    wifiDefault();
     cfg.kode = KODE_PENGATURAN;
     simpanUlang = true;
   } else {
@@ -1360,13 +1411,13 @@ h1{font-size:20px;margin:4px 0 12px}
 .grid span{font-size:12px;color:#888}
 label{display:block;margin:12px 0 4px;font-size:14px}
 small{color:#888}
-input[type=number]{width:100%;padding:8px;font-size:16px;box-sizing:border-box;background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:6px}
+input[type=number],input[type=text],input[type=password]{width:100%;padding:8px;font-size:16px;box-sizing:border-box;background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:6px}
 input[type=range]{width:100%}
 button{padding:10px 14px;font-size:15px;border:0;border-radius:6px;margin:10px 6px 0 0;background:#f80;color:#000;font-weight:bold}
 button.abu{background:#444;color:#eee}
 button:disabled{opacity:.5}
 .sub{margin-top:18px;padding-top:12px;border-top:1px solid #333;font-weight:bold}
-#pesan,#pesanSuara{color:#8f8;font-size:14px;min-height:18px;margin-top:8px}
+#pesan,#pesanSuara,#pesanWifi{color:#8f8;font-size:14px;min-height:18px;margin-top:8px}
 .baris{display:grid;grid-template-columns:1fr 84px 52px;gap:8px;align-items:center;margin-top:8px;font-size:14px}
 .baris input{padding:6px}
 .baris button{margin:0;padding:8px 0}
@@ -1455,6 +1506,22 @@ button:disabled{opacity:.5}
  <div class="ket" style="text-align:left;margin-top:8px">Menambah lagu sendiri: salin file ke folder <b>01</b> microSD lewat komputer, beri nama 3 angka berurutan (mis. <b>007.mp3</b>, <b>008.mp3</b>), lalu isi nomornya di atas dan tekan <b>Simpan</b>. File MP3 tidak bisa dikirim lewat web ini karena microSD terpasang di DFPlayer, bukan di NodeMCU.</div>
 </div>
 
+<div class="kartu">
+ <b>WiFi</b>
+ <div class="ket" style="text-align:left;margin-top:4px">Status: <b id="wSt" style="color:#eee">-</b></div>
+ <label>Nama hotspot HP (SSID) <small>huruf besar/kecil harus sama</small></label>
+ <input type="text" id="wSsid" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false">
+ <label>Password <small id="wPassKet">kosongkan = tidak diubah</small></label>
+ <input type="password" id="wPass" maxlength="63" autocomplete="new-password">
+ <label><input type="checkbox" id="wLihat" onchange="$('wPass').type=this.checked?'text':'password'"> Tampilkan password</label>
+ <label><input type="checkbox" id="wTerbuka"> Hotspot tanpa password</label>
+ <button onclick="simpanWifi()">Simpan WiFi</button>
+ <div id="pesanWifi"></div>
+ <div class="ket" style="text-align:left;margin-top:8px">Tersimpan di EEPROM; alat langsung menyambung ke hotspot baru dan halaman ini bisa terputus.
+ Jika gagal menyambung 30 detik, alat menyalakan hotspot sendiri <b id="apNama">-</b> (password <b id="apPass">-</b>, strip kedua berkedip biru):
+ sambungkan HP ke situ, buka <b>http://192.168.4.1</b>, lalu perbaiki nama/password di sini.</div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
 const NAMA_SUARA=['Musik idle','Bunyi pukulan','Hasil rendah','Hasil sedang','Hasil tinggi','Nilai penuh'];
@@ -1509,7 +1576,12 @@ function tampil(d){
   isiForm=true;          // tampilkan hasil kalibrasi di form
  }
  kalTadi=d.kal;
+ $('wSt').textContent=d.wMode==1?'tersambung ke '+d.wSsid+' ('+d.ip+')':
+  d.wMode==2?'hotspot cadangan '+d.apNama+' menyala ('+d.ip+')':'menyambung ke '+d.wSsid+' ...';
+ $('apNama').textContent=d.apNama; $('apPass').textContent=d.apPass;
+ $('wPassKet').textContent=d.wPassAda?'kosongkan = tidak diubah':'belum ada password tersimpan';
  if(isiForm){
+  if(document.activeElement!==$('wSsid'))$('wSsid').value=d.wSsid;
   $('bawah').value=d.bawah; $('atas').value=d.atas;
   $('potong').value=d.potong; $('kali').value=d.kali; $('halus').value=d.halus;
   $('br').value=d.br; $('vbr').textContent=d.br; $('vol').value=d.vol; $('vvol').textContent=d.vol;
@@ -1526,6 +1598,15 @@ function ambil(){
   .finally(()=>setTimeout(ambil,700));
 }
 function pesan(t){$('pesan').textContent=t;$('pesanSuara').textContent=t;setTimeout(()=>{$('pesan').textContent='';$('pesanSuara').textContent='';},3000);}
+function pesanW(t){$('pesanWifi').textContent=t;}
+function simpanWifi(){
+ const s=$('wSsid').value,pw=$('wPass').value,buka=$('wTerbuka').checked;
+ if(!s){pesanW('Nama hotspot belum diisi');return;}
+ if(!buka&&pw&&(pw.length<8||pw.length>63)){pesanW('Password harus 8 sampai 63 karakter');return;}
+ if(!confirm('Simpan WiFi dan sambungkan alat ke hotspot "'+s+'"? Halaman ini bisa terputus.'))return;
+ fetch('/wifi',{method:'POST',body:new URLSearchParams({ssid:s,pass:buka?'':pw,terbuka:buka?1:0})})
+  .then(r=>r.text().then(t=>{pesanW(t);if(r.ok)$('wPass').value='';})).catch(()=>pesanW('Gagal'));
+}
 function pesanS(t){$('pesanSuara').textContent=t;setTimeout(()=>$('pesanSuara').textContent='',3000);}
 function putar(f){
  f=parseInt(f);
@@ -1566,12 +1647,24 @@ void webHalaman() {
   server.send_P(200, "text/html", HALAMAN_WEB);
 }
 
+// Teks aman untuk JSON (tanda kutip, garis miring balik, karakter kontrol).
+String jsonAman(const char* t) {
+  String h;
+  for (; *t; t++) {
+    char c = *t;
+    if (c == '"' || c == '\\') { h += '\\'; h += c; }
+    else if ((uint8_t)c < 0x20) h += ' ';
+    else h += c;
+  }
+  return h;
+}
+
 // Data untuk halaman web dalam format JSON.
 // "now" = nilai sensor TERBESAR sejak web terakhir membaca, jadi pukulan
 // singkat tetap terlihat di angka dan grafik. "asli" = nilai asli terbesar.
 void webData() {
   String j;
-  j.reserve(860);
+  j.reserve(1100);
   j += F("{\"now\":");    j += puncakWeb;
   puncakWeb = nilaiSensor;              // mulai hitung puncak baru
   j += F(",\"asli\":");   j += asliWeb;
@@ -1613,6 +1706,12 @@ void webData() {
   j += F(",\"kalSisa\":"); j += sisaDetikKalibrasi();
   j += F(",\"kalOk\":");  j += kalibrasiBerhasil ? F("true") : F("false");
   j += F(",\"kalPesan\":\""); j += pesanKalibrasi; j += '"';
+  j += F(",\"wSsid\":\""); j += jsonAman(cfg.wifiSsid); j += '"';
+  j += F(",\"wPassAda\":"); j += cfg.wifiPass[0] ? F("true") : F("false");
+  j += F(",\"wMode\":");  j += modeWifi;
+  j += F(",\"ip\":\"");  j += (modeWifi == WIFI_CADANGAN ? WiFi.softAPIP() : WiFi.localIP()).toString(); j += '"';
+  j += F(",\"apNama\":\""); j += AP_NAMA; j += '"';
+  j += F(",\"apPass\":\""); j += AP_PASSWORD; j += '"';
   j += '}';
   server.send(200, "application/json", j);
 }
@@ -1731,26 +1830,101 @@ void webVolume() {
   kirimHasilSimpan();
 }
 
+// Simpan nama & password hotspot, lalu sambung ulang.
+// ssid wajib (1-32 karakter). pass kosong = tidak diubah, kecuali
+// terbuka=1 (hotspot tanpa password). Password 8-63 karakter.
+void webWifi() {
+  String ssid = server.arg("ssid");
+  String pass = server.arg("pass");
+  bool terbuka = server.arg("terbuka") == "1";
+  if (ssid.length() < 1 || ssid.length() > 32) {
+    server.send(400, "text/plain", "Nama hotspot harus 1 sampai 32 karakter");
+    return;
+  }
+  if (!terbuka && pass.length() > 0 && (pass.length() < 8 || pass.length() > 63)) {
+    server.send(400, "text/plain", "Password harus 8 sampai 63 karakter");
+    return;
+  }
+  strncpy(cfg.wifiSsid, ssid.c_str(), sizeof(cfg.wifiSsid) - 1);
+  cfg.wifiSsid[sizeof(cfg.wifiSsid) - 1] = 0;
+  if (terbuka) cfg.wifiPass[0] = 0;
+  else if (pass.length() > 0) {
+    strncpy(cfg.wifiPass, pass.c_str(), sizeof(cfg.wifiPass) - 1);
+    cfg.wifiPass[sizeof(cfg.wifiPass) - 1] = 0;
+  }
+  if (!simpanPengaturan()) {
+    server.send(500, "text/plain", "WiFi GAGAL disimpan ke EEPROM");
+    return;
+  }
+  String t = F("Tersimpan di EEPROM. Alat menyambung ke hotspot ");
+  t += cfg.wifiSsid;
+  t += F(" sekarang: halaman ini bisa terputus. Sambungkan HP ke hotspot itu lalu buka http://");
+  t += NAMA_PERANGKAT;
+  t += F(".local atau IP di Serial Monitor.");
+  server.send(200, "text/plain", t);
+  wifiDiganti = true;            // sambung ulang sebentar lagi (setelah balasan terkirim)
+  waktuWifiDiganti = millis();
+}
+
 // Kembalikan pengaturan awal dari Bagian 2.
 void webDefault() {
+  // WiFi TIDAK ikut dikembalikan, supaya alat tidak terputus dari web.
+  char ssid[sizeof(cfg.wifiSsid)], pass[sizeof(cfg.wifiPass)];
+  memcpy(ssid, cfg.wifiSsid, sizeof(ssid));
+  memcpy(pass, cfg.wifiPass, sizeof(pass));
   pengaturanDefault();
+  memcpy(cfg.wifiSsid, ssid, sizeof(ssid));
+  memcpy(cfg.wifiPass, pass, sizeof(pass));
   terapkanPengaturan();
   kirimHasilSimpan();
 }
 
 #endif  // PAKAI_WIFI
 
-// Mulai sambungan ke hotspot HP. Tidak menunggu tersambung,
-// jadi alat langsung bisa dipakai walau hotspot belum menyala.
+#if PAKAI_WIFI
+// Sambung ke hotspot HP (nama & password dari EEPROM). Tidak menunggu.
+void mulaiSambung() {
+  WiFi.softAPdisconnect(true);
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(cfg.wifiSsid, cfg.wifiPass);
+  modeWifi = WIFI_MENYAMBUNG;
+  waktuModeWifi = millis();
+  Serial.print("Menyambung ke hotspot: ");
+  Serial.println(cfg.wifiSsid);
+}
+
+// Nyalakan hotspot cadangan dari alat sendiri. Strip kedua berkedip biru.
+void mulaiCadangan() {
+  WiFi.disconnect();
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(AP_NAMA, AP_PASSWORD);
+  modeWifi = WIFI_CADANGAN;
+  waktuModeWifi = millis();
+  Serial.print("Hotspot HP tidak tersambung. Hotspot cadangan menyala: ");
+  Serial.print(AP_NAMA);
+  Serial.print(" (password ");
+  Serial.print(AP_PASSWORD);
+  Serial.print("). Buka http://");
+  Serial.println(WiFi.softAPIP());
+  for (int n = 0; n < 3; n++) {
+    isiStrip(stripKedua, stripKedua.Color(0, 0, 255), JUMLAH_LED);
+    stripKedua.show();
+    tunggu(150);
+    stripKedua.clear();
+    stripKedua.show();
+    tunggu(150);
+  }
+}
+#endif
+
+// Mulai WiFi dan web. Tidak menunggu tersambung, jadi alat langsung
+// bisa dipakai walau hotspot belum menyala.
 void mulaiWifi() {
 #if PAKAI_WIFI
   WiFi.persistent(false);
-  WiFi.mode(WIFI_STA);
   WiFi.hostname(NAMA_PERANGKAT);
   WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  Serial.print("Menyambung ke hotspot: ");
-  Serial.println(WIFI_SSID);
+  mulaiSambung();
 
   server.on("/",        HTTP_GET,  webHalaman);
   server.on("/data",    HTTP_GET,  webData);
@@ -1762,21 +1936,39 @@ void mulaiWifi() {
   server.on("/putar",   HTTP_POST, webPutar);
   server.on("/stop",    HTTP_POST, webStop);
   server.on("/volume",  HTTP_POST, webVolume);
+  server.on("/wifi",    HTTP_POST, webWifi);
   server.onNotFound([]() { server.send(404, "text/plain", "Tidak ada"); });
   server.begin();
 #endif
 }
 
 // Cek status WiFi. Saat baru tersambung: cetak IP dan kedipkan
-// strip kedua hijau 3 kali sebagai tanda.
+// strip kedua hijau 3 kali sebagai tanda. Gagal tersambung terlalu lama:
+// nyalakan hotspot cadangan; hotspot cadangan tidak dipakai: coba lagi.
 void cekWifi() {
 #if PAKAI_WIFI
   static bool tadiTersambung = false;
   static bool mdnsJalan = false;
-  bool tersambung = (WiFi.status() == WL_CONNECTED);
 
+  if (wifiDiganti && millis() - waktuWifiDiganti > 1500) {
+    wifiDiganti = false;
+    WiFi.disconnect();
+    tadiTersambung = false;
+    mulaiSambung();
+    return;
+  }
+  if (modeWifi == WIFI_CADANGAN) {
+    if (WiFi.softAPgetStationNum() > 0) waktuModeWifi = millis();   // ada HP tersambung: tetap
+    else if (millis() - waktuModeWifi > AP_COBA_LAGI_MS) mulaiSambung();
+    return;
+  }
+
+  bool tersambung = (WiFi.status() == WL_CONNECTED);
   if (tersambung && !tadiTersambung) {
-    Serial.print("WiFi tersambung. Buka di browser HP: http://");
+    modeWifi = WIFI_TERSAMBUNG;
+    Serial.print("WiFi tersambung ke ");
+    Serial.print(cfg.wifiSsid);
+    Serial.print(". Buka di browser HP: http://");
     Serial.println(WiFi.localIP());
     if (!mdnsJalan && MDNS.begin(NAMA_PERANGKAT)) {
       MDNS.addService("http", "tcp", 80);
@@ -1792,6 +1984,10 @@ void cekWifi() {
     }
   } else if (!tersambung && tadiTersambung) {
     Serial.println("WiFi terputus, mencoba lagi...");
+    modeWifi = WIFI_MENYAMBUNG;
+    waktuModeWifi = millis();
+  } else if (!tersambung && millis() - waktuModeWifi > WIFI_TUNGGU_MS) {
+    mulaiCadangan();
   }
   tadiTersambung = tersambung;
 #endif
