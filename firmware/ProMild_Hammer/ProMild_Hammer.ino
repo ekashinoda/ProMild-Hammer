@@ -767,6 +767,10 @@ bool simpanPengaturan() {
   cfg.cekData = hitungCek(cfg);
   EEPROM.put(0, cfg);
   bool ok = EEPROM.commit();
+  // Baca ulang LANGSUNG DARI FLASH (end() membuang salinan di RAM, begin()
+  // membaca sektor flash lagi), jadi yang dicek benar-benar isi flash.
+  EEPROM.end();
+  EEPROM.begin(UKURAN_EEPROM);
   Pengaturan baca;
   EEPROM.get(0, baca);
   ok = ok && memcmp(&baca, &cfg, sizeof(Pengaturan)) == 0;
@@ -1634,6 +1638,7 @@ button{padding:10px 14px;font-size:15px;border:0;border-radius:6px;margin:10px 6
 button.abu{background:#444;color:#eee}
 button:disabled{opacity:.5}
 .sub{margin-top:18px;padding-top:12px;border-top:1px solid #333;font-weight:bold}
+.stSimpan{font-size:13px;margin-top:8px;color:#8f8}
 #aman{display:none;background:#5a0d0d;border:2px solid #f44}
 #aman h2{margin:0 0 6px;font-size:18px;color:#fff}
 #pesanAman{color:#ff8;font-size:14px;min-height:18px;margin-top:8px}
@@ -1712,6 +1717,7 @@ button:disabled{opacity:.5}
  <button class="abu" onclick="perintah('/tare','Sensor di-nol-kan')">Nol-kan sensor</button>
  <button class="abu" onclick="perintah('/reset','Rekor &amp; riwayat dihapus')">Hapus rekor</button>
  <button class="abu" onclick="if(confirm('Kembalikan semua pengaturan awal?'))perintah('/default','Pengaturan awal dipakai')">Default</button>
+ <div class="stSimpan"></div>
  <div id="pesan"></div>
  <div class="ket" style="text-align:left;margin-top:8px">Cara mengatur: tekan <b>Kalibrasi otomatis</b> dan ikuti petunjuknya.
  Atau atur sendiri: lihat <b>nilai asli</b> saat landasan diam, isi <b>Potong derau</b> sedikit di atas angka itu (nilai sensor saat diam jadi 0).
@@ -1733,6 +1739,7 @@ button:disabled{opacity:.5}
  <div class="baris"><span>Nomor file</span><input type="number" id="fTes" min="1" max="255" value="1"><button onclick="putar($('fTes').value)">&#9654;</button></div>
  <button onclick="simpan()">Simpan</button>
  <button class="abu" onclick="stopSuara()">&#9632; Stop</button>
+ <div class="stSimpan"></div>
  <div id="pesanSuara"></div>
  <div class="ket" style="text-align:left;margin-top:8px">Menambah lagu sendiri: salin file ke folder <b>01</b> microSD lewat komputer, beri nama 3 angka berurutan (mis. <b>007.mp3</b>, <b>008.mp3</b>), lalu isi nomornya di atas dan tekan <b>Simpan</b>. File MP3 tidak bisa dikirim lewat web ini karena microSD terpasang di DFPlayer, bukan di NodeMCU.</div>
 </div>
@@ -1813,15 +1820,18 @@ function tampil(d){
   d.wMode==2?'hotspot cadangan '+d.apNama+' menyala ('+d.ip+')':'menyambung ke '+d.wSsid+' ...';
  $('apNama').textContent=d.apNama; $('apPass').textContent=d.apPass;
  $('wPassKet').textContent=d.wPassAda?'kosongkan = tidak diubah':'belum ada password tersimpan';
- if(isiForm){
-  if(document.activeElement!==$('wSsid'))$('wSsid').value=d.wSsid;
-  $('bawah').value=d.bawah; $('atas').value=d.atas;
-  $('potong').value=d.potong; $('kali').value=d.kali; $('halus').value=d.halus;
-  $('br').value=d.br; $('vbr').textContent=d.br; $('vol').value=d.vol; $('vvol').textContent=d.vol;
-  $('cIdle').value=d.cIdle; $('vcIdle').textContent=d.cIdle;
-  $('cPukul').value=d.cPukul; $('vcPukul').textContent=d.cPukul;
+// Form selalu menampilkan isi alat, kecuali sedang diubah (belum tersimpan).
+ if(!adaUbah){
+  const isi=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v;};
+  if(document.activeElement!==$('wSsid')&&isiForm)$('wSsid').value=d.wSsid;
+  isi('bawah',d.bawah); isi('atas',d.atas);
+  isi('potong',d.potong); isi('kali',d.kali); isi('halus',d.halus);
+  isi('br',d.br); $('vbr').textContent=$('br').value;
+  if(document.activeElement!==$('vol')){$('vol').value=d.vol;$('vvol').textContent=d.vol;}
+  isi('cIdle',d.cIdle); $('vcIdle').textContent=$('cIdle').value;
+  isi('cPukul',d.cPukul); $('vcPukul').textContent=$('cPukul').value;
   $('musik').checked=d.musik;
-  d.file.forEach((f,i)=>$('file'+i).value=f);
+  (d.file||[]).forEach((f,i)=>isi('file'+i,f));
   isiForm=false;
  }
 }
@@ -1850,16 +1860,38 @@ function putar(f){
 function stopSuara(){
  fetch('/stop',{method:'POST'}).then(r=>pesanS(r.ok?'Suara dihentikan':'Gagal')).catch(()=>pesanS('Gagal'));
 }
+// SIMPAN OTOMATIS: setiap pengaturan yang diubah langsung disimpan ke
+// EEPROM (1,2 detik setelah berhenti mengubah). Selama ada perubahan yang
+// belum tersimpan, form tidak ditimpa nilai dari alat.
+let adaUbah=false, tSimpan=null, sedangSimpan=false;
+function stSimpan(t,warna){document.querySelectorAll('.stSimpan').forEach(e=>{e.textContent=t;e.style.color=warna;});}
+function diubah(){
+ adaUbah=true; stSimpan('● Ada perubahan, menyimpan…','#fc4');
+ clearTimeout(tSimpan); tSimpan=setTimeout(simpan,1200);
+}
+['bawah','atas','potong','kali','halus','br','cIdle','cPukul','musik'].concat(NAMA_SUARA.map((n,i)=>'file'+i))
+ .forEach(id=>{$(id).addEventListener('input',diubah);$(id).addEventListener('change',diubah);});
+window.addEventListener('beforeunload',e=>{if(adaUbah){e.preventDefault();e.returnValue='';}});
 function simpan(){
+ clearTimeout(tSimpan);
+ if(sedangSimpan){tSimpan=setTimeout(simpan,500);return;}
+ sedangSimpan=true;
  const p=new URLSearchParams({bawah:$('bawah').value,atas:$('atas').value,
   potong:$('potong').value,kali:$('kali').value,halus:$('halus').value,
   br:$('br').value,cIdle:$('cIdle').value,cPukul:$('cPukul').value,
   vol:$('vol').value,musik:$('musik').checked?1:0});
  NAMA_SUARA.forEach((n,i)=>p.append('file'+i,$('file'+i).value));
  fetch('/set',{method:'POST',body:p})
-  .then(r=>r.text().then(t=>{pesan(r.ok?'Tersimpan di EEPROM':(t||'Gagal menyimpan'));isiForm=true;}))
-  .catch(()=>pesan('Gagal menyimpan'));
+  .then(r=>r.text().then(t=>{
+   sedangSimpan=false;
+   if(r.ok){
+    if(tSimpan===null){adaUbah=false;stSimpan('✓ Semua pengaturan tersimpan di EEPROM','#8f8');}
+   }else{stSimpan('✗ '+(t||'Gagal menyimpan')+' — coba lagi','#f55');}
+  }))
+  .catch(()=>{sedangSimpan=false;stSimpan('✗ Gagal menyimpan (alat tidak terhubung) — coba lagi','#f55');});
+ tSimpan=null;
 }
+
 function perintah(url,ok){
  fetch(url,{method:'POST'}).then(r=>r.text().then(t=>{pesan(r.ok?ok:(t||'Gagal'));pesanA(r.ok?ok:(t||'Gagal'));isiForm=true;})).catch(()=>pesan('Gagal'));
 }
