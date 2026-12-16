@@ -417,10 +417,16 @@ void mulaiAudio() {
   delay(1500);                         // DFPlayer butuh waktu untuk siap
   // isACK = false: tetap jalan walau DFPlayer tiruan tidak membalas
   dfPlayer.begin(dfSerial, false, true);
-  delay(200);
-  dfPlayer.volume(cfg.volume);
-  delay(100);
-  Serial.println("DFPlayer siap");
+  // Setelah reset, DFPlayer kembali ke volume 30 (MAKSIMAL) dan masih
+  // membaca microSD 1-3 detik. Perintah volume yang dikirim terlalu cepat
+  // diabaikan, jadi musik berbunyi penuh. Tunggu lalu kirim beberapa kali.
+  delay(1000);
+  for (int i = 0; i < 3; i++) {
+    dfPlayer.volume(cfg.volume);
+    delay(150);
+  }
+  Serial.print("DFPlayer siap, volume ");
+  Serial.println(cfg.volume);
 #endif
 }
 
@@ -456,6 +462,11 @@ void putarFile(int kejadian, int nomorFile) {
     Serial.print(".mp3 ");
     Serial.println(kejadian ? namaSuara(kejadian) : "Tes dari web");
   }
+  // Volume dikirim ulang sebelum setiap suara: kalau perintah volume
+  // sebelumnya terbuang (DFPlayer belum siap / derau kabel), suara tetap
+  // mengikuti pengaturan, tidak kembali ke volume penuh.
+  dfPlayer.volume(cfg.volume);
+  delay(30);
   dfPlayer.playFolder(FOLDER_SUARA, nomorFile);
   waktuPerintahAudio = millis();
 #endif

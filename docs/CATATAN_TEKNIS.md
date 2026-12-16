@@ -38,6 +38,7 @@ Alat uji kekuatan pukulan palu: load cell (HX711) membaca pukulan, lalu strip LE
 3. **Mencegah dengung:** tarik kabel 5V DFPlayer langsung dari power supply (jangan dari ujung strip LED), satukan semua GND di satu titik, dan pasang kapasitor di VCC DFPlayer.
 4. DFPlayer butuh sekitar 1,5 detik untuk siap setelah menyala, jadi startup alat sedikit lebih lama.
 5. Program tidak menunggu balasan DFPlayer (`isACK = false`), jadi modul tiruan yang tidak membalas tetap bisa dipakai.
+   Akibatnya perintah yang dikirim saat DFPlayer belum siap **terbuang tanpa kabar**. Setelah reset, DFPlayer kembali ke **volume 30 (maksimal)** dan masih membaca microSD 1–3 detik, jadi perintah volume tunggal 0,2 detik setelah reset (versi lama) sering hilang dan musik berbunyi penuh. Sekarang `mulaiAudio()` menunggu 1 detik lalu mengirim volume 3×, dan `putarFile()` mengirim `volume(cfg.volume)` sebelum **setiap** `playFolder()`, jadi volume selalu mengikuti pengaturan.
 6. Tanpa DFPlayer: ubah `PAKAI_AUDIO` menjadi `0` di Bagian 2. Program berjalan seperti versi tanpa suara.
 
 ### Isi SD card
