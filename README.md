@@ -160,7 +160,7 @@ Di web ada kartu **Suara**:
 |---|---|
 | **Sedang diputar** | File yang sedang berbunyi, mis. `01/001.mp3 (Musik idle)` |
 | **Volume** (0–30) | Langsung terdengar dan **langsung tersimpan** begitu slider dilepas, tanpa tombol Simpan |
-| **Musik idle** | Hidup/mati musik saat menunggu pukulan (tekan **Simpan**) |
+| **Musik idle** | Hidup/mati musik saat menunggu pukulan (tersimpan otomatis) |
 | **File MP3 untuk tiap kejadian** | Nomor file di folder `01` untuk musik idle, bunyi pukulan, hasil rendah/sedang/tinggi, dan nilai penuh. Tombol ▶ di tiap baris memutar file itu. Tekan **Simpan** untuk memakainya |
 | **Tes file lain** | Putar nomor file mana saja (1–255) tanpa mengubah pengaturan |
 | **■ Stop** | Hentikan suara. Musik idle ikut diam sampai ada pukulan atau tes berikutnya |
@@ -290,24 +290,26 @@ Isi halaman (diperbarui otomatis setiap 0,7 detik):
 - **Pukulan terakhir:** nilai pukulan dan bar persen terhadap batas atas.
 - **Nilai sensor:** satu angka langsung (merah jika ≥ batas bawah, artinya memicu pukulan), **nilai asli** (sebelum kalibrasi), dan **grafik** ± 40 detik terakhir dengan garis batas bawah (biru) dan batas atas (merah). Jika sensor bermasalah, muncul `SENSOR ERROR` beserta penjelasannya.
 - **Rekor, jumlah pukulan, status, suara yang diputar**, dan 10 pukulan terakhir.
-- **Pengaturan:** batas bawah, batas atas, **kalibrasi** (tombol *Kalibrasi otomatis*, potong derau, pengali, penghalus), kecerahan LED, **kecepatan animasi** (menunggu dan pukulan, lihat [Kecepatan animasi LED](#kecepatan-animasi-led)). Tekan **Simpan**; nilai tersimpan di flash dan tetap ada setelah alat dimatikan.
+- **Pengaturan:** batas bawah, batas atas, **kalibrasi** (tombol *Kalibrasi otomatis*, potong derau, pengali, penghalus), kecerahan LED, **kecepatan animasi** (menunggu dan pukulan, lihat [Kecepatan animasi LED](#kecepatan-animasi-led)). Perubahan **tersimpan otomatis** di flash dan tetap ada setelah alat dimatikan (lihat di bawah).
 - **Suara:** volume, musik idle, nomor file MP3 untuk tiap kejadian dengan tombol ▶ untuk mendengar, tes file lain, dan Stop. Lihat [Suara: volume & file MP3](#suara-volume--file-mp3).
 - **WiFi:** status sambungan, nama & password hotspot HP. Lihat [Ganti hotspot lewat web](#ganti-hotspot-lewat-web).
 - Tombol **Nol-kan sensor**, **Hapus rekor**, dan **Default** (kembali ke nilai awal Bagian 2, kecuali WiFi).
 
 #### Apa saja yang tersimpan di EEPROM
-Semua pengaturan dari web disimpan di EEPROM (flash) dan dimuat lagi setiap alat menyala:
+Semua pengaturan dari web disimpan di EEPROM (flash) dan dimuat lagi setiap alat menyala.
+**Simpan otomatis:** setiap pengaturan yang diubah langsung disimpan ±1 detik setelah berhenti mengubah, tanpa perlu menekan **Simpan**. Di bawah tombol Simpan tertulis **● Ada perubahan, menyimpan…** lalu **✓ Semua pengaturan tersimpan di EEPROM**. Tunggu tanda ✓ sebelum mencabut listrik. Selama ada perubahan yang belum tersimpan, form tidak ditimpa nilai dari alat. Tombol **Simpan** tetap ada untuk menyimpan seketika.
 
 | Tersimpan | Kapan disimpan |
 |---|---|
-| Batas bawah, batas atas, kecerahan LED, kecepatan animasi (menunggu & pukulan) | tombol **Simpan** |
-| Kalibrasi: potong derau, pengali, penghalus | tombol **Simpan**, atau otomatis saat **Kalibrasi otomatis** berhasil |
+| Batas bawah, batas atas, kecerahan LED, kecepatan animasi (menunggu & pukulan) | otomatis saat diubah (atau tombol **Simpan**) |
+| Kalibrasi: potong derau, pengali, penghalus | otomatis saat diubah, atau saat **Kalibrasi otomatis** berhasil |
 | Volume | langsung saat slider dilepas |
-| Musik idle hidup/mati, nomor file MP3 tiap kejadian | tombol **Simpan** |
+| Musik idle hidup/mati, nomor file MP3 tiap kejadian | otomatis saat diubah (atau tombol **Simpan**) |
 | Nama & password hotspot HP | tombol **Simpan WiFi** (kartu WiFi) |
 | Semua di atas **kecuali WiFi** kembali ke nilai awal | tombol **Default** |
 
-- Setelah menyimpan, data dibaca ulang. Halaman web menulis **Tersimpan di EEPROM**. Kalau flash gagal ditulis, muncul pesan *GAGAL disimpan ke EEPROM*: pengaturan tetap dipakai, tapi hilang saat alat dimatikan.
+- Setelah menyimpan, data **dibaca ulang langsung dari flash** dan dibandingkan. Kalau flash gagal ditulis, muncul pesan merah *✗ … GAGAL disimpan ke EEPROM*: pengaturan tetap dipakai, tapi hilang saat alat dimatikan. Kalau alat terputus dari HP, muncul *✗ Gagal menyimpan (alat tidak terhubung)*; tekan **Simpan** lagi setelah tersambung.
+- **Pengaturan hilang setiap upload program?** Di Arduino IDE, menu **Tools → Erase Flash** harus **Only Sketch**. Pilihan *All Flash Contents* menghapus EEPROM setiap upload.
 - Data diberi **checksum**. Kalau isinya rusak (misalnya listrik putus tepat saat menyimpan), alat memakai nilai awal dan menulis Serial Monitor `Pengaturan RUSAK (checksum salah)`.
 - Saat menyala, Serial Monitor menulis `Pengaturan dimuat dari EEPROM (checksum OK)` lalu daftar nilainya.
 - **Tidak** disimpan, dan memang sengaja: titik nol sensor (diambil ulang tiap menyala karena berubah dengan suhu dan beban), serta rekor dan riwayat pukulan.
