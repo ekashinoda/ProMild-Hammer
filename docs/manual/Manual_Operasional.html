@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Manual Operasional ProMild Hammer</title>
+<style>
+@page{size:A4;margin:14mm 14mm 16mm}
+body{font-family:"Segoe UI",Arial,sans-serif;font-size:10pt;color:#222;line-height:1.4;margin:0}
+h1{font-size:20pt;margin:0;color:#c45a00}
+.sub{color:#666;margin:2px 0 10px}
+h2{font-size:12.5pt;color:#fff;background:#d96a00;padding:3px 10px;border-radius:5px;margin:12px 0 6px;break-after:avoid}
+h3{font-size:11pt;margin:10px 0 4px;break-after:avoid}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px}
+tr{break-inside:avoid}
+th,td{border:1px solid #ccc;padding:4px 7px;vertical-align:top;text-align:left}
+th{background:#f3e3d3}
+ol,ul{margin:4px 0 6px;padding-left:20px}
+li{margin:2px 0}
+.kotak{border:2px solid #d96a00;border-radius:6px;padding:6px 10px;margin:8px 0;background:#fff7ef;break-inside:avoid}
+.awas{border-color:#c00;background:#fff0f0}
+.dua{display:flex;gap:14px;align-items:flex-start}
+.dua>div{flex:1}
+img{border:1px solid #bbb;border-radius:6px}
+.led{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid #888}
+.k{font-weight:bold}
+.hal{break-before:page}
+code{background:#eee;padding:0 3px;border-radius:3px}
+.isi{color:#999}
+</style></head><body>
+
+<h1>Manual Operasional ProMild Hammer</h1>
+<div class="sub">Panduan singkat untuk tim operasional: menyalakan, mengatur, dan mengatasi masalah alat.</div>
+
+<h2>1. Bagian alat</h2>
+<table>
+<thead><tr><th style="width:30%">Bagian</th><th>Fungsi</th></tr></thead>
+<tr><td class="k">Landasan (pelat + karet)</td><td>Bagian yang dipukul palu. Di bawahnya ada sensor.</td></tr>
+<tr><td class="k">Strip LED utama</td><td>Meteran hasil pukulan (makin tinggi, makin kuat).</td></tr>
+<tr><td class="k">Strip LED kedua</td><td>Lampu tanda (WiFi, kalibrasi, Mode Aman) dan efek nilai penuh.</td></tr>
+<tr><td class="k">Speaker</td><td>Musik saat menunggu dan suara hasil pukulan.</td></tr>
+<tr><td class="k">Adaptor 5 V</td><td>Sumber listrik alat.</td></tr>
+<tr><td class="k">HP operator</td><td>Menyalakan hotspot dan membuka halaman pengaturan.</td></tr>
+</table>
+
+<h2>2. Menyalakan alat</h2>
+<ol>
+<li>Nyalakan <b>hotspot HP</b> operator (band <b>2,4 GHz</b>). Nama &amp; password hotspot harus sama dengan yang tersimpan di alat.</li>
+<li>Colokkan <b>adaptor</b> alat. <b>Jangan sentuh landasan</b> selama ±3 detik pertama (alat sedang membaca titik nol sensor).</li>
+<li>Lampu meteor mulai berjalan dan musik terdengar: <b>alat siap dipakai.</b></li>
+<li>Saat WiFi tersambung, strip kedua berkedip <b>hijau 3×</b>.</li>
+</ol>
+<div class="kotak"><b>Mematikan:</b> cabut adaptor. Semua pengaturan tetap tersimpan.</div>
+
+<h2>3. Cara bermain</h2>
+<ol>
+<li>Tunggu lampu meteor berjalan (alat siap).</li>
+<li>Pukul <b>bagian tengah landasan</b> dengan palu.</li>
+<li>Lampu berkilat putih, meteran naik sesuai kekuatan pukulan, lalu berkedip. Suara hasil diputar.</li>
+<li>Tunggu sampai animasi selesai dan meteor berjalan lagi sebelum pukulan berikutnya. <b>Pukulan saat animasi tidak dihitung.</b></li>
+</ol>
+<table>
+<thead><tr><th style="width:30%">Hasil (dibanding batas atas)</th><th>Suara</th></tr></thead>
+<tr><td>di bawah 40%</td><td>Hasil rendah ("wah-wah")</td></tr>
+<tr><td>40% – 79%</td><td>Hasil sedang (lonceng)</td></tr>
+<tr><td>80% – 99%</td><td>Hasil tinggi (fanfare)</td></tr>
+<tr><td>100% (nilai penuh)</td><td>Fanfare + sorak, kedua strip berkedip lebih lama</td></tr>
+</table>
+
+<h2>4. Arti lampu</h2>
+<table>
+<thead><tr><th style="width:38%">Lampu</th><th>Artinya</th><th style="width:28%">Yang dilakukan</th></tr></thead>
+<tr><td>Meteor berjalan</td><td>Siap dipukul</td><td>—</td></tr>
+<tr><td>Kilat putih + meteran naik</td><td>Hasil pukulan</td><td>Tunggu selesai</td></tr>
+<tr><td><span class="led" style="background:#2c2"></span>Strip kedua hijau 3×</td><td>WiFi tersambung ke hotspot HP</td><td>Web siap dibuka</td></tr>
+<tr><td><span class="led" style="background:#36f"></span>Strip kedua biru 3×</td><td>Hotspot HP tidak ditemukan, alat menyalakan <b>hotspot cadangan</b></td><td>Lihat bagian 5B</td></tr>
+<tr><td><span class="led" style="background:#2c2"></span>Hijau berkedip setelah kalibrasi</td><td>Kalibrasi berhasil &amp; tersimpan</td><td>—</td></tr>
+<tr><td><span class="led" style="background:#e22"></span>Merah berkedip setelah kalibrasi</td><td>Kalibrasi gagal, pengaturan tidak berubah</td><td>Ulangi kalibrasi</td></tr>
+<tr><td><span class="led" style="background:#fa0"></span>Kuning berkedip pelan</td><td><b>MODE AMAN</b>: pukulan &amp; musik dimatikan</td><td>Lihat bagian 8</td></tr>
+</table>
+
+<h2>5. Membuka halaman pengaturan (web)</h2>
+<div class="dua">
+<div>
+<h3>A. Lewat hotspot HP (normal)</h3>
+<ol>
+<li>Pastikan strip kedua sudah berkedip hijau 3×.</li>
+<li>Di HP: <b>Setelan hotspot → Perangkat tersambung</b>, cari <code>promild</code> dan catat IP-nya (contoh <code>192.168.43.50</code>).</li>
+<li>Buka IP itu di browser HP, misalnya <code>http://192.168.43.50</code>.<br><span class="isi">(<code>http://promild.local</code> juga bisa dicoba, tapi tidak semua HP Android mendukung.)</span></li>
+</ol>
+<h3>B. Lewat hotspot cadangan</h3>
+<p>Kalau hotspot HP mati atau nama/password-nya salah, setelah 30 detik alat membuat hotspot sendiri:</p>
+<table>
+<tr><td>Nama WiFi</td><td class="k">ProMild-Hammer</td></tr>
+<tr><td>Password</td><td class="k">promild123</td></tr>
+<tr><td>Alamat web</td><td class="k">http://192.168.4.1</td></tr>
+</table>
+<p>Sambungkan HP ke WiFi itu, buka alamatnya, lalu perbaiki nama/password di kartu <b>WiFi</b>.</p>
+<div class="kotak"><b>Catatan:</b> halaman web tidak memakai password. Siapa pun yang tersambung ke hotspot yang sama bisa membukanya. Jangan bagikan password hotspot ke pengunjung.</div>
+</div>
+<div style="flex:0 0 62mm"><img src="web_utama.png" style="width:62mm"><div class="isi" style="font-size:8.5pt;text-align:center">Tampilan atas halaman web</div></div>
+</div>
+
+<h2>6. Pengaturan yang sering dipakai</h2>
+<p>Ubah nilai, lalu tekan <b>Simpan</b>. Pengaturan tersimpan walaupun alat dimatikan.</p>
+<table>
+<thead><tr><th style="width:27%">Pengaturan</th><th>Gunanya</th><th style="width:33%">Tips</th></tr></thead>
+<tr><td class="k">Batas atas (nilai penuh)</td><td>Nilai pukulan agar semua LED menyala.</td><td>Terlalu sering penuh → <b>naikkan</b>. Tidak pernah penuh → <b>turunkan</b>.</td></tr>
+<tr><td class="k">Batas bawah (pemicu)</td><td>Nilai terkecil yang dianggap pukulan.</td><td>Lampu menyala sendiri → <b>naikkan</b>. Pukulan pelan tidak terbaca → <b>turunkan</b>.</td></tr>
+<tr><td class="k">Volume</td><td>Keras suara (0–30).</td><td>Langsung tersimpan saat slider dilepas.</td></tr>
+<tr><td class="k">Musik idle</td><td>Musik saat menunggu, hidup/mati.</td><td>Matikan kalau acara butuh suasana tenang.</td></tr>
+<tr><td class="k">Kecerahan LED</td><td>Terang lampu.</td><td>Turunkan di ruangan gelap.</td></tr>
+<tr><td class="k">Kecepatan animasi</td><td>Kecepatan meteor &amp; animasi hasil (25–400%).</td><td>Antrean panjang → naikkan kecepatan pukulan (misalnya 200%).</td></tr>
+<tr><td class="k">Hapus rekor</td><td>Mengosongkan rekor &amp; riwayat pukulan.</td><td>Lakukan saat mulai acara baru.</td></tr>
+<tr><td class="k">Default</td><td>Mengembalikan semua pengaturan awal (kecuali WiFi).</td><td>Pakai hanya kalau pengaturan kacau.</td></tr>
+</table>
+
+<h2>7. Kalibrasi otomatis</h2>
+<p>Lakukan saat <b>alat baru dipasang / dipindah</b>, landasan atau karet diganti, atau hasil pukulan terasa terlalu kecil/besar.</p>
+<ol>
+<li>Di web, tekan <b>Kalibrasi otomatis</b>.</li>
+<li><b>Tahap 1 – "jangan sentuh" (3 detik):</b> jangan sentuh landasan dan alat.</li>
+<li><b>Tahap 2 – "TEKAN" (5 detik):</b> pukul atau tekan landasan <b>sekuat pukulan penuh yang diharapkan</b>.</li>
+<li>Strip kedua berkedip <b>hijau</b> = berhasil (otomatis tersimpan). <b>Merah</b> = gagal, ulangi dengan tekanan lebih kuat.</li>
+</ol>
+<div class="kotak">Pukulan sekuat saat kalibrasi akan menyalakan semua LED. Kalau ingin nilai penuh lebih sulit dicapai, naikkan <b>Batas atas</b> setelah kalibrasi.</div>
+
+<h2>8. Mode Aman (darurat)</h2>
+<div class="dua">
+<div>
+<p>Alat masuk Mode Aman sendiri kalau <b>lampu terpicu terus tanpa dipukul</b> atau <b>sensor error</b>. Tandanya: strip kedua <b>berkedip kuning pelan</b>, musik mati, pukulan tidak dihitung, dan web menampilkan banner merah <b>MODE AMAN</b>.</p>
+<h3>Yang dilakukan</h3>
+<ol>
+<li>Buka web (bagian 5). Kalau belum tersambung, pakai hotspot cadangan <b>ProMild-Hammer</b> → <code>http://192.168.4.1</code>.</li>
+<li>Baca <b>alasan</b> di banner.</li>
+<li>Pastikan tidak ada benda di atas landasan, lalu tekan <b>Kalibrasi otomatis</b> (bagian 7). Kalibrasi yang berhasil langsung mengakhiri Mode Aman.</li>
+<li>Atau tekan <b>Keluar mode aman</b>.</li>
+</ol>
+</div>
+<div style="flex:0 0 70mm"><img src="../mode_aman.png" style="width:70mm"></div>
+</div>
+<div class="kotak"><b>Masuk Mode Aman secara manual</b> (kalau alat kacau dan web tidak bisa dibuka):<br>
+nyalakan alat, <b>cabut sebelum 10 detik</b>, ulangi sampai nyala ke-3. Pada nyala ke-3 alat masuk Mode Aman dan hotspot cadangan langsung menyala.</div>
+<p>Kalau penyebabnya <b>"SENSOR ERROR"</b>, alat keluar sendiri setelah sensor normal lagi. Jika tidak, hubungi teknisi (kemungkinan kabel sensor lepas).</p>
+
+<h2>9. Masalah &amp; solusi</h2>
+<table>
+<thead><tr><th style="width:34%">Masalah</th><th>Solusi</th></tr></thead>
+<tr><td>Lampu menyala sendiri tanpa dipukul</td><td>Pastikan tidak ada benda di landasan. Tekan <b>Nol-kan sensor</b>. Masih terjadi → <b>Kalibrasi otomatis</b> atau naikkan <b>Batas bawah</b>.</td></tr>
+<tr><td>Dipukul tapi lampu tidak menyala</td><td>Tunggu animasi sebelumnya selesai. Cek angka <b>Nilai sensor</b> di web saat landasan ditekan. Tidak naik → hubungi teknisi. Naik sedikit → <b>Kalibrasi otomatis</b>.</td></tr>
+<tr><td>Hasil selalu penuh / tidak pernah penuh</td><td>Naikkan / turunkan <b>Batas atas</b>, lalu Simpan.</td></tr>
+<tr><td>Tidak ada suara</td><td>Cek <b>Volume</b> di web, kabel speaker, dan microSD terpasang sampai bunyi klik. Coba tombol ▶ di kartu Suara.</td></tr>
+<tr><td>Web tidak bisa dibuka</td><td>Pastikan HP tersambung ke hotspot yang sama dengan alat, dan hotspot 2,4 GHz. Biru 3× → pakai hotspot cadangan (bagian 5B).</td></tr>
+<tr><td>Ganti HP / hotspot operator</td><td>Kartu <b>WiFi</b> di web → isi nama &amp; password hotspot baru → <b>Simpan WiFi</b>. Lalu sambungkan HP ke hotspot baru.</td></tr>
+<tr><td>Web menulis "SENSOR ERROR"</td><td>Kabel sensor kemungkinan lepas. Matikan alat dan hubungi teknisi.</td></tr>
+<tr><td>Alat hang / tidak merespons</td><td>Cabut adaptor, tunggu 5 detik, colok lagi (biarkan menyala lebih dari 10 detik).</td></tr>
+</table>
+
+<h2>10. Perawatan &amp; keselamatan</h2>
+<ul>
+<li>Pukul <b>tengah landasan</b> saja. Jangan memukul tepi, kabel, atau lampu.</li>
+<li>Cek <b>karet landasan</b> setiap hari; ganti jika sobek atau menipis.</li>
+<li>Jangan meletakkan barang atau duduk di atas landasan.</li>
+<li>Pakai <b>adaptor bawaan (5 V)</b>. Cabut listrik saat memindahkan alat atau membuka penutup.</li>
+<li>Jangan mencabut <b>microSD</b> saat alat menyala.</li>
+<li>Jauhkan dari air dan hujan. Beri jarak aman antara pemukul dan penonton.</li>
+</ul>
+
+<div class="kotak" style="margin-top:12px"><b>Kontak teknisi:</b> ______________________ &nbsp; <b>No. HP:</b> ______________________<br>
+<b>Nama hotspot alat:</b> ______________________ &nbsp; <b>Password:</b> ______________________</div>
+
+</body></html>
