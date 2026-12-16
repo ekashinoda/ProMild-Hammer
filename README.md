@@ -3,6 +3,8 @@
 Alat uji kekuatan pukulan palu berbasis **NodeMCU V3 (ESP8266, LoLin / CH340G)**.
 Load cell (HX711) membaca pukulan, dua strip LED WS2812B menampilkan hasilnya sebagai meteran, dan DFPlayer Mini memutar suara dari microSD.
 
+> **Tim operasional:** baca [Manual Operasional (PDF, 4 halaman)](docs/manual/Manual_Operasional_ProMild_Hammer.pdf).
+
 [![Compile firmware](https://github.com/ekashinoda/promild-hammer/actions/workflows/compile.yml/badge.svg)](https://github.com/ekashinoda/promild-hammer/actions/workflows/compile.yml)
 
 ## Fitur
@@ -28,7 +30,8 @@ ProMild-Hammer/
 ├── docs/
 │   ├── BOM_dan_Wiring.md     ← daftar komponen, koneksi pin, cara pasang sensor, panjang kabel
 │   ├── CATATAN_TEKNIS.md     ← catatan hardware, audio, daftar perbaikan, struktur program
-│   └── Pasang_Sensor_Datar.md ← wiring & cara pasang load cell pelat persegi tipis (bergambar)
+│   ├── Pasang_Sensor_Datar.md ← wiring & cara pasang load cell pelat persegi tipis (bergambar)
+│   └── manual/               ← Manual Operasional untuk tim operasional (PDF + sumber HTML)
 ├── hardware/laser/          ← file laser cutting landasan akrilik 5 mm + besi 1 mm (DXF/SVG, bisa dibuat ulang)
 ├── sd-card/01/               ← file MP3 siap salin ke microSD (001.mp3 s.d. 006.mp3)
 ├── sd-card/buat_suara.py     ← pembuat file suara (bisa diubah & dijalankan ulang)
