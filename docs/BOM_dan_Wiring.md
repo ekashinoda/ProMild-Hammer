@@ -13,7 +13,7 @@ Sesuai program `ProMild_Hammer.ino` (versi dengan audio DFPlayer Mini; semua pen
 | 1 | NodeMCU V3 | ESP8266 ESP-12E, versi LoLin (USB CH340G) | 1 | Mikrokontroler |
 | 2 | Modul HX711 | 24-bit ADC load cell (sebaiknya versi yang pin RATE-nya bisa diatur) | 1 | Penguat & pembaca load cell |
 | 3 | Load cell | Tipe bar 50–100 kg atau S-type 100–200 kg (disesuaikan dengan mekanik landasan pukul) | 1 | Sensor gaya pukulan |
-| 4 | Strip LED WS2812B | 5 V, 26 LED per strip (60 LED/m ≈ 43 cm, 30 LED/m ≈ 87 cm) | 2 | Meteran utama + strip kedua |
+| 4 | Strip LED addressable 5 V (WS2812B / sejenis) | 26 LED per strip (60 LED/m ≈ 43 cm, 30 LED/m ≈ 87 cm). Terpasang: **2 strip merah** + **1 strip putih** | 3 | 2 merah = meteran utama (paralel di D8), 1 putih = strip kedua (D3) |
 | 5 | DFPlayer Mini | MP3-TF-16P, dengan slot microSD | 1 | Pemutar suara |
 | 6 | microSD | 1–8 GB (maks. 32 GB), FAT32 | 1 | Penyimpan file MP3 |
 | 7 | Speaker | 4–8 Ω, 3 W | 1 | Keluaran suara |
@@ -23,9 +23,9 @@ Sesuai program `ProMild_Hammer.ino` (versi dengan audio DFPlayer Mini; semua pen
 
 | No | Komponen | Nilai | Qty | Dipasang di |
 |---|---|---|---|---|
-| 9 | Resistor | 330 Ω ¼ W | 2 | Seri jalur data LED (D8 dan D3) |
+| 9 | Resistor | 330 Ω ¼ W | 3 | Seri jalur data LED (D8 → 2 strip merah, masing-masing 1; D3 → strip putih) |
 | 10 | Resistor | 1 kΩ ¼ W | 2 | Seri jalur Serial DFPlayer (D5 dan D6) |
-| 11 | Kapasitor elco | 1000 µF / 16 V | 2 | Input 5 V masing-masing strip LED |
+| 11 | Kapasitor elco | 1000 µF / 16 V | 3 | Input 5 V masing-masing strip LED |
 | 12 | Kapasitor elco | 470–1000 µF / 16 V | 1 | VCC DFPlayer |
 | 13 | Kapasitor keramik | 100 nF | 2 | VCC DFPlayer & VCC HX711 (anti-noise) |
 | 14 | Dioda Schottky | 1N5819 (1 A) | 1 | Rel +5 V → VIN NodeMCU (anoda di rel, katoda/garis ke VIN) |
@@ -87,14 +87,14 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
         (kosong)    │ A0       D0 │     (kosong)
                     │ G        D1 │ ◄── HX711 DOUT
   ✗ jangan dipakai  │ VU       D2 │ ──► HX711 SCK
-  ✗ (flash)         │ S3       D3 │ ──► DIN strip kedua (330Ω)  [tombol FLASH]
+  ✗ (flash)         │ S3       D3 │ ──► DIN strip putih (330Ω)  [tombol FLASH]
   ✗ (flash)         │ S2       D4 │     kosong                  [LED biru]
   ✗ (flash)         │ S1       3V │ ──► HX711 VCC
   ✗ (flash)         │ SC        G │ ──► GND bersama
   ✗ (flash)         │ S0       D5 │ ──► DFPlayer RX (1kΩ)
   ✗ (flash)         │ SK       D6 │ ◄── DFPlayer TX (1kΩ)
                     │ G        D7 │ ◄── DFPlayer BUSY
-                    │ 3V       D8 │ ──► DIN strip utama (330Ω)
+                    │ 3V       D8 │ ──► DIN 2 strip merah (paralel, 330Ω tiap cabang)
                     │ EN       RX │     USB Serial
                     │ RST      TX │     USB Serial
    GND bersama ──── │ G         G │
@@ -114,8 +114,8 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
 |---|---|---|---|
 | PSU +5 V | Sekring 5 A → rel +5 V | AWG 18 | |
 | Rel +5 V | Dioda 1N5819 → NodeMCU **VIN** | AWG 24 | Anoda di rel, katoda (garis) ke VIN. **Bukan** ke pin VU |
-| Rel +5 V | Strip LED utama **+5V** | AWG 18–20 | Kapasitor 1000 µF di ujung strip (+ ke 5V, – ke GND) |
-| Rel +5 V | Strip LED kedua **+5V** | AWG 18–20 | Kapasitor 1000 µF di ujung strip |
+| Rel +5 V | 2 strip LED merah (utama) **+5V**, kabel sendiri-sendiri | AWG 18–20 | Kapasitor 1000 µF di ujung tiap strip (+ ke 5V, – ke GND) |
+| Rel +5 V | Strip LED putih (kedua) **+5V** | AWG 18–20 | Kapasitor 1000 µF di ujung strip |
 | Rel +5 V | DFPlayer **VCC** | AWG 22–24 | Kabel terpisah langsung dari rel, **bukan** dari strip LED. Kapasitor 470–1000 µF + 100 nF |
 | PSU GND | Rel GND | AWG 18 | **Satu titik GND bersama** untuk semua modul |
 
@@ -141,17 +141,21 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
 
 > Warna kabel bisa berbeda antar pabrikan, jadi cek datasheet load cell. Program memakai nilai mutlak, jadi jika A+ dan A– tertukar, pukulan tetap terbaca.
 
-### 3.4 NodeMCU V3 ↔ Strip LED utama (meteran)
+### 3.4 NodeMCU V3 ↔ 2 strip LED merah (meteran utama)
 
-| NodeMCU V3 | Komponen | Strip LED utama | Catatan |
+Kedua strip merah memakai **satu jalur data (paralel)**, jadi selalu menampilkan hal yang sama.
+
+| NodeMCU V3 | Komponen | Strip LED merah | Catatan |
 |---|---|---|---|
-| D8 (GPIO15) | Resistor 330 Ω (seri) | DIN | Resistor dekat strip, kabel data sependek mungkin |
-| — | — | +5V | Dari rel +5 V (lihat 3.1) |
-| G | — | GND | GND data dan GND daya digabung |
+| D8 (GPIO15) | Kabel data dicabang dua, **tiap cabang** resistor 330 Ω (seri) | DIN strip merah 1 dan DIN strip merah 2 | Resistor dekat strip, kabel data sependek mungkin |
+| — | — | +5V (tiap strip) | Dari rel +5 V, kabel sendiri-sendiri (lihat 3.1) |
+| G | — | GND (tiap strip) | GND data dan GND daya digabung |
 
-### 3.5 NodeMCU V3 ↔ Strip LED kedua
+> Jika hanya satu strip merah yang menyala, cek cabang data, resistor, dan kabel daya strip itu.
 
-| NodeMCU V3 | Komponen | Strip LED kedua | Catatan |
+### 3.5 NodeMCU V3 ↔ Strip LED putih (kedua)
+
+| NodeMCU V3 | Komponen | Strip LED putih | Catatan |
 |---|---|---|---|
 | D3 (GPIO0) | Resistor 330 Ω (seri) | DIN | |
 | — | — | +5V | Dari rel +5 V (lihat 3.1) |
@@ -196,8 +200,8 @@ Board dilihat dari atas, antena WiFi di atas, port USB di bawah:
    ┌──────────┬──────────┼──────────────┬──────────────┐
    │          │          │              │              │
    ▼          ▼          ▼              ▼              ▼
- Strip LED  Strip LED  NodeMCU V3      DFPlayer Mini   (GND bersama
- utama      kedua      (VIN, 1N5819)   (VCC)            semua modul)
+ 2x Strip   Strip LED  NodeMCU V3      DFPlayer Mini   (GND bersama
+ LED merah  putih      (VIN, 1N5819)   (VCC)            semua modul)
    ▲          ▲          │  │     │       ▲  ▲  │
    │ DIN      │ DIN      │  │     │    RX │  │  │ BUSY
    │ 330Ω     │ 330Ω     │  │     │   1kΩ │  │  │
