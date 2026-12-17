@@ -26,7 +26,7 @@ Alat uji kekuatan pukulan palu: load cell (HX711) membaca pukulan, lalu strip LE
 2. **Daya LED.** 52 LED putih penuh bisa menarik ±3 A pada 5 V. Pakai adaptor 5 V minimal 3–4 A, GND adaptor disatukan dengan GND NodeMCU, dan pasang kapasitor 1000 µF di input 5 V strip. Jika daya kurang, turunkan `BRIGHTNESS` di Bagian 2 (misalnya 150).
 3. **Level data 3,3 V ke strip 5 V.** Biasanya tetap jalan, tetapi bila LED berkedip acak, pakai level shifter (74AHCT125) atau beri strip daya sekitar 4,5–4,7 V.
 4. **D3 dan D8 adalah pin boot.** Kedua pin ini aman dipakai untuk data LED. Jangan beri pull-up/pull-down tambahan di D3 atau D8.
-5. Jika warna LED tertukar (merah jadi hijau), ganti `TIPE_LED` dari `NEO_RGB` menjadi `NEO_GRB` (Bagian 2).
+5. LED yang terpasang **satu warna**: strip utama = 2 strip addressable **merah** (data diparalel di D8), strip kedua = 1 strip addressable **putih** (D3). Semua tampilan memakai warna PUTIH (ketiga kanal penuh) supaya LED satu warna pasti menyala, dan tanda status dibedakan lewat **pola kedip**: WiFi tersambung = kedip cepat 3×, hotspot cadangan = menyala panjang 1×, kalibrasi berhasil = kedip lambat 2×, gagal = kedip sangat cepat 8×, Mode Aman = kedip pelan terus. `TIPE_LED` tidak berpengaruh untuk LED satu warna.
 6. **Daya NodeMCU V3 lewat pin VIN.** Sambungkan rel 5 V ke **VIN** (lewat dioda 1N5819, anoda di rel 5 V), bukan ke pin **VU**. Pin VU pada NodeMCU LoLin adalah keluaran 5 V dari USB. Dioda mencegah USB laptop ikut menyuplai strip LED dan DFPlayer saat upload / membuka Serial Monitor, sehingga USB dan PSU boleh tersambung bersamaan.
 7. **Tombol FLASH bawaan board tersambung ke D3** (strip LED kedua). Jangan ditekan saat alat berjalan atau saat dinyalakan (board akan masuk mode upload).
 8. **LED biru bawaan** ada di D4 (GPIO2). Pin ini sengaja tidak dipakai. Jangan pakai pin SD2/SD3/CMD/CLK/SD0/SD1 — semuanya terhubung ke chip flash.
@@ -62,7 +62,7 @@ microSD maksimal 32 GB, format **FAT32**. Salin folder `sd-card/01` dari reposit
 ### Catatan WiFi & web
 1. ESP tersambung ke hotspot HP sebagai *station* (mode STA). Nama dan password hotspot tersimpan di EEPROM (`cfg.wifiSsid`, `cfg.wifiPass`), diganti lewat `POST /wifi`; nilai awalnya `WIFI_SSID`, `WIFI_PASSWORD` di Bagian 2. Hotspot harus **2,4 GHz**. Gagal tersambung `WIFI_TUNGGU_MS` (30 dtk): mode AP `AP_NAMA` di 192.168.4.1. AP tanpa stasiun selama `AP_COBA_LAGI_MS` (2 mnt): kembali ke STA. AP dan STA tidak dinyalakan bersamaan karena STA yang terus mencari hotspot membuat kanal AP berpindah-pindah.
 2. Program **tidak menunggu** WiFi. Alat langsung bisa dipakai, dan WiFi tersambung sendiri di latar belakang (juga tersambung ulang otomatis jika terputus).
-3. Saat tersambung pertama kali, strip kedua berkedip hijau 3 kali dan IP dicetak di Serial Monitor.
+3. Saat tersambung pertama kali, strip putih berkedip cepat 3 kali dan IP dicetak di Serial Monitor.
 4. Selama animasi hasil, web tetap dilayani (memakai `tunggu()` sebagai pengganti `delay()`).
 5. Pengaturan web disimpan di flash (EEPROM emulasi). Kolom terakhir `cekData` adalah CRC32 semua kolom sebelumnya; data dengan checksum salah diganti nilai awal. `simpanPengaturan()` memanggil `EEPROM.end()` lalu `EEPROM.begin()` supaya salinan RAM dibuang dan isi **flash** dibaca ulang, membandingkannya dengan `cfg`, dan mengembalikan `false` jika berbeda (web membalas 500). Halaman web menyimpan otomatis (`/set`, 1,2 dtk setelah perubahan terakhir) dan tidak mengisi ulang form selama ada perubahan yang belum tersimpan. Jika isi `struct Pengaturan` diubah, tambahkan kolom baru **sebelum** `cekData`, ganti `KODE_PENGATURAN`, dan tambahkan migrasi dari kode lama di `muatPengaturan()`.
    Versi kalibrasi menambah 3 kolom **di akhir** struct (`potongDerau`, `pengali`, `penghalus`) dan memakai kode `0x504D4804`. Data berkode lama `0x504D4803` tetap dibaca: batas bawah, batas atas, kecerahan, volume, dan musik idle dipertahankan, sedangkan kolom kalibrasi diisi nilai awal.
@@ -81,7 +81,7 @@ microSD maksimal 32 GB, format **FAT32**. Salin folder `sd-card/01` dari reposit
 - Pukul: strip menyala penuh sesaat, lalu meteran naik sesuai kekuatan pukulan dan berkedip. Jika mencapai batas atas, kedua strip berkedip lebih lama.
 - **Suara:** musik idle saat menunggu → bunyi pukulan saat meteran naik → suara hasil (rendah/sedang/tinggi/penuh) saat berkedip.
 - **Web:** buka IP alat di browser HP untuk melihat nilai sensor dan hasil pukulan, serta mengatur batas bawah, batas atas, kalibrasi, kecerahan, kecepatan animasi, volume, dan musik idle. Cara kalibrasi dan menentukan batas ada di README (*Kalibrasi nilai sensor*, *Mengatur batas bawah & batas atas*).
-- **Kalibrasi otomatis** (tombol di web atau `k`): strip utama biru 3 detik = jangan sentuh landasan, lalu hijau 5 detik = tekan / pukul sekuat-kuatnya. Strip kedua berkedip hijau (berhasil, tersimpan) atau merah (gagal, pengaturan tidak berubah).
+- **Kalibrasi otomatis** (tombol di web atau `k`): strip merah menyala tetap 3 detik = jangan sentuh landasan, lalu berkedip 5 detik = tekan / pukul sekuat-kuatnya. Strip putih kedip lambat 2× (berhasil, tersimpan) atau kedip sangat cepat 8× (gagal, pengaturan tidak berubah).
 - **Serial Monitor (9600):** satu baris tiap 0,5 detik; `t` = nol-kan sensor, `s` = monitor hidup/mati, `k` = kalibrasi otomatis.
 
 ## Daftar perbaikan

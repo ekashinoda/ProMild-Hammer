@@ -27,7 +27,7 @@
  *       "Kalibrasi otomatis" (atau ketik 'k' di Serial Monitor).
  *    4. Nilai sensor >= BATAS BAWAH -> pukulan. Nilai puncaknya diambil,
  *       strip naik sesuai pukulan dibanding BATAS ATAS, lalu berkedip.
- *       Jika mencapai batas atas, kedua strip berkedip lebih lama.
+ *       Jika mencapai batas atas, strip putih ikut berkedip lebih lama.
  *    5. SEMUA PENGATURAN LEWAT WEB (tanpa potensio, tanpa tombol).
  *       ESP tersambung ke hotspot HP (isi WIFI_SSID/WIFI_PASSWORD di
  *       Bagian 2). Buka http://<IP ESP> di browser HP: nilai sensor
@@ -40,8 +40,8 @@
  *       Ketik 's' untuk hidup/mati monitor, 't' untuk nol-kan sensor,
  *       'k' untuk kalibrasi otomatis, 'a' untuk masuk/keluar mode aman.
  *    8. MODE AMAN: jika sensor terpicu terus, HX711 error, atau listrik
- *       dicabut-colok 3x cepat, pukulan & musik dimatikan, strip berkedip
- *       kuning, dan hotspot cadangan langsung menyala. Lihat Bagian 9B.
+ *       dicabut-colok 3x cepat, pukulan & musik dimatikan, strip putih
+ *       berkedip pelan, dan hotspot cadangan langsung menyala. Lihat Bagian 9B.
  *    7. Suara dari DFPlayer Mini (microSD): musik idle, bunyi pukulan,
  *       bunyi hasil (rendah/sedang/tinggi/penuh).
  *
@@ -87,8 +87,8 @@
 //             D4 (GPIO2, LED biru bawaan board), RX/TX (USB Serial).
 //  Jangan pakai SD2/SD3/CMD/CLK/SD0/SD1 (terhubung ke flash).
 
-#define LED_PIN_UTAMA      D8   // strip utama (meteran)
-#define LED_PIN_KEDUA      D3   // strip kedua (berkedip saat nilai penuh)
+#define LED_PIN_UTAMA      D8   // strip utama (meteran): 2 strip LED addressable MERAH, data diparalel
+#define LED_PIN_KEDUA      D3   // strip kedua (nilai penuh & tanda status): 1 strip LED addressable PUTIH
 #define LOADCELL_DOUT_PIN  D1   // HX711 DOUT
 #define LOADCELL_SCK_PIN   D2   // HX711 SCK
 
@@ -147,7 +147,7 @@ const int MAKS_PENGHALUS_OTOMATIS = 5;         // penghalus terbesar yang dipili
 
 // --- LED ---
 #define JUMLAH_LED   26            // jumlah LED per strip
-#define TIPE_LED     NEO_RGB       // ganti NEO_GRB jika warna merah/hijau tertukar
+#define TIPE_LED     NEO_RGB       // LED satu warna: tidak berpengaruh (semua tampilan memakai PUTIH)
 
 // --- Deteksi pukulan ---
 const unsigned long JENDELA_PUNCAK_MS = 250;  // lama mencari nilai puncak pukulan
@@ -162,7 +162,7 @@ const unsigned long LAMA_TERTAHAN_MS = 3000;  // tidak tenang > 3 dtk setelah pu
 //      kembali tenang setelah "pukulan", atau AMAN_PICU_CEPAT "pukulan"
 //      berturut-turut muncul kurang dari PICU_CEPAT_MS setelah sensor siap lagi;
 //   3. SENSOR ERROR lebih dari AMAN_SENSOR_ERROR_MS (keluar sendiri saat normal).
-// Saat mode aman: pukulan mati, musik mati, strip berkuning, hotspot cadangan
+// Saat mode aman: pukulan mati, musik mati, strip putih kedip pelan, hotspot cadangan
 // langsung menyala (jika belum tersambung ke hotspot HP), derau diukur dan
 // potong derau dinaikkan SEMENTARA (tidak disimpan). Keluar lewat web
 // (Keluar mode aman / Kalibrasi otomatis berhasil) atau ketik 'a' di Serial.
@@ -209,6 +209,10 @@ const int  BATAS_SEDANG_PERSEN = 40; // hasil >= 40% batas atas -> sedang
 const int  BATAS_TINGGI_PERSEN = 80; // hasil >= 80% batas atas -> tinggi (100% = penuh)
 
 // --- Warna ---
+// LED yang terpasang satu warna (strip utama merah, strip kedua putih).
+// Semua tampilan memakai PUTIH (ketiga kanal penuh) supaya LED satu warna
+// pasti menyala, apa pun kanal yang tersambung di chip-nya. Tanda status
+// dibedakan lewat POLA kedip, bukan warna.
 #define PUTIH  stripUtama.Color(255, 255, 255)
 #define MATI   stripUtama.Color(0, 0, 0)
 
@@ -356,6 +360,20 @@ void isiStrip(Adafruit_NeoPixel &strip, uint32_t warna, int jumlah) {
   if (jumlah > (int)strip.numPixels()) jumlah = strip.numPixels();
   for (int i = 0; i < jumlah; i++) {
     strip.setPixelColor(i, warna);
+  }
+}
+
+void tunggu(unsigned long ms);
+
+// Tanda status di strip kedua: nyalakan penuh 'kali' kali.
+void kedipStripKedua(int kali, unsigned long nyala, unsigned long mati) {
+  for (int n = 0; n < kali; n++) {
+    isiStrip(stripKedua, PUTIH, JUMLAH_LED);
+    stripKedua.show();
+    tunggu(nyala);
+    stripKedua.clear();
+    stripKedua.show();
+    tunggu(mati);
   }
 }
 
@@ -1072,9 +1090,9 @@ bool adaPukulan() {
 //  KALIBRASI OTOMATIS (tombol di web / ketik 'k' di Serial Monitor)
 // ---------------------------------------------------------------------
 //  Tahap 1 (3 detik): landasan JANGAN disentuh -> ukur derau (nilai asli
-//                     terbesar saat diam). Strip utama biru.
+//                     terbesar saat diam). Strip utama menyala tetap.
 //  Tahap 2 (5 detik): TEKAN / PUKUL sekuat-kuatnya -> ukur tekanan
-//                     terbesar. Strip utama hijau.
+//                     terbesar. Strip utama berkedip.
 //  (Strip makin pendek = sisa waktu tahap itu.)
 //  Akhir tahap 1: titik nol = rata-rata bacaan saat diam (lebih tepat).
 //  Hasil, langsung disimpan:
@@ -1118,30 +1136,25 @@ int sisaDetikKalibrasi() {
 }
 
 // Strip utama menunjukkan sisa waktu tahap kalibrasi.
-void tampilProgresKalibrasi(uint32_t warna, unsigned long lama) {
+// kedip = false: menyala tetap (tahap 1, jangan sentuh).
+// kedip = true : berkedip cepat (tahap 2, tekan / pukul).
+void tampilProgresKalibrasi(bool kedip, unsigned long lama) {
   static unsigned long waktuAkhir = 0;
   if (millis() - waktuAkhir < 100) return;
   waktuAkhir = millis();
   unsigned long jalan = millis() - waktuTahap;
   int sisa = JUMLAH_LED - (int)(jalan * JUMLAH_LED / lama);
   stripUtama.clear();
-  isiStrip(stripUtama, warna, sisa);
+  if (!kedip || (millis() / 200) % 2 == 0) isiStrip(stripUtama, PUTIH, sisa);
   stripUtama.show();
 }
 
-// Strip kedua berkedip 2 kali: hijau = berhasil, merah = gagal.
+// Strip kedua: 2 kedip lambat = berhasil, 8 kedip cepat = gagal.
 void kedipKalibrasi(bool berhasil) {
-  uint32_t warna = berhasil ? stripKedua.Color(0, 255, 0) : stripKedua.Color(255, 0, 0);
   stripUtama.clear();
   stripUtama.show();
-  for (int n = 0; n < 2; n++) {
-    isiStrip(stripKedua, warna, JUMLAH_LED);
-    stripKedua.show();
-    tunggu(250);
-    stripKedua.clear();
-    stripKedua.show();
-    tunggu(250);
-  }
+  if (berhasil) kedipStripKedua(2, 600, 400);
+  else          kedipStripKedua(8, 80, 80);
 }
 
 // Catat derau (tahap 1) atau tekanan (tahap 2) untuk penghalus
@@ -1261,7 +1274,7 @@ void jalankanKalibrasi() {
     return;
   }
   if (tahapKalibrasi == 1) {
-    tampilProgresKalibrasi(stripUtama.Color(0, 0, 255), KALIBRASI_DIAM_MS);
+    tampilProgresKalibrasi(false, KALIBRASI_DIAM_MS);
     if (millis() - waktuTahap >= KALIBRASI_DIAM_MS) {
       akhirTahapDiam();
       tahapKalibrasi = 2;
@@ -1269,7 +1282,7 @@ void jalankanKalibrasi() {
       Serial.println("KALIBRASI 2/2: TEKAN / PUKUL sekuat-kuatnya sekarang (5 detik)!");
     }
   } else {
-    tampilProgresKalibrasi(stripUtama.Color(0, 255, 0), KALIBRASI_TEKAN_MS);
+    tampilProgresKalibrasi(true, KALIBRASI_TEKAN_MS);
     if (millis() - waktuTahap >= KALIBRASI_TEKAN_MS) selesaiKalibrasi();
   }
 }
@@ -1461,8 +1474,8 @@ void selesaiUkurDerauAman() {
 }
 
 // Isi loop() selama mode aman: sensor dibaca (untuk web) tapi tidak
-// memicu pukulan. Strip utama = nilai sensor (kuning) dengan batas bawah
-// (merah); strip kedua berkedip kuning pelan.
+// memicu pukulan. Strip utama = nilai sensor, LED di posisi batas bawah
+// berkedip; strip kedua berkedip pelan (1 detik nyala, 1 detik mati).
 void jalankanModeAman() {
   if (scale.is_ready() && bacaSensor() && waktuUkurAman) {
     if (nilaiAsli > derauAman) derauAman = nilaiAsli;
@@ -1479,16 +1492,16 @@ void jalankanModeAman() {
   static unsigned long waktuAkhir = 0;
   if (millis() - waktuAkhir < 100) return;
   waktuAkhir = millis();
-  uint32_t kuning = stripUtama.Color(255, 140, 0);
   int jumlah = map(constrain(nilaiSensor, 0, cfg.batasAtas), 0, cfg.batasAtas, 0, JUMLAH_LED);
   int posBawah = map(cfg.batasBawah, 0, cfg.batasAtas, 0, JUMLAH_LED - 1);
   stripUtama.clear();
-  isiStrip(stripUtama, kuning, jumlah);
-  stripUtama.setPixelColor(constrain(posBawah, 0, JUMLAH_LED - 1), stripUtama.Color(255, 0, 0));
+  isiStrip(stripUtama, PUTIH, jumlah);
+  bool kedipCepat = (millis() / 250) % 2 == 0;
+  stripUtama.setPixelColor(constrain(posBawah, 0, JUMLAH_LED - 1), kedipCepat ? PUTIH : MATI);
   stripUtama.show();
   bool nyala = (millis() / 1000) % 2 == 0;
   stripKedua.clear();
-  if (nyala) isiStrip(stripKedua, kuning, JUMLAH_LED);
+  if (nyala) isiStrip(stripKedua, PUTIH, JUMLAH_LED);
   stripKedua.show();
 }
 
@@ -1608,7 +1621,7 @@ void cekPerintahSerial() {
 // =====================================================================
 //  ESP tersambung ke hotspot HP. Alamat IP dicetak di Serial Monitor
 //  dan terlihat di daftar "perangkat tersambung" pada setelan hotspot HP.
-//  Saat pertama kali tersambung, strip kedua berkedip hijau 3 kali.
+//  Saat pertama kali tersambung, strip kedua (putih) berkedip cepat 3 kali.
 //
 //  Alamat web:
 //    /        halaman utama (nilai sensor, hasil, pengaturan)
@@ -1663,7 +1676,7 @@ button:disabled{opacity:.5}
 <div class="kartu" id="aman">
  <h2>&#9888; MODE AMAN</h2>
  <div id="amanAlasan" style="font-size:14px"></div>
- <div style="font-size:13px;color:#ccc;margin-top:6px">Pukulan &amp; musik dimatikan, strip berkedip kuning. Perbaiki sensor atau pengaturan, lalu tekan Keluar mode aman. Kalibrasi otomatis yang berhasil juga mengakhiri mode aman.</div>
+ <div style="font-size:13px;color:#ccc;margin-top:6px">Pukulan &amp; musik dimatikan, strip putih berkedip pelan. Perbaiki sensor atau pengaturan, lalu tekan Keluar mode aman. Kalibrasi otomatis yang berhasil juga mengakhiri mode aman.</div>
  <button onclick="kalibrasi()">Kalibrasi otomatis</button>
  <button class="abu" onclick="perintah('/tare','Sensor di-nol-kan')">Nol-kan sensor</button>
  <button class="abu" onclick="if(confirm('Kembalikan semua pengaturan awal?'))perintah('/default','Pengaturan awal dipakai')">Default</button>
@@ -1710,7 +1723,7 @@ button:disabled{opacity:.5}
  <div class="ket" style="text-align:left">Nilai sensor = (nilai asli &minus; potong derau) &times; pengali</div>
  <button class="abu" id="tombolKal" onclick="kalibrasi()">Kalibrasi otomatis</button>
  <div id="kal" style="font-size:15px;margin-top:8px"></div>
- <div class="ket" style="text-align:left;margin-top:6px">Tekan tombol, lalu: 3 detik <b>jangan sentuh</b> landasan (strip biru), kemudian 5 detik <b>tekan / pukul sekuat-kuatnya</b> (strip hijau). Hasilnya langsung tersimpan.</div>
+ <div class="ket" style="text-align:left;margin-top:6px">Tekan tombol, lalu: 3 detik <b>jangan sentuh</b> landasan (strip merah menyala tetap), kemudian 5 detik <b>tekan / pukul sekuat-kuatnya</b> (strip merah berkedip). Hasilnya langsung tersimpan.</div>
  <label>Potong derau <small>nilai asli sampai angka ini dianggap 0. Isi sedikit di atas nilai asli saat diam</small></label>
  <input type="number" id="potong" min="0" step="any">
  <label>Pengali <small>memperbesar nilai sensor. 1 = tidak diubah</small></label>
@@ -1767,7 +1780,7 @@ button:disabled{opacity:.5}
  <button onclick="simpanWifi()">Simpan WiFi</button>
  <div id="pesanWifi"></div>
  <div class="ket" style="text-align:left;margin-top:8px">Tersimpan di EEPROM; alat langsung menyambung ke hotspot baru dan halaman ini bisa terputus.
- Jika gagal menyambung 30 detik, alat menyalakan hotspot sendiri <b id="apNama">-</b> (password <b id="apPass">-</b>, strip kedua berkedip biru):
+ Jika gagal menyambung 30 detik, alat menyalakan hotspot sendiri <b id="apNama">-</b> (password <b id="apPass">-</b>, strip putih menyala panjang 1x):
  sambungkan HP ke situ, buka <b>http://192.168.4.1</b>, lalu perbaiki nama/password di sini.</div>
 </div>
 
@@ -2194,7 +2207,7 @@ void mulaiSambung() {
   Serial.println(cfg.wifiSsid);
 }
 
-// Nyalakan hotspot cadangan dari alat sendiri. Strip kedua berkedip biru.
+// Nyalakan hotspot cadangan dari alat sendiri. Strip putih menyala panjang 1x.
 void mulaiCadangan() {
   WiFi.disconnect();
   WiFi.mode(WIFI_AP);
@@ -2207,14 +2220,7 @@ void mulaiCadangan() {
   Serial.print(AP_PASSWORD);
   Serial.print("). Buka http://");
   Serial.println(WiFi.softAPIP());
-  for (int n = 0; n < 3; n++) {
-    isiStrip(stripKedua, stripKedua.Color(0, 0, 255), JUMLAH_LED);
-    stripKedua.show();
-    tunggu(150);
-    stripKedua.clear();
-    stripKedua.show();
-    tunggu(150);
-  }
+  kedipStripKedua(1, 800, 100);    // hotspot cadangan: 1x menyala panjang (lama total sama seperti sebelumnya)
 }
 #endif
 
@@ -2277,14 +2283,7 @@ void cekWifi() {
       MDNS.addService("http", "tcp", 80);
       mdnsJalan = true;
     }
-    for (int n = 0; n < 3; n++) {
-      isiStrip(stripKedua, stripKedua.Color(0, 255, 0), JUMLAH_LED);
-      stripKedua.show();
-      tunggu(150);
-      stripKedua.clear();
-      stripKedua.show();
-      tunggu(150);
-    }
+    kedipStripKedua(3, 150, 150);  // tersambung ke hotspot HP: 3x kedip cepat
   } else if (!tersambung && tadiTersambung) {
     Serial.println("WiFi terputus, mencoba lagi...");
     modeWifi = WIFI_MENYAMBUNG;

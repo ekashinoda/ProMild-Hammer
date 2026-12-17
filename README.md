@@ -75,12 +75,12 @@ Pengaturan yang sudah tersimpan tetap dipakai setelah upload versi baru. Pengatu
 ### Kalibrasi otomatis (disarankan)
 
 1. Buka web alat, tekan **Kalibrasi otomatis** (atau ketik `k` di Serial Monitor).
-2. **Strip utama biru (3 detik): jangan sentuh landasan.** Alat mengambil titik nol baru dan mengukur derau saat diam.
-3. **Strip utama hijau (5 detik): tekan / pukul sekuat-kuatnya**, dengan cara yang sama seperti saat alat dipakai (jika alat untuk palu, pukul dengan palu).
+2. **Strip merah menyala tetap (3 detik): jangan sentuh landasan.** Alat mengambil titik nol baru dan mengukur derau saat diam.
+3. **Strip merah berkedip (5 detik): tekan / pukul sekuat-kuatnya**, dengan cara yang sama seperti saat alat dipakai (jika alat untuk palu, pukul dengan palu).
    Strip makin pendek = sisa waktu. Web juga menampilkan tahap dan hitungan mundurnya.
 4. Hasil langsung **tersimpan** dan tampil di web:
-   - **Strip kedua berkedip hijau = berhasil.** Potong derau, pengali, penghalus, dan batas bawah (10% batas atas) sudah terisi. Pukulan sekuat saat kalibrasi = semua LED menyala.
-   - **Berkedip merah = gagal**: tekanan tidak lebih besar dari derau. Pengaturan lama tidak berubah. Ulangi dan tekan lebih kuat; jika tetap gagal, cek pemasangan load cell (lihat di bawah).
+   - **Strip putih kedip lambat 2× = berhasil.** Potong derau, pengali, penghalus, dan batas bawah (10% batas atas) sudah terisi. Pukulan sekuat saat kalibrasi = semua LED menyala.
+   - **Kedip sangat cepat 8× = gagal**: tekanan tidak lebih besar dari derau. Pengaturan lama tidak berubah. Ulangi dan tekan lebih kuat; jika tetap gagal, cek pemasangan load cell (lihat di bawah).
    - Ada tulisan **SINYAL LEMAH**: berhasil, tetapi tekanan hanya sedikit di atas derau. Lampu bisa sulit terpicu atau terpicu sendiri, jadi sebaiknya cek pemasangan load cell.
 
 Lampu masih terpicu sendiri setelah kalibrasi → naikkan **Batas bawah** sedikit. Pukulan biasa terasa terlalu kecil → turunkan **Batas atas** atau naikkan **Pengali**.
@@ -279,7 +279,7 @@ Jeda baris diatur di `JEDA_MONITOR_MS` (Bagian 2).
    const char* WIFI_PASSWORD = "12345678";
    ```
 2. Upload program, lalu nyalakan hotspot HP. **Pakai band 2,4 GHz** (ESP8266 tidak bisa 5 GHz).
-3. Saat tersambung, **strip kedua berkedip hijau 3 kali**.
+3. Saat tersambung, **strip putih berkedip cepat 3 kali**.
 4. Cari IP alat:
    - di setelan hotspot HP → *perangkat tersambung* (nama `promild`), atau
    - di Serial Monitor 9600: `WiFi tersambung. Buka di browser HP: http://192.168.x.x`
@@ -325,9 +325,9 @@ Nama & password di Bagian 2 (`WIFI_SSID`, `WIFI_PASSWORD`) hanya nilai **awal**.
    - Password dikosongkan = password lama tetap dipakai.
    - Centang **Hotspot tanpa password** untuk hotspot terbuka.
 3. Tekan **Simpan WiFi**, lalu **OK**. Alat langsung menyambung ke hotspot baru, jadi halaman bisa terputus.
-4. Sambungkan HP ke hotspot baru, lalu buka lagi web alat (IP di daftar *perangkat tersambung* atau Serial Monitor). Strip kedua berkedip **hijau** saat tersambung.
+4. Sambungkan HP ke hotspot baru, lalu buka lagi web alat (IP di daftar *perangkat tersambung* atau Serial Monitor). Strip putih berkedip **cepat 3×** saat tersambung.
 
-**Kalau nama/password salah atau hotspot mati** lebih dari 30 detik, alat menyalakan **hotspot cadangan** sendiri dan strip kedua berkedip **biru**:
+**Kalau nama/password salah atau hotspot mati** lebih dari 30 detik, alat menyalakan **hotspot cadangan** sendiri dan strip putih **menyala panjang 1×**:
 
 | | |
 |---|---|
@@ -356,7 +356,7 @@ Kalau alat kacau saat dinyalakan, misalnya lampu terpicu terus padahal tidak dip
 
 **Saat Mode Aman**
 - **Pukulan dan musik dimatikan.** Nilai sensor tetap tampil di web.
-- **Strip utama** menampilkan nilai sensor (kuning) dengan titik merah di posisi batas bawah. **Strip kedua** berkedip kuning pelan.
+- **Strip merah** menampilkan nilai sensor, dengan 1 LED berkedip di posisi batas bawah. **Strip putih** berkedip pelan (1 detik nyala, 1 detik mati).
 - **Hotspot cadangan** `ProMild-Hammer` (password `promild123`) langsung menyala kalau alat belum tersambung ke hotspot HP, dan tetap menyala selama Mode Aman. Buka **http://192.168.4.1**.
 - **Derau diukur 3 detik** (kecuali karena HX711 error). Kalau derau lebih besar dari *potong derau*, potong derau dinaikkan **sementara** (1,5× derau) supaya lampu berhenti terpicu sendiri. Angka ini **belum disimpan**: tekan **Simpan** kalau mau dipakai terus, atau jalankan **Kalibrasi otomatis**.
 - Web menampilkan banner merah **MODE AMAN** beserta alasannya, dengan tombol *Kalibrasi otomatis*, *Nol-kan sensor*, *Default*, dan *Keluar mode aman*.
